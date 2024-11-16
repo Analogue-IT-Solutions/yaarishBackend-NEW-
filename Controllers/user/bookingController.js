@@ -1,5 +1,5 @@
 const Booking = require('../../Models/booking');
-const serviceProvider = require('../../Models/serviceProvider');
+
 const SelectedCategory = require('../../Models/selectedCategory');
 const jwt = require("jsonwebtoken");
 const BookingDate = require('../../Models/date.Model');

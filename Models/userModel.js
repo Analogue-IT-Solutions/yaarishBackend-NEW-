@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
-const Payment = require("../Models/Payment.js");
-const Withdraw = require("../Models/Withdraw.js");
+
 const Service = require('../Models/Service.js');
 
 const UserSchema = new mongoose.Schema({
