@@ -1,0 +1,110 @@
+const Subscription = require("../../../Models/Subscription");
+
+module.exports = {
+
+	allSubscription : async (req, res) => {
+		const Subscriptions = await Subscription.find();
+		return res.render('Subscriptions', {
+			allSubscriptions: Subscriptions,
+			success: req.flash("success"),
+			error: req.flash("error"),
+		});
+	},
+
+	addSubscription : async (req, res) => {
+		try{
+			const {name,price,discount,status, days} = req.body;
+			// const iconFile = req.files.iconFile;
+			// const extension = iconFile.name.split('.').pop();
+			// const filename = `${Date.now()}.${extension}`;
+			// const fileContent = iconFile.data;
+
+			// const params = {
+			// 	Bucket: "test-bucket-jonnas",
+			// 	Key: filename,
+			// 	Body: fileContent,
+			// 	ContentType: iconFile.mimetype
+			// };
+
+			// await s3.upload(params).promise();
+			const subscription = await Subscription.create({ name,price,discount,status, days});
+			if (!subscription) {
+				req.flash('error', "error while creating subscription");
+				return res.redriect('/admin/subscription');
+			}
+			req.flash('success', "subscription added successfully");
+			return res.redirect('/admin/subscription');
+		} catch (error) {
+			console.log(error);
+			req.flash('error', "Internal server error");
+			return res.redirect('/admin/subscription');
+		}
+	},
+		
+       
+		
+
+	update : async (req, res) => {
+		try{
+			const subscriptionId = req.params.id;
+			const {name,price,discount,status} = req.body;
+
+			if (!subscriptionId) {
+				req.flash('error', "Invalid subscription Id");
+				return res.redirect('/admin/subscription');
+
+			}
+			const subscription = await Subscription.findById(subscriptionId);
+
+			if (!subscription) {
+				req.flash('error', "error while creating subscription");
+				return res.redirect('/admin/subscription');
+
+			}
+
+			subscription.name = name || subscription.name;
+			subscription.price = price || subscription.price;
+			subscription.discount = discount || subscription.discount;
+			subscription.status = status || subscription.status;
+
+			await subscription.save();
+
+			req.flash('success', "subscription updated successfully");
+			return res.redirect('/admin/subscription');
+
+
+		} catch (error) {
+			console.log(error);
+			req.flash("error", "Internal server error");
+			return res.redirect("/admin/subscription");
+		}
+
+
+		},
+	   
+		
+
+	delete : async (req, res) => {
+		try{
+			const id = req.params.id;
+
+           
+			const subscription = await Subscription.findById(id);
+
+			if (!subscription) {
+				req.flash("error", "subscription not found");
+				return res.redirect("/admin/subscription");
+
+			}
+			await Subscription.findByIdAndDelete(id);
+			req.flash("success", "subscription successfully deleted");
+			return res.redirect("/admin/subscription");
+		} catch (error) {
+			console.log(error);
+			req.flash("error", "Internal server error");
+			return res.redirect("/admin/subscription");
+		}
+	}
+
+
+}

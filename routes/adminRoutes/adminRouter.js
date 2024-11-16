@@ -1,0 +1,92 @@
+const adminRouter = require("express").Router();
+
+const adminController = require("../../Controllers/AdminControllers/adminController");
+const CategoryController = require('../../Controllers/AdminControllers/Admin/CategoryController');
+const CountryController = require('../../Controllers/AdminControllers/CountryController');
+const ServiceController = require('../../Controllers/AdminControllers/Admin/ServiceController');
+const SubscriptionController = require('../../Controllers/AdminControllers/Admin/SubscriptionController');
+const settingsController = require('../../Controllers/AdminControllers/Admin/ContentController');
+const BannerController = require('../../Controllers/AdminControllers/Admin/bannerController');
+
+adminRouter.get("/dashboard", adminController.dashBoard);
+adminRouter.get("/update-profile", adminController.update_profile);
+
+adminRouter.get("/profile", adminController.Profile);
+
+adminRouter.get("/Admin", adminController.Admin);
+adminRouter.post('/store-Admin', adminController.storeAdmin);
+adminRouter.get('/User', adminController.User);
+adminRouter.get('/ServiceProvider', adminController.service_provider);
+adminRouter.get('/movieTheater', adminController.movie_theater);
+adminRouter.post("/update-admin/:id", adminController.updateAdmin);
+adminRouter.get("/delete-admin/:id", adminController.deleteAdmin);
+adminRouter.post("/updateprofile/:id", adminController.update_profile);
+
+// adminRouter.get('/update-user/:id', adminController.updateUser);
+// adminRouter.get('/update-provider/:id', adminController.updateServiceProvider);
+// adminRouter.get('/update-movie/:id', adminController.updateMovieTheater);
+
+// adminRouter.get('/delete-user/:id', adminController.deleteUser);
+// adminRouter.get('/delete-provider/:id', adminController.deleteServiceProvider);
+// adminRouter.get('/delete-movie/:id', adminController.deleteMovieTheater);
+
+// adminRouter.get("/user", adminController.user);
+// adminRouter.get("/Users", adminController.Users);
+// adminRouter.get("/serviceProvider", adminController.serviceProvider);
+// adminRouter.get("/ServiceProviders", adminController.ServiceProviders);
+// adminRouter.get("/MovieTheater", adminController.MovieTheater);
+// adminRouter.get("/movieTheater", adminController.movieTheater);
+
+// adminRouter.post("/updateuser/:id", adminController.updateUser);
+
+// adminRouter.get("/deleteuser/:id", adminController.deleteUser);
+
+adminRouter.get("/banner", BannerController.allBanners);
+adminRouter.post("/add-banner", BannerController.uploadImageToS3);
+adminRouter.get("/get-banner-image", BannerController.getImageFromS3);
+adminRouter.post("/update-banner/:id", BannerController.updateBanner);
+adminRouter.get("/delete-banner/:id", BannerController.deleteBanner);
+
+
+
+
+//countries
+adminRouter.get('/country',CountryController.allCountries);
+// adminRouter.get('/country/:status',CountryController.by_status);
+adminRouter.post('/store-country',CountryController.addCountry);
+adminRouter.post('/update-country/:id',CountryController.update);
+adminRouter.get('/delete-country/:id',CountryController.delete);
+
+
+//category
+adminRouter.get('/category', CategoryController.allCatagories);
+// adminRouter.get('/category',CategoryController.by_status);
+adminRouter.post('/store-category',CategoryController.addCategory);
+adminRouter.post('/update-category/:id',CategoryController.update);
+adminRouter.get('/delete-category/:id',CategoryController.delete);
+
+//service
+adminRouter.get('/service',ServiceController.allServices);
+// adminRouter.get('/service/:status',ServiceController.by_status);
+adminRouter.post('/store-service',ServiceController.addService);
+adminRouter.post('/update-service/:id',ServiceController.update);
+adminRouter.get('/delete-service/:id',ServiceController.delete);
+
+adminRouter.get('/subscription',SubscriptionController.allSubscription);
+// adminRouter.get('/service/:status',ServiceController.by_status);
+adminRouter.post('/store-subscription',SubscriptionController.addSubscription);
+adminRouter.post('/update-subscription/:id',SubscriptionController.update);
+adminRouter.get('/delete-subscription/:id',SubscriptionController.delete);
+
+
+// adminRouter.get("/settings", settingsController.settings);
+// adminRouter.post("/addsettings", settingsController.addSettings);
+// adminRouter.post("/addsetting/:id", settingsController.updateSettings);
+
+adminRouter.get("/settings", settingsController.settings);
+// adminRouter.post("/addsettings", settingsController.addSettings);
+adminRouter.post("/updatesettings/:id", settingsController.Update_settings);
+
+
+
+module.exports = adminRouter;

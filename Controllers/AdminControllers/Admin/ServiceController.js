@@ -1,0 +1,178 @@
+const Service = require("../../../Models/Service.js");
+const Category = require("../../../Models/categoriesModel.js");
+const AWS = require('aws-sdk');
+const { UniqueString } = require('unique-string-generator');
+
+AWS.config.update({
+	accessKeyId: process.env.ACCESS_KEY_ID,
+	secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+	region: process.env.AWS_REGION
+});
+const s3 = new AWS.S3();
+
+module.exports = {
+
+	allServices: async (req, res) => {
+		const services = await Service.find();
+		const allCatagories = await Category.find();
+		// console.log(allCatagories);
+		return res.render('Services', {
+			allServices: services,
+			allCatagories: allCatagories,
+			success: req.flash("success"),
+			error: req.flash("error"),
+		});
+	},
+
+	// by_status : async (req, res) => {
+	// 	const setting = await Setting.findOne().skip(0);
+	// 	const services = await Service.find({status:req.params.status});
+	// 	res.render('admin/service/index',{services,setting});
+	// },
+
+	addService: async (req, res) => {
+		try {
+			const { name, category,preference  } = req.body;
+			const iconFile = req.files.iconFile;
+			const extension = iconFile.name.split('.').pop();
+			const filename = `${Date.now()}.${extension}`;
+			const fileContent = iconFile.data;
+
+			const params = {
+				Bucket: "test-bucket-jonnas",
+				Key: filename,
+				Body: fileContent,
+				ContentType: iconFile.mimetype
+			};
+
+			await s3.upload(params).promise();
+
+			let categoryId;
+			const categoryData = await Category.findById(category);
+
+			if (!categoryData) {
+				req.flash('error', "Category not found");
+				return res.redirect('/admin/service');
+			}
+
+			const service = await Service.create({
+				name,
+				icon_path: filename,
+				category: categoryData._id,
+				preference: preference === 'on'  
+			});
+
+			// const service = await Service.create({ name, icon_path: filename, category: categoryData._id });
+			if (!service) {
+				req.flash('error', "error while creating service");
+				return res.redriect('/admin/service');
+			}
+			req.flash('success', "service added successfully");
+			return res.redirect('/admin/service');
+		} catch (error) {
+			console.log(error);
+			req.flash('error', "Internal server error");
+			return res.redirect('/admin/service');
+		}
+	},
+
+	update: async (req, res) => {
+		try {
+			const serviceId = req.params.id;
+			const { name, category, preference  } = req.body;
+			const serviceIcon = req.files ? req.files.iconFile : null;
+
+			if (!serviceId) {
+				req.flash('error', "Invalid service Id");
+				return res.redirect('/admin/service');
+
+			}
+			const service = await Service.findById(serviceId);
+
+			if (!service) {
+				req.flash('error', "error while creating service");
+				return res.redirect('/admin/service');
+
+			}
+			let categoryId;
+			if (category) {
+				const categoryData = await Category.find({ name: category });
+
+				if (!categoryData) {
+					req.flash('error', "Category not found");
+					return res.redirect('/admin/service');
+				}
+				categoryId = categoryData._id;
+			}
+
+
+			service.name = name || service.name;
+			service.preference = preference === 'on';
+			if (categoryId) {
+				service.category = categoryId;
+			}
+
+			let filename = category.icon;
+
+			if (serviceIcon) {
+				const extension = service.name.split('.').pop();
+				filename = `${Date.now()}.${extension}`;
+				const fileContent = serviceIcon.data;
+
+				const deleteParams = {
+					Bucket: "test-bucket-jonnas",
+					Key: service.icon
+
+				}
+				await s3.deleteObject(deleteParams).promise();
+
+				const uploadParams = {
+					Bucket: "test-bucket-jonnas",
+					Key: filename,
+					Body: fileContent,
+					ContentType: serviceIcon.mimetype
+				};
+				await s3.upload(uploadParams).promise();
+
+			}
+			service.icon = filename;
+			await service.save();
+
+			req.flash('success', "service updated successfully");
+			return res.redirect('/admin/service');
+
+
+		} catch (error) {
+			console.log(error);
+			req.flash("error", "Internal server error");
+			return res.redirect("/admin/service");
+		}
+
+	},
+	delete: async (req, res) => {
+		try {
+			const id = req.params.id;
+			const service = await Service.findById(id);
+			if (!service) {
+				req.flash("error", "service not found");
+				return res.redirect("/admin/service");
+			}
+			const deleteParams = {
+				Bucket: "test-bucket-jonnas",
+				Key: service.icon_path
+			};
+			await s3.deleteObject(deleteParams).promise();
+			await Service.findByIdAndDelete(id);
+			req.flash("success", "service successfully deleted");
+			return res.redirect("/admin/service");
+
+		} catch (error) {
+			console.log(error);
+			req.flash("error", "Internal server error");
+			return res.redirect("/admin/service");
+		}
+	}
+
+
+
+}

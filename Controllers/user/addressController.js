@@ -1,0 +1,76 @@
+const Address = require('../../Models/address');
+
+
+
+module.exports = {
+    addAddress : async (req, res) => {
+        const {street, city, state, postalCode, country } = req.body;
+        try {
+          const address = await Address.create({ street, city, state, postalCode, country });
+          res.status(201).json({ message: 'Address added successfully', address });
+        } catch (error) {
+          res.status(500).json({ message: 'Error adding address', error });
+        }
+      },
+
+      getAddress: async (req, res) => {
+        const { addressId } = req.params;
+        try {
+            const address = await Address.findById(addressId).populate('user').exec();
+            if (address) {
+                res.status(200).json(address);
+            } else {
+                res.status(404).json({ message: 'Address not found' });
+            }
+        } catch (error) {
+            res.status(500).json({ message: 'Error fetching address', error: error.message });
+        }
+    },
+
+    updateAddress: async (req, res) => {
+      const { addressId } = req.params;
+  
+      try {
+        
+          const updatedAddress = await Address.findByIdAndUpdate(addressId, req.body, { new: true });
+  
+          if (updatedAddress) {
+              res.status(200).json({ message: 'Address updated successfully', updatedAddress });
+          } else {
+              res.status(404).json({ message: 'Address not found' });
+          }
+      } catch (error) {
+          res.status(500).json({ message: 'Error updating address', error: error.message });
+      }
+  },
+  getAllAddresses: async (req, res) => {
+    try {
+       
+        const addresses = await Address.find(); 
+        res.status(200).json({
+            success: true,
+            data: addresses
+        });
+    } catch (error) {
+        res.status(500).json({ message: 'Error fetching addresses', error: error.message });
+    }
+},
+  
+  deleteAddress: async (req, res) => {
+      const { addressId } = req.params;
+
+      try {
+          const deletedAddress = await Address.findByIdAndDelete(addressId);
+
+          if (deletedAddress) {
+              res.status(200).json({ message: 'Address deleted successfully' });
+          } else {
+              res.status(404).json({ message: 'Address not found' });
+          }
+      } catch (error) {
+          res.status(500).json({ message: 'Error deleting address', error: error.message });
+      }
+  }
+    
+
+}

@@ -1,0 +1,170 @@
+const express = require("express");
+const dotenv = require("dotenv").config();
+const cors = require("cors");
+var path = require('path');
+var hbs = require('hbs');
+const fileUpload = require('express-fileupload');
+const nodemailer = require('nodemailer');
+var session = require('express-session');
+var flash = require('connect-flash');
+const connectDatabase = require("./Config/DBconnect.js");
+const mongoDBSession = require("connect-mongodb-session")(session);
+
+const UserRoutes = require('./routes/UserRoutes.js');
+
+const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter.js");
+const adminRouter = require("./routes/adminRoutes/adminRouter.js");
+
+// const PaymentRoutes = require('./routes/paymentRoutes/paymentRoutes.js');
+
+const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
+// const isAuthenticated = require("./middleware/authMiddleware.js");
+
+// Connection to the Database
+connectDatabase();
+
+const app = express();
+
+//storing sessions  
+const store = new mongoDBSession({
+  uri: process.env.MONGO_URI,
+  collection: "userSessions",
+})
+
+app.use(session({
+  secret: "thisIsSecretKeyForADDTHEADD#1",
+  cookie: {
+    maxAge: 1000 * 60 * 60 * 24 * 2
+  },
+  resave: false,
+  saveUninitialized: false,
+  store: store,
+}));
+
+app.use(flash());
+app.use(fileUpload({
+  limits: { fileSize: 50 * 1024 * 1024 }, // 50MB limit
+}));
+
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+app.use(express.json({ limit: '50mb' }));
+
+
+const corsOptions = {
+  origin: "*", // Replace * with your actual frontend URL for production
+  methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
+  preflightContinue: false,
+  optionsSuccessStatus: 204,
+};
+app.use(cors(corsOptions)); // Use the cors middleware with your options
+
+//TEMPLATE ENGINE
+app.set("views", path.join(__dirname, "views"));
+app.set("view engine", "hbs");
+app.engine("html", hbs.__express);
+app.use(express.static(path.join(__dirname, "public")));
+app.use('/images', express.static(path.join(__dirname, "images")));
+hbs.registerPartials(path.join(__dirname, "views", "partials"));
+
+app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+
+hbs.registerHelper("DateTime", function (value) {
+  return value.toLocaleString();
+});
+hbs.registerHelper("DateTime2", function (value) {
+  if (!value) return '';
+  let year = value.getFullYear().toString();
+  let month = (value.getMonth() + 1).toString().padStart(2, '0');
+  let day = value.getDate().toString().padStart(2, '0');
+  let hours = value.getHours().toString().padStart(2, '0');
+  let minutes = value.getMinutes().toString().padStart(2, '0');
+s
+  let formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
+  return formattedDateTime;
+});
+hbs.registerPartials(path.join(process.cwd(), 'views/partials'));
+
+hbs.registerHelper('inc', function (value, options) {
+  return parseInt(value) + 1; 
+  //Hello Test 
+});
+
+hbs.registerHelper('eq', function (arg1, arg2, options) {
+  return arg1 === arg2 ? options.fn(this) : options.inverse(this);
+});
+hbs.registerHelper('eql', function (a, b) {
+  return a === b;
+});
+
+hbs.registerHelper("i", function (value) {
+  return parseInt(value) + 1;
+});
+hbs.registerHelper('ifEquals', function (arg1, arg2, options) {
+  return (arg1 == arg2) ? options.fn(this) : options.inverse(this);
+});
+
+hbs.registerHelper('if_eq', function (a, b, options) {
+  if (a == b) {
+    return options.fn(this);
+  } else {
+    return options.inverse(this);
+  }
+});
+
+hbs.registerHelper("diffForHumans", function (value) {
+  return value.toLocaleString();
+});
+
+// const headerPartial = fs.readFileSync(path.join(__dirname, 'views', 'partials', 'Header.hbs'), 'utf8');
+// hbs.registerPartial('Header', headerPartial);
+
+hbs.registerHelper("convertPrice", function (value) {
+  if (value.length < 4) {
+    return value;
+  }
+  if (value.length == 4) {
+    return parseInt(value) / 1000 + ' K';
+  }
+  if (value.length == 5) {
+    return parseInt(value) / 1000 + ' K';
+  }
+  if (value.length == 6) {
+    return parseInt(value) / 100000 + ' Lacs';
+  }
+  if (value.length == 7) {
+    return parseInt(value) / 100000 + ' Lacs';
+  }
+  if (value.length == 8) {
+    return parseInt(value) / 10000000 + ' Cr';
+  }
+  if (value.length == 9) {
+    return parseInt(value) / 10000000 + ' Cr';
+  }
+});
+
+app.get("/", async (req, res) => {
+  return res.redirect("/auth/login")
+})
+
+//admin Routes
+//admin auth routes
+app.use("/auth", adminAuthRouter);
+app.use("/admin", isAdmin, adminRouter);
+
+
+//user routes
+app.use('/api', UserRoutes)
+
+// //payment routes
+// app.use('/api', PaymentRoutes)
+
+
+
+
+
+app.listen(3000, async (req, res) => {
+  console.log("server connected 3000")
+});
+
+process.env.TZ = "Asia/Calcutta";

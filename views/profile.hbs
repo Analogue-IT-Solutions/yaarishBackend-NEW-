@@ -1,0 +1,94 @@
+{{> header}}
+<title>Profile</title>
+<div class="alert-success">{{success}}</div>
+<div class="alert-danger">{{error}}</div>
+<section class="content">
+    <div class="container-fluid">
+        <div class="row pb-2 pr-2 pl-2">
+            <div class="col-md-12">
+                <div class="card card-primary card-outline mt-3">
+                    <div class="card-header" style="background-color: white; color:#2c9686;">
+                        <h4><b>ADMIN PROFILE</b></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 ">
+                <div class="card card-primary card-outline" style="border-left: 2px solid black;">
+                    <div class="card-body box-profile">
+                        <div class="text-center">
+                            <img class="img-fluid" src="/{{userExists.profilePicture}}" alt="Profile picture"
+                                onerror="this.onerror=null;this.src='/admin/images/dummy.png'">
+                        </div><br>
+                        <ul class="list-group list-group-unbordered mb-3">
+                            <li class="list-group-item">
+                                <b>Name</b>
+                                <p class="float-right">
+                                    {{userExists.name}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Email</b>
+                                <p class="float-right">
+                                    {{userExists.email}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Phone Number</b>
+                                <p class="float-right">
+                                    {{userExists.phone}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Role</b>
+                                <p class="float-right">
+                                    {{userExists.role}}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div class="card">
+                    <div class="card-body" style="display: block;">
+                        <form action="/admin/updateprofile/{{userExists._id}}" method="post"
+                            enctype="multipart/form-data">
+                            <div class="form-group">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>First Name</label>
+                                        <input type="text" class="form-control" name="firstName"
+                                            value="{{userExists.name}}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Email</label>
+                                        <input type="text" class="form-control" name="email"
+                                            value="{{userExists.email}}"
+                                            oninput="this.value = this.value.toLowerCase()">
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <label>Phone Number</label>
+                                        <input type="text" class="form-control" name="phoneNumber" pattern="[0-9]{10}"
+                                            maxlength="10" title="Please enter exactly 10 numbers"
+                                            oninput="this.value=this.value.replace(/[^0-9]/g,'');"
+                                            value="{{userExists.phone}}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label>Profile Picture</label>
+                                        <input type="file" class="form-control" name="profilePicture" accept="image/*">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <input type="hidden" name="isAdmin" value="Super admin">
+                                </div>
+                                <button type="submit"
+                                    class="btn btn-warning col-md-4 offset-md-4 btn-block d-flex justify-content-center">Update</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{{> footer}}
