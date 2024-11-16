@@ -261,10 +261,25 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
-
-
-
-
+    oneUser: async (req, res) => {
+        try {
+            const userId = req.params.id;
+            const user = await User.findById(userId);
+            // console.log(user);
+            if (!user) {
+                req.flash("error", "User not found");
+                return res.redirect("/admin/User");
+            }
+            return res.render("viewuser", {
+                User: user,
+            });
+        }
+        catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
     service_provider: async (req, res) => {
         try {
             const service_provider = await User.find({ role: 'service_provider' });
@@ -281,8 +296,24 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
-
-
+    oneServiceProvider: async (req, res) => {
+        try {
+            const userId = req.params.id;
+            const user = await User.findById(userId);
+            // console.log(user);
+            if (!user) {
+                req.flash("error", "User not found");
+                return res.redirect("/admin/User");
+            }
+            return res.render("viewServiceProvider", {
+                ServiceProvider: user,
+            });
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
     movie_theater: async (req, res) => {
         try {
             const users = await User.find({ role: 'movie_theater' });

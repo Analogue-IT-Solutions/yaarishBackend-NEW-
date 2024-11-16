@@ -17,6 +17,18 @@
 </div>
 <!-- ./wrapper -->
 
+<script>
+    // Show the loader on page load
+    document.onreadystatechange = function () {
+        if (document.readyState !== "complete") {
+            document.querySelector("body").style.visibility = "hidden";
+            document.querySelector("#loader").style.visibility = "visible";
+        } else {
+            document.querySelector("#loader").style.display = "none";
+            document.querySelector("body").style.visibility = "visible";
+        }
+    };
+</script>
 
 <!-- jQuery -->
 <script src="/admin/js/jquery.min.js"></script>
@@ -62,7 +74,7 @@
             });
         }
 
-        
+
     });
 </script>
 <script>
@@ -93,7 +105,7 @@
             ]
         }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
 
-       
+
     });
 </script>
 <script>
@@ -102,9 +114,9 @@
     }
 </script>
 <script>
-  window.addEventListener("pageshow", function (event) {
-    if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
-      window.location.reload();
-    }
-  });
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+            window.location.reload();
+        }
+    });
 </script>

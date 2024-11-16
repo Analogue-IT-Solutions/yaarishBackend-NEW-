@@ -34,10 +34,8 @@
                     <td>{{this.phone}}</td>
                     <td>
                       <div class="eye d-flex justify-content-center">
-                        <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#updateModal"
-                          class="btn btn-md btn-info m-1" data-id="{{this._id}}" data-Name="{{this.name}}"
-                          data-Email="{{this.email}}" data-Mobile="{{this.phone}}">
-                          <i class="fa-solid fa-edit"></i>
+                        <a href="/admin/ServiceProvider/{{this._id}}" class="btn btn-md btn-info m-1">
+                          <i class="fa-solid fa-eye"></i>
                         </a>
                         <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                           data-bs-target="#deleteModal" class="btn btn-md btn-danger m-1">
