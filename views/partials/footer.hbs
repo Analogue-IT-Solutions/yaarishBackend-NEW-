@@ -120,3 +120,41 @@
         }
     });
 </script>
+
+<script>
+    $(document).ready(function () {
+        // Example of dynamic messages from the backend (passed into the template engine)
+        const successMsg = '{{ success }}';
+        const errorMsg = '{{ error }}';
+       
+
+        if (successMsg) {
+            showToast('success', successMsg);
+        }
+        if (errorMsg) {
+            showToast('error', errorMsg);
+        }
+    });
+
+    function showToast(type, message) {
+        const toast = document.querySelector(`.toast.${type}`);
+        const toastMessage = toast.querySelector('.toast-message');
+        toastMessage.textContent = message; // Set the dynamic message
+        toast.style.display = 'flex';
+        toast.style.opacity = '1';
+        setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 300); // Match the fade-out animation duration
+        }, 3000); // Display duration of the toast
+    }
+
+    function closeToast(element) {
+        const toast = element.parentElement;
+        toast.style.opacity = "0";
+        setTimeout(() => {
+            toast.style.display = "none";
+        }, 300);
+    }
+</script>

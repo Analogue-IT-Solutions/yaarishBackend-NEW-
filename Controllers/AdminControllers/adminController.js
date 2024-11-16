@@ -183,11 +183,11 @@ module.exports = {
             await user.save();
 
             req.flash("success", "User details updated successfully");
-            return res.redirect(`/admin/Admin`);
+            return res.redirect(`/admin/profile`);
         } catch (error) {
             console.error("Error in update_profile:", error);
             req.flash("error", "Internal server error");
-            return res.redirect("/admin/Admin");
+            return res.redirect("/admin/profile");
         }
     },
     Admin: async (req, res) => {

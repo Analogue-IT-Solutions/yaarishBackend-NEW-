@@ -73,7 +73,7 @@
             <div class="modal-header">
                 <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Banner</h5>
             </div>
-            <form action="/admin/update-banner/{{this._id}}" method="post" enctype="multipart/form-data">
+            <form action="/admin/add-banner" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="bannerPicture">Banner</label>
                     <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image">
@@ -314,6 +314,7 @@
         }
     });
 </script>
+{{>footer}}
 </body>
 
 </html>
