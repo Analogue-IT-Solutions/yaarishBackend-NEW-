@@ -9,6 +9,7 @@ const Setting = require("../../Models/settings.js");
 // const category = require("../../models/adminModels/categoryModel.js");
 const isAdmin = require('../../middleware/authMiddleware.js');
 const handleFileUpload = require('../../middleware/authMiddleware.js');
+const AWS = require('aws-sdk');
 
 module.exports = {
     dashBoard: async (req, res) => {
@@ -48,33 +49,33 @@ module.exports = {
         }
     },
 
-    dashboardData : async (req, res) => {
+    dashboardData: async (req, res) => {
         try {
-            
-            const adminsCount = await User.countDocuments();  
-            const usersCount = await User.countDocuments();    
-            const serviceProvidersCount = await User.countDocuments();  
-            const movieTheatersCount = await User.countDocuments();  
-    
-            
+
+            const adminsCount = await User.countDocuments();
+            const usersCount = await User.countDocuments();
+            const serviceProvidersCount = await User.countDocuments();
+            const movieTheatersCount = await User.countDocuments();
+
+
             const dashboardData = {
                 Admins: adminsCount,
                 Users: usersCount,
                 ServiceProviders: serviceProvidersCount,
                 MovieTheaters: movieTheatersCount
             };
-    
-           
+
+
             res.render('dashboard', {
                 success: req.flash('success'),
                 error: req.flash('error'),
-                ...dashboardData  
+                ...dashboardData
             });
-    
+
         } catch (err) {
             console.error("Error fetching dashboard data:", err);
             req.flash('error', 'Failed to load dashboard data');
-            res.redirect('/error');  
+            res.redirect('/error');
         }
     },
 
@@ -105,91 +106,90 @@ module.exports = {
 
     update_profile: async (req, res) => {
         try {
+            // console.log(req.body);
             const userId = req.params.id;
-            const { firstName, email, phoneNumber, isAdmin } = req.body;
+            const { firstName, email, phoneNumber } = req.body;
             const profilePicture = req.files ? req.files.profilePicture : null;
 
-            if (!userId) {
-                req.flash("error", "Invalid user Id");
-                return res.redirect("/admin/profile");
-            }
-
-            const emailRegex = /^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/;
-            const phoneRegex = /^\d{10}$/;
-            const nameRegex = /^[A-Za-z\s]{2,90}$/;
-
-            if (firstName && !nameRegex.test(firstName)) {
-                req.flash("error", "Invalid first name format. Only alphabets and spaces are allowed (2-90 characters).");
-                return res.redirect("/admin/profile");
-            }
-
-
+            // Fetch the user from the database
             const user = await User.findById(userId);
+            // console.log(user);
             if (!user) {
-                req.flash("error", "Invalid user details");
+                // req.flash("error", "Invalid user details");
                 return res.redirect("/admin/profile");
             }
 
-
-            user.name = firstName || user.name;
-
-
-            if (email && email !== user.email) {
-                if (!emailRegex.test(email)) {
-                    req.flash("error", "Invalid email format");
-                    return res.redirect("/admin/profile");
-                }
-
-                const existingEmail = await User.findOne({ email });
-                if (existingEmail) {
+            // Check if the email is changed and validate
+            if (user.email !== email) {
+                const emailExists = await User.findOne({ email });
+                if (emailExists) {
                     req.flash("error", "Email already exists");
                     return res.redirect("/admin/profile");
                 }
-
                 user.email = email;
             }
 
-            if (phoneNumber && phoneNumber !== user.phone) {
-                if (!phoneRegex.test(phoneNumber)) {
-                    req.flash("error", "Invalid phone number format. Phone number must be exactly 10 digits.");
-                    return res.redirect("/admin/profile");
-                }
-
-                const existingPhone = await User.findOne({ phone: phoneNumber });
-                if (existingPhone) {
+            // Check if the phone number is changed and validate
+            if (user.phone == phoneNumber) {
+                user.phone = phoneNumber;
+            }
+            else {
+                const phoneExists = await User.findOne({ phone: phoneNumber });
+                if (phoneExists) {
                     req.flash("error", "Phone number already exists");
                     return res.redirect("/admin/profile");
                 }
-
                 user.phone = phoneNumber;
             }
 
+            // Handle profile picture upload
             if (profilePicture) {
+                const allowedExtensions = ["jpg", "jpeg", "png", "gif"];
+                const originalExtension = profilePicture.name.split(".").pop().toLowerCase();
 
-                if (user.profilePicture) {
-                    await deleteFile(user.profilePicture);
+                if (!allowedExtensions.includes(originalExtension)) {
+                    req.flash("error", "Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.");
+                    return res.redirect("/admin/profile");
                 }
 
-                const profilePicturePath = await handleFileUpload(profilePicture, "profilePictures");
-                user.profilePicture = profilePicturePath;
+                // Delete the old profile picture if it exists
+                // if (user.profilePicture) {
+                //     await deleteFile(user.profilePicture);
+                // }
+
+                // Generate a unique filename and upload to S3
+                const timestamp = Date.now();
+                const safeFileName = profilePicture.name.replace(/[^a-zA-Z0-9]/g, "_");
+                const fileExtension = originalExtension;
+                const filename = `profilePictures/${timestamp}_${safeFileName}.${fileExtension}`;
+
+                const uploadParams = {
+                    Bucket: "test-bucket-jonnas", // Replace with your bucket name
+                    Key: filename,
+                    Body: profilePicture.data,
+                    ContentType: profilePicture.mimetype,
+                };
+
+                const s3Response = await s3.upload(uploadParams).promise();
+                console.log("S3 Upload Response:", s3Response);
+
+                user.profilePicture = s3Response.Location; // Save the S3 URL to the user's profile
             }
 
+            // Update other fields
+            if (firstName) user.name = firstName;
 
-            user.isAdmin = isAdmin || user.isAdmin;
-
-
+            // Save the updated user details
             await user.save();
 
             req.flash("success", "User details updated successfully");
-            return res.redirect(`/admin/update-profile`);
+            return res.redirect(`/admin/Admin`);
         } catch (error) {
             console.error("Error in update_profile:", error);
             req.flash("error", "Internal server error");
-            return res.redirect("/admin/update-profile");
+            return res.redirect("/admin/Admin");
         }
     },
-
-
     Admin: async (req, res) => {
         try {
             const users = await User.find({ role: 'admin' });
@@ -304,7 +304,7 @@ module.exports = {
     updateAdmin: async (req, res) => {
         try {
             const userId = req.params.id;
-            const updateData = req.body; 
+            const updateData = req.body;
             const user = await User.findOneAndUpdate(
                 { _id: userId, role: 'admin' },
                 updateData,
@@ -317,7 +317,7 @@ module.exports = {
             }
 
             req.flash("success", "Admin updated successfully");
-            return res.redirect("admin/Admin");
+            return res.redirect("/admin/Admin");
         } catch (error) {
             console.log(error);
             req.flash("error", "Internal server error");
