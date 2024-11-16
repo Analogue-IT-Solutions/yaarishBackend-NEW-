@@ -65,7 +65,7 @@ module.exports = {
 			const services = await Category.find({ _id: { $in: validserviceIds }, status: 'Active' }).select('name');
 			const serviceNames = services.map(category => category.name);
 	
-			console.log("Category Names to be saved:", categoryNames);
+			console.log("Category Names to be saved:", serviceNames);
 	
 			const updateResult = await User.updateOne(
 				{ _id: userId },

@@ -58,7 +58,7 @@ router.post('/book-service',auth, BookingController.createBooking);
 router.get('/get-service-booking', auth, BookingController.getBookings);
 router.get('/get-booking/:bookingId',auth ,BookingController. getBookingById);
 router.patch('/bookings/:id/cancel',auth, BookingController.cancelBooking); 
-router.get('/get-History',auth,BookingController.getBookingHistory);  //history
+router.get('/get-History',auth,BookingController.getBookingHistory);    //history
 router.get('/today-booking' ,auth, BookingController.getTodaysBookings);  // todays booking
 router.get('/upcoming-bookings',auth, BookingController.getUpcomingBookings);  //upcoming bookings
 router.patch('/:userId/accept-booking/:bookingId', auth, BookingController.acceptBooking); // accept booking

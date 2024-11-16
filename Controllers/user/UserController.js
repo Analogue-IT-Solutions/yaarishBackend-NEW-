@@ -474,7 +474,7 @@ module.exports = {
 			user.name = name;
 		  }
 	  
-		  let filename = user.photo;
+		  let filename = user.photo || 'C:\Users\Dhaks\Downloads\yaarishhh.png';
 	  
 		 
 		  if (userPhoto) {

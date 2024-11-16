@@ -70,6 +70,11 @@ BookingSchema.virtual('icon_path').get(function() {
 BookingSchema.set('toJSON', { virtuals: true });
 BookingSchema.set('toObject', { virtuals: true });
 
+BookingSchema.pre('find', function(next) {
+    this.populate('userId', 'phone'); 
+    next();
+});
+
 const Booking = mongoose.model('Booking', BookingSchema);
 
 module.exports = Booking;
