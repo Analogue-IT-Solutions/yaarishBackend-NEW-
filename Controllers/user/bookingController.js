@@ -267,7 +267,7 @@ getUpcomingBookings: async (req, res) => {
         .populate('serviceProviderId', 'name')
         .exec();
 
-        // Check if no bookings were found
+       
         if (bookings.length === 0) {
             return res.status(200).json({
                 success: true,
@@ -277,7 +277,7 @@ getUpcomingBookings: async (req, res) => {
             });
         }
 
-        // Count unique service providers
+        
         const uniqueServiceProviders = new Set(
             bookings
                 .filter(booking => booking.serviceProviderId)
@@ -285,7 +285,7 @@ getUpcomingBookings: async (req, res) => {
         );
         const serviceMenCount = uniqueServiceProviders.size;
 
-        // Format dates to "YYYY-MM-DD" and structure bookings
+      
         const formattedBookings = bookings.map(booking => ({
             _id: booking._id,
             timeId: booking.timeId ? { _id: booking.timeId._id, time: booking.timeId.time } : null,
@@ -301,11 +301,11 @@ getUpcomingBookings: async (req, res) => {
             date: booking.date && booking.date.date ? moment(booking.date.date).format('YYYY-MM-DD') : null,
             paymentStatus: booking.paymentStatus,
             icon_path: booking.icon_path,
-            serviceMenCount: serviceMenCount, // Include serviceMenCount in each booking
+            serviceMenCount: serviceMenCount, 
             id: booking._id
         }));
 
-        // Response structure
+        
         const response = {
             success: true,
             message: "Upcoming bookings retrieved successfully",
@@ -515,18 +515,32 @@ getBookingById: async (req, res) => {
 
 getBookings: async (req, res) => {
     try {
-        const bookings = await getTodaysBookings();
+        const bookings = await Booking.find({})
+            .populate('userId', 'name email')
+            .populate('serviceId', 'name icon')
+            .populate('categoryId', 'name')
+            .populate('addressId', 'street city state zip')
+            .populate('serviceProviderId', 'name')
+            .populate('time', 'time')
+            .populate('date', 'date');
 
         if (!bookings || bookings.length === 0) {
-            return res.status(404).json({ message: 'No bookings found for today' });
+            return res.status(404).json({ message: 'No bookings found' });
         }
 
-        res.status(200).json(bookings);
+        return res.status(200).json({
+            message: 'Bookings fetched successfully',
+            bookings
+        });
     } catch (error) {
-        console.error('Error fetching bookings:', error);
-        res.status(500).json({ message: 'Error fetching bookings', error: error.message });
+        console.error('Error fetching all bookings:', error);
+        return res.status(500).json({
+            message: 'Error fetching bookings',
+            error: error.message
+        });
     }
-},
+}
+
 
 };
 

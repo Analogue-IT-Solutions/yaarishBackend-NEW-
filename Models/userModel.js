@@ -2,6 +2,7 @@ const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 const Payment = require("../Models/Payment.js");
 const Withdraw = require("../Models/Withdraw.js");
+const Service = require('../Models/Service.js');
 
 const UserSchema = new mongoose.Schema({
     name: { type: String, required: true },
@@ -40,7 +41,12 @@ const UserSchema = new mongoose.Schema({
     pin_codes: [{ type: String, required: false }],
     drivers_license_no: { type: String, required: false, default: "" },
     subscription_end: { type: Date, required: false },
+    services: [{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Service' 
+    }],
     fcm_tokens: [{ type: String }],
+
 }, {
     timestamps: true
 });

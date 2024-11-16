@@ -1,114 +1,96 @@
+const Category = require('../../Models/categoriesModel');
 const Service = require('../../Models/Service');
 const User = require('../../Models/userModel');
-const Category = require('../../Models/categoriesModel');
+const SelectedCategory = require('../../Models/selectedCategory');
+const jwt = require("jsonwebtoken");
+const mongoose = require('mongoose')
 
 
 module.exports = {
-    getServiceProviders: async (req, res) => {
+    getServices: async (req, res) => {
 		try {
+			const services = await Category.find().select(['name', 'status', 'icon_path']);
 
-			const serviceProviders = await User.find({ role: 'service_provider' })
-
-
-
-			const providersWithUserDetails = serviceProviders.map(provider => ({
-				_id: provider._id,
-				name: provider.name,
-				contact: provider.phone,
-				icon_path: provider.icon_path,
-				status: provider.status,
-
-			}));
-
-			res.status(200).json({
-				message: 'Service providers fetched successfully',
-				serviceProviders: providersWithUserDetails,
-			});
+			res.status(200).json({ services });
 		} catch (error) {
-			res.status(500).json({
-				message: 'Error fetching service providers',
-				error: error.message,
-			});
+			res.status(500).json({ message: 'Error fetching services', error });
 		}
 	},
 
-    getServiceProviders: async (req, res) => {
+	getServicesbyId : async (req, res) => {
 		try {
-			const users = await User.find({ role: 'service_provider' });
-			const hasServiceProviders = users.length > 0;
-
-			res.json({
-				hasServiceProviders,
-				count: users.length,
-				users
-			});
-		} catch (error) {
-			res.status(500).json({ error: 'An error occurred while fetching service providers.' });
-		}
-	},
-
-    get_services: async (req, res) => {
-		try {
-
-			const services = await Service.find({ status: 'Active' }).select(['_id', 'name', 'icon_path', 'category']);
-
-
-			const categories = await Category.find({ status: 'Active' }).select(['_id', 'name', 'icon_path']);
-
-
-			const response = {
-				categories: categories.map(category => ({
-					category_id: category._id,
-					category_name: category.name,
-					category_icon: category.icon_path,
-					services: []
-				}))
-			};
-
-			services.forEach(service => {
-				const category = response.categories.find(cat => cat.category_id.toString() === service.category.toString());
-				if (category) {
-					category.services.push({
-						service_id: service._id,
-						service_name: service.name
-					});
-				}
-			});
-
-
-			return res.status(200).json(response);
-		} catch (error) {
-			return res.status(500).json({ message: 'Server error', error: error.message });
-		}
-	},
-
-	getServiceById: async (req, res) => {
-		try {
-			const { categoryId } = req.params;
-			const services = await Service.find({ category: categoryId }).select(['_id', 'name', 'icon_path']);
-
-			if (!services || services.length === 0) {
-				return res.status(404).json({ message: 'No services found for this category' });
+			const { id } = req.params;
+			
+			
+			const service = await Category.findById(id).select('_id category');
+			
+			if (!service) {
+				return res.status(404).json({ message: 'service not found' });
 			}
-
-			const processedServices = services.map(service => ({
-				_id: service._id,
-				name: service.name,
-				icon: service.icon_path
-			}));
-
-			return res.status(200).json({ data: processedServices });
+			
+			
+			const services = await Service.find({ categoryId: id }).select('_id name description');
+			
+			res.status(200).json({
+				message: 'Category and services retrieved successfully',
+				category: {
+					_id: service._id,
+					service: service.service
+				},
+				services: services
+			});
+			
 		} catch (error) {
-			return res.status(500).json({ message: 'Server error', error: error.message });
+			console.error('Error fetching category and services:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
+			res.status(500).json({ message: 'Error fetching category and services', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
 		}
 	},
 
-
+	Select_Services: async (req, res) => {
+		try {
+			const { categoryIds } = req.body;
+			const { userId } = req.params;
 	
-
-	my_services: async (req, res) => {
-		const user = await User.findOne({ _id: req.user.id }).populate('services');
-		return res.status(200).json({ 'services': user.services });
-	},
-
-}
+			console.log("User ID received from params:", userId);
+			console.log("Category IDs received:", categoryIds);
+	
+			const validserviceIds = categoryIds
+				.filter(id => mongoose.Types.ObjectId.isValid(id))
+				.map(id => new mongoose.Types.ObjectId(id));
+	
+			if (validserviceIds.length === 0) {
+				return res.status(400).json({ message: "Invalid service IDs provided" });
+			}
+	
+			const services = await Category.find({ _id: { $in: validserviceIds }, status: 'Active' }).select('name');
+			const serviceNames = services.map(category => category.name);
+	
+			console.log("Category Names to be saved:", categoryNames);
+	
+			const updateResult = await User.updateOne(
+				{ _id: userId },
+				{ $set: { services: serviceNames } }
+			);
+	
+			console.log("Update Operation Result:", updateResult);
+	
+			const selectedCategory = new SelectedCategory({
+				userId: new mongoose.Types.ObjectId(userId),
+				categoryIds: validserviceIds
+			});
+	
+			await selectedCategory.save();
+			console.log("Selected Categories saved in table");
+	
+			const updatedUser = await User.findById(userId);
+			console.log("Updated User Document:", updatedUser);
+	
+			return res.status(200).json({ message: "services updated successfully", user: updatedUser });
+	
+		} catch (error) {
+			console.error("Error in Select_services:", error.message);
+			return res.status(500).json({ message: "Server error", error: error.message });
+		}
+	}
+	  
+}; 

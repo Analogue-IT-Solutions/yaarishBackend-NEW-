@@ -29,6 +29,7 @@
     "mongoose": "^8.8.0",
     "nodemailer": "^6.9.16",
     "nodemon": "^3.1.7",
-    "unique-string-generator": "^1.1.1"
+    "unique-string-generator": "^1.1.1",
+    "uuid": "^11.0.3"
   }
 }

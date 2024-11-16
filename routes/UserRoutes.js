@@ -6,11 +6,12 @@ const BookingController = require('../Controllers/user/bookingController');
 const TimeController = require('../Controllers/user/timeController');
 const AddressController = require('../Controllers/user/addressController');
 const WishlistController = require('../Controllers/user/WishlistController');
+const SubServiceController = require('../Controllers/user/subServiceController');
 const ServiceController = require('../Controllers/user/serviceController');
-const CategoryController = require('../Controllers/user/categoryController');
 const auth = require('../middleware/authMiddlewares');
 const SubscriptionController = require('../Controllers/user/subscriptioncontroller');
 const CurrencyController = require('../Controllers/user/currencyController');
+const BannerController = require('../Controllers/user/bannerController');
 const {verifyServiceProviderDocs, allowProfileSwitch} = require('../middleware/ProfileMiddleware');
 
 
@@ -28,7 +29,7 @@ router.post('/logout',UserControllers.logout);
 router.put('/verify-otp',auth, UserControllers.verify_otp);
 router.get('/resend-otp',auth, UserControllers.resend_otp);  
 router.get('/profile', auth, UserControllers.profile);
-router.patch('/update-profile',UserControllers.update_profile)
+router.patch('/update-profile/:userId',UserControllers.update_profile)
 router.post('/proof-varification', auth, UserControllers.proof_verification);
 
 
@@ -39,17 +40,16 @@ router.get("/service-provider/dashboard", auth, verifyServiceProviderDocs,UserCo
 
 
 
-//service
-router.get('/get-services', ServiceController.get_services);
-router.get('/get-services/:categoryId',auth, ServiceController.getServiceById);
+//Sub-service
+router.get('/get-Subservices', SubServiceController.get_Subservices);
+router.get('/get-Subservices/:categoryId',auth, SubServiceController.getSubservicesById);
+router.get('/my-Subservices',auth,SubServiceController.my_Subservices);
+router.post('/get-providers', SubServiceController.getServiceProviders);
 
-router.post('/my-services',auth,ServiceController.my_services);
-router.post('/get-providers', ServiceController.getServiceProviders);
-
-//categories
-router.get('/get-category',CategoryController.getCategories);
-router.get('/get-categories/:id', CategoryController.getCategoriesbyId);
-router.post('/select-categories/:userId',auth, CategoryController.Select_categories)
+//services
+router.get('/get-Services',ServiceController.getServices);
+router.get('/get-Services/:id', ServiceController.getServicesbyId);
+router.post('/select-Services/:userId',auth, ServiceController.Select_Services)
 
 
 
@@ -99,7 +99,8 @@ router.post('/add-currency',CurrencyController.createCurrency );
 router.get('/get-currency', CurrencyController.getCurrencies);
 router.patch('/update-currency/:currencyId', CurrencyController.updateCurrency);
 
-
+//banner
+router.get('/get-banner',auth, BannerController.getBanners);
 
 //subscription
 router.get('/get-subscription/:id',auth, SubscriptionController.getSubscriptionById);

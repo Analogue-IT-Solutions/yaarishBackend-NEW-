@@ -28,7 +28,7 @@ const BookingSchema = new mongoose.Schema({
         type: String, 
         required: true,
         default: 'pending',
-        enum: ['pending', 'accepted', 'declined']
+        enum: ['pending', 'accepted', 'declined', 'canceled']
     },
     serviceProviderId: {
         type: mongoose.Schema.Types.ObjectId,

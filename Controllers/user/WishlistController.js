@@ -6,45 +6,44 @@ module.exports = {
     addServiceToWishlist: async (req, res) => {
         try {
             const { serviceIds } = req.body;
-            const userId = req.userId; // Assuming userId is set by your authentication middleware
-    
-            // Check if serviceIds is an array and not empty
+            const userId = req.userId; 
+           
             if (!Array.isArray(serviceIds) || serviceIds.length === 0) {
                 return res.status(400).json({ message: 'serviceIds must be a non-empty array.' });
             }
     
-            // Find or create wishlist for the user
+            
             let wishlist = await Wishlist.findOne({ userId });
     
             if (!wishlist) {
                 wishlist = new Wishlist({ userId, services: [] });
             }
     
-            // Get the existing serviceIds in the wishlist
+           
             const existingServiceIds = wishlist.services.map(s => s.serviceId.toString());
     
-            // Filter out the services that are already in the wishlist
+          
             const newServices = serviceIds.filter(serviceId =>
                 !existingServiceIds.includes(serviceId)
             );
     
-            // If no new services to add, return a message
+          
             if (newServices.length === 0) {
                 return res.status(400).json({ message: 'All selected services are already in the wishlist.' });
             }
     
-            // Check if the total number of services in the wishlist exceeds 5
+          
             const totalServicesCount = wishlist.services.length + newServices.length;
-            if (totalServicesCount > 5) {
+            if (totalServicesCount > 6) {
                 return res.status(400).json({ message: 'You can only add up to 5 services in total.' });
             }
     
-            // Push new services to the wishlist
+            
             newServices.forEach(serviceId => {
                 wishlist.services.push({ serviceId });
             });
     
-            // Save the updated wishlist
+            
             await wishlist.save();
     
             return res.status(200).json({ message: 'Services added to wishlist', wishlist });
