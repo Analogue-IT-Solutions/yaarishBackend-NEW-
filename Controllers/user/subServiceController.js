@@ -1,6 +1,7 @@
 const Service = require('../../Models/Service');
 const User = require('../../Models/userModel');
 const Category = require('../../Models/categoriesModel');
+const mongoose = require('mongoose');
 
 
 module.exports = {
@@ -49,38 +50,38 @@ module.exports = {
 
     get_Subservices: async (req, res) => {
 		try {
-
-			const subServices = await Service.find({ status: 'Active' }).select(['_id', 'name', 'icon_path', 'category']);
-
-
-			const Services = await Category.find({ status: 'Active' }).select(['_id', 'name', 'icon_path']);
-
-
-			const response = {
-				Services: Services.map(category => ({
-					category_id: category._id,
-					category_name: category.name,
-					category_icon: category.icon_path,
-					servsubServicesices: []
-				}))
-			};
-
-			subServices.forEach(service => {
-				const category = response.categories.find(cat => cat.category_id.toString() === subServices.category.toString());
-				if (category) {
-					category.subServices.push({
-						service_id: service._id,
-						subServices_name: subServices.name
-					});
-				}
-			});
-
-
+			const { categoryId } = req.params;
+	
+			
+			if (!mongoose.Types.ObjectId.isValid(categoryId)) {
+				return res.status(400).json({ message: "Invalid categoryId" });
+			}
+	
+			
+			const services = await Service.find({ category: categoryId })
+				.select('_id name icon_path preference') 
+				.populate('category', 'name icon status'); 
+	
+			if (services.length === 0) {
+				return res.status(404).json({ message: "No services found for the given category" });
+			}
+	
+			const response = services.map(service => ({
+				service_id: service._id,
+				service_name: service.name,
+				service_icon: service.icon_path,
+				preference: service.preference,
+				full_icon_path: service.full_icon_path 
+			}));
+	
 			return res.status(200).json(response);
+	
 		} catch (error) {
+			console.error("Error fetching services:", error);
 			return res.status(500).json({ message: 'Server error', error: error.message });
 		}
 	},
+
 
 	getSubservicesById: async (req, res) => {
 		try {

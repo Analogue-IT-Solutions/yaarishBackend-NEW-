@@ -41,7 +41,7 @@ router.get("/service-provider/dashboard", auth, verifyServiceProviderDocs,UserCo
 
 
 //Sub-service
-router.get('/get-Subservices', SubServiceController.get_Subservices);
+router.get('/get-allSubservices/:categoryId',auth, SubServiceController.get_Subservices);
 router.get('/get-Subservices/:categoryId',auth, SubServiceController.getSubservicesById);
 router.get('/my-Subservices',auth,SubServiceController.my_Subservices);
 router.post('/get-providers', SubServiceController.getServiceProviders);
@@ -57,7 +57,11 @@ router.post('/select-Services/:userId',auth, ServiceController.Select_Services)
 router.post('/book-service',auth, BookingController.createBooking);
 router.get('/get-service-booking', auth, BookingController.getBookings);
 router.get('/get-booking/:bookingId',auth ,BookingController. getBookingById);
+router.get('/get-serviceProvider-Bookings/:bookingId',auth, BookingController.getBookingofServiceProviderById);
 router.patch('/bookings/:id/cancel',auth, BookingController.cancelBooking); 
+router.get('/getCanceled-bookings',auth, BookingController.getdeclinedBookings);
+router.post('/complete-booking/:bookingId/:userId',auth, BookingController.completeBooking);
+router.get('/get-completed-bookings',auth, BookingController.getAllCompletedBookings);
 router.get('/get-History',auth,BookingController.getBookingHistory);    //history
 router.get('/today-booking' ,auth, BookingController.getTodaysBookings);  // todays booking
 router.get('/upcoming-bookings',auth, BookingController.getUpcomingBookings);  //upcoming bookings
