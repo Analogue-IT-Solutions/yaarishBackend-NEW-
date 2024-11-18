@@ -20,6 +20,15 @@ const AddressSchema = new mongoose.Schema({
     country: {
         type: String,
         required: true
+    },
+    latitude : {
+        type : String,
+        required : true
+    },
+
+    longitude : {
+        type : String,
+        required : true
     }
 });
 

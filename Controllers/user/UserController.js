@@ -85,10 +85,10 @@ module.exports = {
 		const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 		console.log('User exists?', userExists);
 
-		const otp = 1234; // Set the OTP here
+		const otp = 1234; 
 
 		if (!userExists) {
-			// Create new user
+			
 			const newUser = await User.create({
 				role,
 				name,
@@ -102,9 +102,9 @@ module.exports = {
 				activeRole
 			});
 
-			// Check if user was created
+		
 			if (newUser) {
-				console.log('New user created:', newUser); // Debugging log
+				console.log('New user created:', newUser); 
 
 				newUser.user_id = newUser._id;
 
@@ -116,7 +116,7 @@ module.exports = {
 
 				const token = generateToken(newUser._id);
 
-				// Log the response object to ensure OTP is included
+				
 				console.log('Response:', {
 					message: "Registration Successful",
 					token,
@@ -136,7 +136,7 @@ module.exports = {
 				return res.status(400).json({ message: "Invalid User Data" });
 			}
 		} else {
-			return res.status(400).json({ message: "User already registered", otp })
+			return res.status(400).json({ message: "User already registered" })
 		}
 	},
 
@@ -210,48 +210,42 @@ module.exports = {
 
 	login: async (req, res) => {
 		try {
-			const { phone, password, role } = req.body;
+			const { phone, role } = req.body;
 			const errors = [];
-
+	
 			if (!['user', 'service_provider', 'admin'].includes(role)) {
 				errors.push({ msg: 'Role should be assigned' });
 			}
-
+	
 			const phoneRegex = /^[6-9]\d{9}$/;
 			if (!phone || !phoneRegex.test(phone)) {
 				errors.push({ msg: 'Phone Number must be a valid 10-digit Indian number starting with 6-9' });
 			}
-
-			if (!password || password.length < 6) {
-				errors.push({ msg: 'Password must be at least 6 characters long' });
-			}
-
+	
 			if (errors.length > 0) {
 				return res.status(400).json({ errors });
 			}
-
+	
 			const userExists = await User.findOne({ phone });
 			if (!userExists) {
 				return res.status(404).json({ message: "User not found" });
 			}
+	
+			const otp = '1234';
 
-
-			if (!userExists.password) {
-				return res.status(400).json({ message: "Password not set", userId: userExists._id });
-			}
-
-			const isPasswordMatch = await bcrypt.compare(password, userExists.password);
-			if (!isPasswordMatch) {
-				return res.status(400).json({ message: "Incorrect password" });
-			}
-
-			if (userExists.role !== role) {
-				return res.status(400).json({ message: `User role mismatch: expected ${userExists.role}` });
-			}
-
+			userExists.otp = otp;
+			userExists.otp_status = 'Pending'; 
+			await userExists.save();
 			const token = generateToken(userExists._id, userExists.role);
-			return res.status(200).json({ message: "Login successful", token, userName: userExists.name });
-
+	
+			return res.status(200).json({
+				message: "OTP sent successfully", 
+				otp, 
+				token, 
+				userName: userExists.name, 
+				userId: userExists._id
+			});
+	await otp.Save()
 		} catch (error) {
 			console.error(error);
 			return res.status(500).json({ message: "Server error" });
@@ -389,40 +383,53 @@ module.exports = {
 			.notEmpty().withMessage('OTP is required')
 			.isInt({ min: 1000, max: 9999 }).withMessage('OTP must be a 4-digit number')
 			.run(req);
-
+	
 		const errors = validationResult(req);
 		if (!errors.isEmpty()) {
 			return res.status(400).json({ errors: errors.array() });
 		}
-
-		const user = await User.findById(req.user.id);
+	
+		const mongoose = require('mongoose');
+		const userId = req.userId && req.userId.id; 
+	
+		
+		if (!mongoose.Types.ObjectId.isValid(userId)) {
+			return res.status(400).json({ error: 'Invalid user ID' });
+		}
+	
+		
+		const user = await User.findById(userId);
 		if (!user) {
 			return res.status(404).json({ error: 'User not found' });
 		}
-
+	
+		
 		if (user.otp !== req.body.otp) {
 			return res.status(400).json({ error: 'Invalid OTP' });
 		}
+	
+		
 		user.otp = '';
 		user.otp_status = 'Verified';
 		await user.save();
-
+	
 		return res.status(200).json({ message: "OTP Verified" });
 	},
 
 	resend_otp: async (req, res) => {
-		const user = await User.findById(req.user.id);
+		const user = await User.findById(req.user.id); 
 		if (!user) {
 			return res.status(400).json({ error: 'User not found' });
 		}
-
+	
 		const otp = 1234;
 		user.otp = otp;
 		user.otp_status = 'Sent';
 		await user.save();
-
+	
 		return res.status(200).json({ message: "OTP Sent", otp });
-	},
+	}
+	,
 
 
 

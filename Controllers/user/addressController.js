@@ -4,9 +4,13 @@ const Address = require('../../Models/address');
 
 module.exports = {
     addAddress : async (req, res) => {
-        const {street, city, state, postalCode, country } = req.body;
+        const {street, city, state, postalCode, country,
+            latitude,
+            longitude
+
+         } = req.body;
         try {
-          const address = await Address.create({ street, city, state, postalCode, country });
+          const address = await Address.create({ street, city, state, postalCode, country, latitude,longitude });
           res.status(201).json({ message: 'Address added successfully', address });
         } catch (error) {
           res.status(500).json({ message: 'Error adding address', error });
@@ -27,22 +31,24 @@ module.exports = {
         }
     },
 
-    updateAddress: async (req, res) => {
-      const { addressId } = req.params;
+//     updateAddress: async (req, res) => {
+//       const { addressId } = req.params;
   
-      try {
+//       try {
         
-          const updatedAddress = await Address.findByIdAndUpdate(addressId, req.body, { new: true });
+//           const updatedAddress = await Address.findByIdAndUpdate(addressId, req.body, { new: true });
   
-          if (updatedAddress) {
-              res.status(200).json({ message: 'Address updated successfully', updatedAddress });
-          } else {
-              res.status(404).json({ message: 'Address not found' });
-          }
-      } catch (error) {
-          res.status(500).json({ message: 'Error updating address', error: error.message });
-      }
-  },
+//           if (updatedAddress) {
+//               res.status(200).json({ message: 'Address updated successfully', updatedAddress });
+//           } else {
+//               res.status(404).json({ message: 'Address not found' });
+//           }
+//       } catch (error) {
+//           res.status(500).json({ message: 'Error updating address', error: error.message });
+//       }
+//   },
+
+
   getAllAddresses: async (req, res) => {
     try {
        
