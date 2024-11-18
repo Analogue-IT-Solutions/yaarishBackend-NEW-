@@ -20,7 +20,8 @@ const CountrySchema = new Schema({
 
     classification : {
         type: String,
-        required: true
+        required: true,
+        default : "B"
 
     } 
     }
