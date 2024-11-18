@@ -12,13 +12,14 @@ AWS.config.update({
 const s3 = new AWS.S3();
 
 const isValidCategoryName = (name) => {
-	const regex = /^[A-Za-z]{3,30}$/;
-	return regex.test(name);
+    const regex = /^[A-Za-z]{3,30}$/;
+    return regex.test(name);
 };
 
 module.exports = {
     allCountries: async (req, res) => {
         const allCountries = await Country.find();
+        console.log("All countries:", allCountries);
         return res.render('allCountries', {
             allCountries: allCountries,
             success: req.flash("success"),
@@ -35,43 +36,46 @@ module.exports = {
     addCountry: async (req, res) => {
         try {
             const { name, code } = req.body;
-            if (!name || !isValidCountryName(name)) {
-                req.flash('error', "Country name must contain only letters and be between 3 to 30 characters.");
-                return res.redirect('/admin/country');
-            }
+            // if (!name || !isValidCountryName(name)) {
+            //     req.flash('error', "Country name must contain only letters and be between 3 to 30 characters.");
+            //     return res.redirect('/admin/country');
+            // }
 
-          
-            if (!code || !isValidCountryCode(code)) {
-                req.flash('error', "Country code must start with '+' followed by 1-4 digits.");
-                return res.redirect('/admin/country');
-            }
+
+            // if (!code || !isValidCountryCode(code)) {
+            //     req.flash('error', "Country code must start with '+' followed by 1-4 digits.");
+            //     return res.redirect('/admin/country');
+            // }
 
             const iconFile = req.files.iconFile;
-    
-           
-            const classification = code === "+91" ? "A" : "B";
-    
+
+            let classification = "B";
+            if (code === "+91") {
+                classification = "A";
+            }
+
+
             const extension = iconFile.name.split('.').pop();
             const filename = `${Date.now()}.${extension}`;
             const fileContent = iconFile.data;
-    
+
             const params = {
                 Bucket: "test-bucket-jonnas",
                 Key: filename,
                 Body: fileContent,
                 ContentType: iconFile.mimetype
             };
-            
+
             await s3.upload(params).promise();
-            
-            
+
+
             const country = await Country.create({ name, code, icon: filename, classification });
             console.log("Country created:", country);
             if (!country) {
                 req.flash("error", "Error while creating a country");
                 return res.redirect('/admin/country');
             }
-            
+
             req.flash("success", "Country added successfully");
             return res.redirect('/admin/country');
         } catch (error) {
@@ -101,7 +105,7 @@ module.exports = {
                 return res.redirect('/admin/country');
             }
 
-            
+
 
 
             country.name = name || country.name;
