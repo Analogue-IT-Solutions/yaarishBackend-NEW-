@@ -1,12 +1,12 @@
 {{>header}}
-<title>All Categories</title>
+<title>All Services</title>
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
             <div class="alert-success">{{success}}</div>
             <div class="alert-danger">{{error}}</div>
             <div class="card-header" style="background-color:white; color:2c9686;">
-                <h4><b>All CATEGORIES</b></h4>
+                <h4><b>All Services</b></h4>
             </div>
             <div class="card-body p-2">
                 <div id="example1_wrapper">
@@ -15,7 +15,7 @@
                             <ol class="float-sm-right">
                                 <button href="" id="" data-bs-toggle="modal" data-bs-target="#addModal"
                                     style="background-color: rgb(0, 0, 0); color:white; border:none; border-radius:5px; width: 180px; height: 40px; "><i
-                                        class="fa-solid fa-plus"></i> Add Category</button>
+                                        class="fa-solid fa-plus"></i> Add Service</button>
                             </ol>
                         </div>
                         <div class="col-sm-12 table-responsive">
@@ -23,7 +23,7 @@
                                 <thead>
                                     <tr>
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Category</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Serivce</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">icon</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">status</th> --}}
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
@@ -71,7 +71,7 @@
             </div>
             <form action="/admin/store-category" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="">Category</label>
+                    <label for="">Service</label>
                     <input type="text" class="form-control" name="name" placeholder="Title" required>
                 </div>
                 <div class="modal-body">

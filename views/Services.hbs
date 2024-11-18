@@ -23,8 +23,8 @@
                                 <thead>
                                     <tr>
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Service Name</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Category</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Sub Service </th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Service</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">icon</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">status</th> --}}
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
@@ -73,11 +73,11 @@
             </div>
             <form action="/admin/store-service" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="">Service</label>
+                    <label for="">Sub Service</label>
                     <input type="text" class="form-control" name="name" placeholder="Title" required>
                 </div>
                 <div class="modal-body">
-                    <label for="">Category</label>
+                    <label for="">Service</label>
                     <select name="category" class="form-control" id="category">
                         {{#each allCatagories}}
                         <option value="{{this._id}}">{{this.name}}</option>
@@ -117,12 +117,12 @@
             </div>
             <form action="/admin/update-service/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="">Service</label>
+                    <label for="">Sub Service</label>
                     <input type="text" class="form-control" name="name" placeholder="Title" required>
                 </div>
 
                 <div class="modal-body">
-                    <label for="name" class="col-form-label">Category:</label>
+                    <label for="name" class="col-form-label">Service:</label>
                     <select name="category" class="form-control" id="category">
                         {{#each allCatagories}}
                         <option value="{{this._id}}">{{this.name}}</option>
