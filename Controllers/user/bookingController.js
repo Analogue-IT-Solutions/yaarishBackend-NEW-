@@ -18,7 +18,12 @@ module.exports = {
 
     createBooking: async (req, res) => {
         try {
-            const { serviceId, categoryId, timeId, status, paymentStatus, addressId, serviceMenCount, date } = req.body;
+            const { serviceId, categoryId, timeId, status, paymentStatus, addressId, serviceMenCount, date, TotalAmount } = req.body;
+            const userId = req.userId;
+    
+            if (!userId) {
+                return res.status(401).json({ message: 'Unauthorized: userId not found in token.' });
+            }
     
             const parsedServiceIds = Array.isArray(serviceId) ? serviceId : [serviceId];
     
@@ -53,12 +58,14 @@ module.exports = {
                 return res.status(404).json({ message: 'Address not found' });
             }
     
-            
             if (!date) {
                 return res.status(400).json({ message: 'Date is required.' });
             }
     
-           
+            if (!TotalAmount) {
+                return res.status(400).json({ message: 'Total amount is required.' });
+            }
+    
             let bookingDate = await BookingDate.findOne({ date: date });
             if (!bookingDate) {
                 const newDate = new BookingDate({ date: date });
@@ -66,6 +73,7 @@ module.exports = {
             }
     
             const booking = await Booking.create({
+                userId: new mongoose.Types.ObjectId(userId),
                 serviceId: parsedServiceIds.map(id => new mongoose.Types.ObjectId(id)),
                 categoryId: new mongoose.Types.ObjectId(categoryId),
                 timeId: new mongoose.Types.ObjectId(timeId),
@@ -73,7 +81,8 @@ module.exports = {
                 status: status || 'pending',
                 paymentStatus: paymentStatus || 'pending',
                 serviceMenCount,
-                date: bookingDate._id
+                date: bookingDate._id,
+                TotalAmount
             });
     
             const populatedBooking = await Booking.findById(booking._id)
@@ -102,16 +111,22 @@ module.exports = {
             if (populatedBooking.date) {
                 formattedDate = populatedBooking.date.date.toISOString().split('T')[0];
             }
+    
             await booking.save();
             res.status(201).json({
                 message: 'Booking created successfully',
-                booking: {
-                    ...populatedBooking.toObject(),
-                    date: formattedDate,
-                    serviceMenCount
-                }
+                booking: [
+                    {
+                        userId: userId,
+                        details: {
+                            ...populatedBooking.toObject(),
+                            date: formattedDate,
+                            serviceMenCount,
+                            TotalAmount
+                        }
+                    }
+                ]
             });
-            
     
         } catch (error) {
             console.error('Error creating booking:', error);
@@ -417,17 +432,20 @@ getUpcomingBookings: async (req, res) => {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
     
-            const service_provider = await User.findById(userId);
-            if (!service_provider) {
+            const serviceProvider = await User.findById(userId);
+            if (!serviceProvider) {
                 return res.status(404).json({ message: 'Service provider not found.' });
             }
     
+            
             booking.status = status;
-    
+
             if (status === 'accepted') {
-                booking.serviceProviderId = service_provider._id;
-                service_provider.status = 'accepted';
-                await service_provider.save();
+                booking.serviceProviderId = serviceProvider._id;
+                booking.serviceProviderPhone = serviceProvider.phone; 
+    
+                serviceProvider.status = 'accepted'; 
+                await serviceProvider.save();
             }
     
             await booking.save();

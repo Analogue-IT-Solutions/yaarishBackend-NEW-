@@ -4,7 +4,7 @@ const mongoose = require('mongoose');
 const BookingSchema = new mongoose.Schema({
     timeId: {
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Time', 
+        ref: 'Time',
         required: false
     },
     userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
@@ -16,16 +16,16 @@ const BookingSchema = new mongoose.Schema({
     categoryId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category',
-        required : false
+        required: false
     },
-    addressId: {  
+    addressId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Address',
-        required: false  
+        required: false
     },
 
-    status: { 
-        type: String, 
+    status: {
+        type: String,
         required: true,
         default: 'pending',
         enum: ['pending', 'accepted', 'declined', 'canceled', 'completed']
@@ -45,17 +45,24 @@ const BookingSchema = new mongoose.Schema({
         ref: 'Time',
     },
 
-    paymentStatus : {
+    paymentStatus: {
         type: String,
         required: true,
         default: 'pending',
         enum: ['pending', 'accepted', 'declined']
     },
-    
-    serviceMenCount : {
-    type: String,
-    required: false
-},
+
+    serviceMenCount: {
+        type: String,
+        required: false
+    },
+
+    TotalAmount: {
+        type: String,
+        required: false
+    },
+
+    serviceProviderPhone: { type: Number },
 
     icon: {
         type: String,
@@ -63,15 +70,15 @@ const BookingSchema = new mongoose.Schema({
     }
 });
 
-BookingSchema.virtual('icon_path').get(function() {
+BookingSchema.virtual('icon_path').get(function () {
     return `https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/${this.icon}`;
 });
 
 BookingSchema.set('toJSON', { virtuals: true });
 BookingSchema.set('toObject', { virtuals: true });
 
-BookingSchema.pre('find', function(next) {
-    this.populate('userId', 'phone'); 
+BookingSchema.pre('find', function (next) {
+    this.populate('userId', 'phone');
     next();
 });
 

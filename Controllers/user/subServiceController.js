@@ -74,7 +74,7 @@ module.exports = {
 				full_icon_path: service.full_icon_path 
 			}));
 	
-			return res.status(200).json(response);
+			return res.status(200).json({services : response});
 	
 		} catch (error) {
 			console.error("Error fetching services:", error);
@@ -98,7 +98,7 @@ module.exports = {
 				icon: subServices.icon_path
 			}));
 
-			return res.status(200).json({ data: processedServices });
+			return res.status(200).json({services: processedServices} );
 		} catch (error) {
 			return res.status(500).json({ message: 'Server error', error: error.message });
 		}
