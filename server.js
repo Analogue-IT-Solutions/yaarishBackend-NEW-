@@ -169,8 +169,6 @@ app.use('/api', UserRoutes)
 
 
 
-
-
 app.listen(3000, async (req, res) => {
   console.log("server connected 3000")
 });
