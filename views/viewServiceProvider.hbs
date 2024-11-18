@@ -16,7 +16,8 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            {{!-- <img class="profile-Service Provider-img img-fluid img-box" src="{{Service Provider.image}}" alt="Service Provider image">
+                            {{!-- <img class="profile-Service Provider-img img-fluid img-box"
+                                src="{{Service Provider.image}}" alt="Service Provider image">
                             --}}
                         </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
@@ -52,7 +53,8 @@
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Service Provider
+                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Service
+                                    Provider
                                     Details</a>
                             </li>
                             <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
@@ -69,14 +71,15 @@
                     <div class="card-body">
                         <div class="tab-content">
                             <div class="tab-pane active" id="details">
-                                <form method="post" action="/superadmin/Service Providers/update/{{ServiceProvider._id}}"
+                                <form method="post"
+                                    action="/superadmin/Service Providers/update/{{ServiceProvider._id}}"
                                     enctype="multipart/form-data">
                                     <div class="row">
                                         <div class="col-md-12">
                                             <div class="form-group">
                                                 <label class="col-form-label">Name<span
                                                         class="text-danger"></span></label>
-                                                <input type="text" class="form-control" name="name" readonly 
+                                                <input type="text" class="form-control" name="name" readonly
                                                     value="{{ServiceProvider.name}}" placeholder="Name">
                                             </div>
                                         </div>
@@ -110,27 +113,24 @@
                                     <thead>
                                         <tr>
                                             <th>Service Name</th>
-                                            <th>Service Category</th>
-                                            <th>Service Sub-Category</th>
-                                            <th>Service Flavor</th>
-                                            <th>Service Price</th>
-                                            <th>Service Date</th>
+                                            <th>Service Status</th>
+                                            <th>Booking Date</th>
+                                            <th>Customer Phone</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {{#each ServiceProvider.bookedServices}}
+                                        {{#each bookings}}
                                         <tr>
-                                            <td>{{this.serviceName}}</td>
-                                            <td>{{this.serviceCategory}}</td>
-                                            <td>{{this.serviceSubCategory}}</td>
-                                            <td>{{this.serviceFlavor}}</td>
-                                            <td>{{this.servicePrice}}</td>
-                                            <td>{{this.serviceDate}}</td>
+                                            <td>{{this.categoryId.name}}</td>
+                                            <td>{{this.status}}</td>
+                                            <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
+                                            <td>{{this.userId.phone}}</td>
                                         </tr>
                                         {{/each}}
                                     </tbody>
                                 </table>
                             </div>
+
 
                         </div>
                     </div>

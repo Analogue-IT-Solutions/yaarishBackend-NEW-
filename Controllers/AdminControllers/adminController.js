@@ -2,6 +2,7 @@ const path = require("path");
 
 const User = require("../../Models/userModel.js");
 const Country = require('../../Models/Country.js');
+const Booking = require("../../Models/booking.js");
 const Subscription = require("../../Models/Subscription.js");
 // const buyer = require("../../models/vendorModels/buyerModel.js");
 const Setting = require("../../Models/settings.js");
@@ -10,6 +11,7 @@ const Setting = require("../../Models/settings.js");
 const isAdmin = require('../../middleware/authMiddleware.js');
 const handleFileUpload = require('../../middleware/authMiddleware.js');
 const AWS = require('aws-sdk');
+const { cp } = require("fs");
 
 module.exports = {
     dashBoard: async (req, res) => {
@@ -103,6 +105,56 @@ module.exports = {
         }
     },
 
+    Booking: async (req, res) => {
+        try {
+            const bookings = await Booking.find().populate('userId').populate('serviceProviderId').populate('date').populate('time').populate('categoryId');
+            // console.log(bookings);
+            return res.render("booking", {
+                allBooking: bookings,
+                success: req.flash("success"),
+                error: req.flash("error"),
+            });
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
+    oneBooking: async (req, res) => {
+        try {
+            const bookingId = req.params.id;
+
+            // Fetch the booking and populate the necessary fields
+            const booking = await Booking.findById(bookingId)
+                .populate('userId', 'name email phone')
+                .populate('serviceProviderId', 'name email phone')
+                .populate('date', 'date')
+                .populate('categoryId', 'name')
+                .populate('serviceId');
+
+            if (!booking) {
+                req.flash("error", "Booking not found");
+                return res.redirect("/admin/booking");
+            }
+            // console.log(booking);
+
+            // Render the booking view with the data
+            return res.render("viewBooking", {
+                ServiceProvider: booking.serviceProviderId,
+                User: booking.userId,
+                Category: booking.categoryId,
+                Date: booking.date,
+                TotalAmount: booking.TotalAmount,
+                Status: booking.status,
+                PaymentStatus: booking.paymentStatus,
+                Booking: booking,
+            });
+        } catch (error) {
+            console.error("Error fetching booking details:", error.message);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
 
     update_profile: async (req, res) => {
         try {
@@ -265,13 +317,16 @@ module.exports = {
         try {
             const userId = req.params.id;
             const user = await User.findById(userId);
-            // console.log(user);
+            const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
+            console.log(bookings);
             if (!user) {
                 req.flash("error", "User not found");
                 return res.redirect("/admin/User");
             }
+
             return res.render("viewuser", {
                 User: user,
+                bookings: bookings,
             });
         }
         catch (error) {
@@ -300,13 +355,15 @@ module.exports = {
         try {
             const userId = req.params.id;
             const user = await User.findById(userId);
-            // console.log(user);
+            const bookings = await Booking.find({ serviceProviderId: userId }).populate('userId').populate('date').populate('time').populate('categoryId')
+            // console.log(bookings);
             if (!user) {
                 req.flash("error", "User not found");
                 return res.redirect("/admin/User");
             }
             return res.render("viewServiceProvider", {
                 ServiceProvider: user,
+                bookings: bookings,
             });
         } catch (error) {
             console.log(error);

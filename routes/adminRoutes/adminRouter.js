@@ -12,6 +12,8 @@ adminRouter.get("/dashboard", adminController.dashBoard);
 adminRouter.get("/update-profile", adminController.update_profile);
 
 adminRouter.get("/profile", adminController.Profile);
+adminRouter.get("/booking", adminController.Booking);
+adminRouter.get("/booking/:id", adminController.oneBooking);
 
 adminRouter.get("/Admin", adminController.Admin);
 adminRouter.post('/store-Admin', adminController.storeAdmin);

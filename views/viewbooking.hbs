@@ -1,0 +1,172 @@
+{{>header}}
+<title>Booking Details</title>
+{{!-- <div class="alert-success">{{success}}</div>
+<div class="alert-danger">{{error}}</div> --}}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row pb-2 pr-2 pl-2">
+            <div class="col-md-12">
+                <div class="card card-primary card-outline mt-3">
+                    <div class="card-header" style="background-color: #FFEAF3; color:rgb(0, 0, 0);">
+                        <h4><b>Booking Details</b></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card card-primary card-outline" style="border-left: 2px solid black;">
+                    <div class="card-body box-profile">
+                        <div class="text-center">
+                            {{!-- <img class="profile-Booking-img img-fluid img-box" src="{{Booking.image}}"
+                                alt="Booking image">
+                            --}}
+                        </div><br>
+                        <ul class="list-group list-group-unbordered mb-3">
+                            <li class="list-group-item">
+                                <b>Service Provider Name</b>
+                                <p class="float-right">
+                                    {{ServiceProvider.name}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Service Provider Email</b>
+                                <p class="float-right">
+                                    {{ServiceProvider.email}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Service Provider Phone</b>
+                                <p class="float-right">
+                                    {{ServiceProvider.phone}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>User Name</b>
+                                <p class="float-right">
+                                    {{User.name}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>User Email</b>
+                                <p class="float-right">
+                                    {{User.email}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>User Phone</b>
+                                <p class="float-right">
+                                    {{User.phone}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Category</b>
+                                <p class="float-right">
+                                    {{Category.name}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Service Date</b>
+                                <p class="float-right">
+                                    {{formatDate Date.date "YYYY-MM-DD"}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Status</b>
+                                <p class="float-right">
+                                    {{Status}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Payment Status</b>
+                                <p class="float-right">
+                                    {{PaymentStatus}}
+                                </p>
+                            </li>
+                        </ul>
+
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header p-6">
+                    </div><!-- /.card-header -->
+                    {{!-- <div class="alert-success">{{success}}</div>
+                    <div class="alert-danger">{{error}}</div> --}}
+                    <div class="card-body">
+                        <div class="tab-content">
+                            <table id="example1" class="table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>S No.</th>
+                                        <th>Service Name</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{#each Booking.serviceId}}
+                                    <tr>
+                                        <td>{{inc @index}}</td>
+                                        <td>{{this.name}}</td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- /.tab-content -->
+                </div><!-- /.card-body -->
+            </div>
+        </div>
+    </div>
+    </div>
+</section>
+{{>footer}}
+
+<script>
+    let data1
+    function subCategory() {
+        var category = document.getElementById('category').value;
+
+        // Clear previous subcategory options
+        var subcategoryDropdown = document.getElementById('subcategory');
+        subcategoryDropdown.innerHTML = '<option value="" disabled selected>Select Booking Sub-Category</option>';
+
+        var baseUrl = window.location.origin;
+
+        // Make an API call to fetch subcategories based on the selected category
+        fetch(`${baseUrl}/api/city/subcategories/${category}`)
+            .then(response => response.json())
+            .then(data => {
+                // Populate the subcategory dropdown with the fetched subcategories
+                data1 = data
+                data.forEach(subcategory => {
+                    var option = document.createElement('option');
+                    option.value = subcategory.name;
+                    option.textContent = subcategory.name;
+                    subcategoryDropdown.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching subcategories:', error);
+            });
+    }
+
+    function categories() {
+        var subcategory = document.getElementById('subcategory').value;
+
+        // Find the selected subcategory in data1
+        var selectedSubcategory = data1.find(item => item.name === subcategory);
+
+        // Get the flavor dropdown
+        var flavorDropdown = document.getElementById('flavor');
+
+        // Check if the flavor is 'false' and make the dropdown read-only
+        if (selectedSubcategory && selectedSubcategory.flavor === 'false') {
+            flavorDropdown.setAttribute('disabled', 'disabled');
+        } else {
+            // Enable the dropdown if the flavor is not 'false'
+            flavorDropdown.removeAttribute('disabled');
+        }
+    }
+
+
+</script>
