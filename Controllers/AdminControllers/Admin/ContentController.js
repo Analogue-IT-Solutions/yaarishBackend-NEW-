@@ -15,6 +15,9 @@ module.exports = {
                 HelpUsUser: allSettings.HelpUsUser,
                 HelpUsServiceProvider: allSettings.HelpUsServiceProvider,
                 settingsId: allSettings._id,
+                email: allSettings.email,
+                phone: allSettings.phone,
+                initialAmount: allSettings.initialAmount,
                 success: req.flash("success"),
                 error: req.flash("error")
             })
@@ -30,7 +33,7 @@ module.exports = {
             const settingsId = req.params.id;
             const {
                 userTermsAndConditions, userPrivacyPolicy, ServiceProviderPrivacyPolicy, ServiceProviderTermsAndConditions, AboutUsServiceProvider,
-                AboutUsUser, HelpUsUser, HelpUsServiceProvider
+                AboutUsUser, HelpUsUser, HelpUsServiceProvider,email,phone,initialAmount
             } = req.body;
             if (!settingsId) {
                 req.flash("error", "Invalid settings Id");
@@ -49,6 +52,9 @@ module.exports = {
             allSettings.AboutUsServiceProvider = AboutUsServiceProvider || allSettings.AboutUsServiceProvider;
             allSettings.HelpUsUser = HelpUsUser || allSettings.HelpUsUser;
             allSettings.HelpUsServiceProvider = HelpUsServiceProvider || allSettings.HelpUsServiceProvider;
+            allSettings.email = email || allSettings.email;
+            allSettings.phone = phone || allSettings.phone;
+            allSettings.initialAmount = initialAmount || allSettings.initialAmount
             await allSettings.save()
             req.flash("success", "settings updated successfully");
             return res.redirect("/admin/settings");

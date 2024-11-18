@@ -10,6 +10,9 @@ const SettingsSchema = new mongoose.Schema({
     AboutUsServiceProvider: { type: String, required: false },
     HelpUsUser: { type: String, required: false },
     HelpUsServiceProvider: { type: String, required: false },
+    email: { type: String, required: false },
+    phone: { type: String, required: false },
+    initialAmount: { type: Number, required: false }
 }, {
     timestamps: true,
 });

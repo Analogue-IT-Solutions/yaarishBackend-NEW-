@@ -18,20 +18,32 @@
                                 <h4><b>Service Provider</b></h4>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>Privacy Policy</b></h5></label>
-                                <textarea name="ServiceProviderPrivacyPolicy" id="summernote1" class="form-control">{{{ServiceProviderPrivacyPolicy}}}</textarea>
+                                <label>
+                                    <h5><b>Privacy Policy</b></h5>
+                                </label>
+                                <textarea name="ServiceProviderPrivacyPolicy" id="summernote1"
+                                    class="form-control">{{{ServiceProviderPrivacyPolicy}}}</textarea>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>Refund Policy</b></h5></label>
-                                <textarea name="HelpUsServiceProvider" id="summernote2" class="form-control">{{{HelpUsServiceProvider}}}</textarea>
+                                <label>
+                                    <h5><b>Refund Policy</b></h5>
+                                </label>
+                                <textarea name="HelpUsServiceProvider" id="summernote2"
+                                    class="form-control">{{{HelpUsServiceProvider}}}</textarea>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>Terms & Conditions</b></h5></label>
-                                <textarea name="ServiceProviderTermsAndConditions" id="summernote3" class="form-control">{{{ServiceProviderTermsAndConditions}}}</textarea>
+                                <label>
+                                    <h5><b>Terms & Conditions</b></h5>
+                                </label>
+                                <textarea name="ServiceProviderTermsAndConditions" id="summernote3"
+                                    class="form-control">{{{ServiceProviderTermsAndConditions}}}</textarea>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>About Us</b></h5></label>
-                                <textarea name="AboutUsServiceProvider" id="summernote4" class="form-control">{{{AboutUsServiceProvider}}}</textarea>
+                                <label>
+                                    <h5><b>About Us</b></h5>
+                                </label>
+                                <textarea name="AboutUsServiceProvider" id="summernote4"
+                                    class="form-control">{{{AboutUsServiceProvider}}}</textarea>
                             </div>
 
                             <!-- User Section -->
@@ -39,20 +51,62 @@
                                 <h4><b>User</b></h4>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>Privacy Policy</b></h5></label>
-                                <textarea name="userPrivacyPolicy" id="summernote5" class="form-control">{{{userPrivacyPolicy}}}</textarea>
+                                <label>
+                                    <h5><b>Privacy Policy</b></h5>
+                                </label>
+                                <textarea name="userPrivacyPolicy" id="summernote5"
+                                    class="form-control">{{{userPrivacyPolicy}}}</textarea>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>Refund Policy</b></h5></label>
-                                <textarea name="HelpUsUser" id="summernote6" class="form-control">{{{HelpUsUser}}}</textarea>
+                                <label>
+                                    <h5><b>Refund Policy</b></h5>
+                                </label>
+                                <textarea name="HelpUsUser" id="summernote6"
+                                    class="form-control">{{{HelpUsUser}}}</textarea>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>Terms & Conditions</b></h5></label>
-                                <textarea name="userTermsAndConditions" id="summernote7" class="form-control">{{{userTermsAndConditions}}}</textarea>
+                                <label>
+                                    <h5><b>Terms & Conditions</b></h5>
+                                </label>
+                                <textarea name="userTermsAndConditions" id="summernote7"
+                                    class="form-control">{{{userTermsAndConditions}}}</textarea>
                             </div>
                             <div class="form-group">
-                                <label><h5><b>About Us</b></h5></label>
-                                <textarea name="AboutUsUser" id="summernote8" class="form-control">{{{AboutUsUser}}}</textarea>
+                                <label>
+                                    <h5><b>About Us</b></h5>
+                                </label>
+                                <textarea name="AboutUsUser" id="summernote8"
+                                    class="form-control">{{{AboutUsUser}}}</textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>
+                                            <h5><b>Email</b></h5>
+                                        </label>
+                                        <input type="email" name="email" class="form-control" value="{{{email}}}">
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>
+                                            <h5><b>Phone</b></h5>
+                                        </label>
+                                        <input type="number" name="phone" class="form-control" value="{{{phone}}}"
+                                            max="9999999999">
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>
+                                            <h5><b>Initial Amount</b></h5>
+                                        </label>
+                                        <input type="number" name="initialAmount" class="form-control"
+                                            value="{{{initialAmount}}}" max="9999999999">
+                                    </div>
+                                </div>
+
                             </div>
 
                             <!-- Submit Button -->
@@ -67,7 +121,8 @@
     </div>
 </section>
 {{>footer}}
-<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.11.8/dist/umd/popper.min.js"
+    crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.min.js" crossorigin="anonymous"></script>
 <script src="/admin/js/summernote-bs4.min.js"></script>
 <script>
@@ -76,4 +131,5 @@
     });
 </script>
 </body>
+
 </html>
