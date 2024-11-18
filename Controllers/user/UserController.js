@@ -379,6 +379,7 @@ module.exports = {
 
 
 	verify_otp: async (req, res) => {
+		// Validate OTP in the request body
 		await body('otp')
 			.notEmpty().withMessage('OTP is required')
 			.isInt({ min: 1000, max: 9999 }).withMessage('OTP must be a 4-digit number')
@@ -390,31 +391,32 @@ module.exports = {
 		}
 	
 		const mongoose = require('mongoose');
-		const userId = req.userId && req.userId.id; 
+		const userId = req.user && req.user.id; // Fetch user ID from the token (req.user)
 	
-		
+		// Validate user ID format
 		if (!mongoose.Types.ObjectId.isValid(userId)) {
 			return res.status(400).json({ error: 'Invalid user ID' });
 		}
 	
-		
+		// Find the user in the database
 		const user = await User.findById(userId);
 		if (!user) {
 			return res.status(404).json({ error: 'User not found' });
 		}
 	
-		
+		// Verify the OTP
 		if (user.otp !== req.body.otp) {
 			return res.status(400).json({ error: 'Invalid OTP' });
 		}
 	
-		
+		// Clear OTP and update the user's OTP status
 		user.otp = '';
 		user.otp_status = 'Verified';
 		await user.save();
 	
 		return res.status(200).json({ message: "OTP Verified" });
-	},
+	}
+	,
 
 	resend_otp: async (req, res) => {
 		const user = await User.findById(req.user.id); 
@@ -438,7 +440,7 @@ module.exports = {
 
 			const user = await User.findById(req.user.id)
 				.select('-otp -password -isAdmin')
-			// .populate('services'); 
+	
 
 			if (!user) {
 				return res.status(404).json({ message: 'User not found' });

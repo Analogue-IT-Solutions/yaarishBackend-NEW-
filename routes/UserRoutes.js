@@ -87,7 +87,9 @@ router.post('/address' ,auth, AddressController.addAddress);
 router.get('/get-address/:addressId',auth,AddressController. getAddress);
 router.get('/get-All-address',AddressController.getAllAddresses);
 // router.patch('/update/:addressId',auth, AddressController.updateAddress);
-router.delete('/delete/:addressId',auth,AddressController.deleteAddress);
+router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
+
+
 
 
 
