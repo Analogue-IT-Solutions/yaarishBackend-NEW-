@@ -2,6 +2,12 @@ const Subscription = require('../../Models/Subscription');
 const jwt = require('jsonwebtoken');
 const User = require('../../Models/userModel');
 
+const payuConfig = {
+	merchantKey: '8386097',
+	salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
+	authUrl: 'https://sandboxsecure.payu.in/_payment', // Use sandbox URL for testing
+};
+
 module.exports = {
 	get_plans: async (req, res) => {
 		try {
@@ -140,34 +146,45 @@ module.exports = {
 	},
 	initiatePayment: async (req, res) => {
 		const {
-			amount,
-			productinfo,
-			firstname,
-			email,
-			phone,
-			txnid,
+			subscriptionId,
 		} = req.body;
 
-		const hashString = `${merchantKey}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|||||||||||${merchantSalt}`;
-		const hash = crypto.createHash("sha512").update(hashString).digest("hex");
+		const token = req.headers.authorization.split(' ')[1];
+		const user = jwt.verify(token, process.env.JWT_SECRET);
+		const { id } = user;
+		const userdata = await User.findById(id);
 
-		const payload = {
-			key: merchantKey,
+		const firstName = userdata.name;
+		const email = userdata.email;
+		const phone = userdata.phone;
+
+		// Fetch subscription details
+		const subscription = await Subscription.findById(subscriptionId);
+		const amount = subscription.price;
+		const productInfo = subscription.name;
+
+
+		// Prepare Data for Payment
+		const txnid = `Txn${new Date().getTime()}`;
+		const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|${productInfo}|${firstName}|${email}|||||||||||${payuConfig.salt}`;
+		const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+
+		const data = {
+			key: payuConfig.merchantKey,
 			txnid,
 			amount,
-			productinfo,
-			firstname,
+			productinfo: productInfo,
+			firstname: firstName,
 			email,
 			phone,
-			surl: "http://localhost:3000/payu/success", // Success URL
-			furl: "http://localhost:3000/payu/failure", // Failure URL
+			surl: 'http://localhost:3000/payu/success', // Success URL
+			furl: 'http://localhost:3000/payu/failure', // Failure URL
 			hash,
 		};
 
-		res.json({
-			action: `${payUBaseUrl}/_payment`,
-			params: payload,
-		});
+		// Redirect to PayU Payment Gateway
+		res.redirect(`${payuConfig.authUrl}?${new URLSearchParams(data).toString()}`);
+
 	},
 	paymentSuccess: async (req, res) => {
 		const { txnid, status, hash } = req.body;
@@ -183,8 +200,6 @@ module.exports = {
 		}
 	},
 	paymentfailure: async (req, res) => {
-		res.send('Payment failed!');
+		res.status(400).send('Payment failed!');
 	},
-
-
 }
