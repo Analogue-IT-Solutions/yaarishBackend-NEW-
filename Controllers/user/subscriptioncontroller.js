@@ -120,10 +120,15 @@ module.exports = {
 				.select(['name', 'days', 'price', 'discount', 'status']);
 
 			return res.status(200).json({
-				data: subscriptions,
+				data: subscriptions.map(subscription => ({
+					...subscription.toObject(), // Convert MongoDB document to plain object
+					currency: currency.code,
+					symbol: currency.symbol
+				})),
 				currency: currency.code,
-				symbol: currency.symbol,
+				symbol: currency.symbol
 			});
+
 		} catch (error) {
 			return res.status(500).json({ message: 'Server error', error: error.message });
 		}

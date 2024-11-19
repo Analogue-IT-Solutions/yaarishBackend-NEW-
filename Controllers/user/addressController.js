@@ -21,7 +21,7 @@ module.exports = {
         const addresses = req.body; 
     
         try {
-            if (!Array.isArray(addresses) || addresses.length === 0) {
+            if ( addresses.length === 0) {
                 return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
             }
     

@@ -1,26 +1,11 @@
 const mongoose = require('mongoose');
 
 const AddressSchema = new mongoose.Schema({
-    street: {
+    address: {
         type: String,
         required: false
     },
-    city: {
-        type: String,
-        required: false
-    },
-    state: {
-        type: String,
-        required: false
-    },
-    postalCode: {
-        type: String,
-        required: false
-    },
-    country: {
-        type: String,
-        required: false
-    },
+    
     latitude : {
         type : String,
         required : false
