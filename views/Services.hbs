@@ -3,8 +3,8 @@
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
-            <div class="alert-success">{{success}}</div>
-            <div class="alert-danger">{{error}}</div>
+             {{!-- <div class="alert-success">{{success}}</div>
+            <div class="alert-danger">{{error}}</div> --}}
             <div class="card-header" style="background-color:white; color:#2c9686;">
                 <h4><b>Sub Serivce</b></h4>
             </div>
@@ -35,7 +35,7 @@
                                     <tr class="odd">
                                         <td>{{inc @index}}</td>
                                         <td>{{this.name}}</td>
-                                        <td>{{this.category}}</td>
+                                        <td>{{this.category.name}}</td>
                                         <td>{{this.icon_path}}</td>
                                         {{!-- <td>{{this.status}}</td> --}}
                                         <td>
