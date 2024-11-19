@@ -35,20 +35,24 @@ module.exports = {
 			const { name, category, preference } = req.body;
 			const iconFile = req.files?.iconFile;
 	
+			if (!iconFile) {
+				req.flash('error', 'No icon file provided.');
+				return res.redirect('/admin/service');
+			}
+	
 			const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
 			const originalExtension = iconFile.name.split('.').pop().toLowerCase();
-
+	
 			if (!allowedExtensions.includes(originalExtension)) {
 				req.flash('error', 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.');
-				return res.redirect('/admin/service');	
+				return res.redirect('/admin/service');
 			}
-
+	
 			const timestamp = Date.now();
 			const safeFileName = iconFile.name.replace(/[^a-zA-Z0-9]/g, '_');
 			const fileExtension = originalExtension;
 			const filename = `Services/${timestamp}_${safeFileName}.${fileExtension}`;
 	
-
 			const params = {
 				Bucket: "test-bucket-jonnas",
 				Key: filename,
@@ -58,21 +62,26 @@ module.exports = {
 	
 			const s3Response = await s3.upload(params).promise();
 			console.log("S3 Upload Response:", s3Response);
-
-			const service = await Service.create({ name, icon: s3Response.Location });
+	
+			const service = await Service.create({ 
+				name, 
+				category, 
+				preference, 
+				icon_path: s3Response.Location 
+			});
+	
 			if (!service) {
-				req.flash('error', "Error while creating category.");
-				return res.redirect('/admin/category');
+				req.flash('error', "Error while creating service.");
+				return res.redirect('/admin/service');
 			}
 	
-			req.flash('success', "Category added successfully.");
+			req.flash('success', "Service added successfully.");
 			return res.redirect('/admin/service');
-
-
+	
 		} catch (error) {
-			console.log("Error in addCategory:", error);
+			console.log("Error in addService:", error);
 			req.flash('error', "Internal server error.");
-			return res.redirect('/admin/category');
+			return res.redirect('/admin/service');
 		}
 	},
 
