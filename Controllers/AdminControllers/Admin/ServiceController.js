@@ -30,6 +30,41 @@ module.exports = {
 	// 	res.render('admin/service/index',{services,setting});
 	// },
 
+	getImageFromS3 : async (fileKey) => {
+		try {
+			const params = {
+				Bucket: "test-bucket-jonnas",
+				Key: fileKey
+			};
+	
+			const data = await s3.getObject(params).promise();
+			return data.Body; 
+		} catch (error) {
+			throw new Error(`Error retrieving image from S3: ${error.message}`);
+		}
+	},
+
+
+	uploadImageToS3 : async (fileData, fileName, mimeType) => {
+		try {
+			const params = {
+				Bucket: "test-bucket-jonnas",
+				Key: fileName,
+				Body: fileData,
+				ContentType: mimeType,
+				
+			};
+	
+			const s3Response = await s3.upload(params).promise();
+			return s3Response.Location; 
+		} catch (error) {
+			throw new Error(`Error uploading image to S3: ${error.message}`);
+		}
+	},
+	
+	
+	
+	
 	addService: async (req, res) => {
 		try {
 			const { name, category, preference } = req.body;
@@ -53,21 +88,15 @@ module.exports = {
 			const fileExtension = originalExtension;
 			const filename = `Services/${timestamp}_${safeFileName}.${fileExtension}`;
 	
-			const params = {
-				Bucket: "test-bucket-jonnas",
-				Key: filename,
-				Body: iconFile.data,
-				ContentType: iconFile.mimetype,
-			};
+			
+			const uploadedIconUrl = await uploadImageToS3(iconFile.data, filename, iconFile.mimetype);
 	
-			const s3Response = await s3.upload(params).promise();
-			console.log("S3 Upload Response:", s3Response);
-	
-			const service = await Service.create({ 
-				name, 
-				category, 
-				preference, 
-				icon_path: s3Response.Location 
+			// Create the service with the image URL from S3
+			const service = await Service.create({
+				name,
+				category,
+				preference,
+				icon_path: uploadedIconUrl
 			});
 	
 			if (!service) {
@@ -83,7 +112,8 @@ module.exports = {
 			req.flash('error', "Internal server error.");
 			return res.redirect('/admin/service');
 		}
-	},
+	}
+	,
 
 	update: async (req, res) => {
 		try {

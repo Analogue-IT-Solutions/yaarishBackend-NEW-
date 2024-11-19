@@ -42,10 +42,10 @@ module.exports = {
             // }
 
 
-            if (!code || !isValidCountryCode(code)) {
-                req.flash('error', "Country code must start with '+' followed by 1-4 digits.");
-                return res.redirect('/admin/country');
-            }
+            // if (!code || !isValidCountryCode(code)) {
+            //     req.flash('error', "Country code must start with '+' followed by 1-4 digits.");
+            //     return res.redirect('/admin/country');
+            // }
             
 
 
