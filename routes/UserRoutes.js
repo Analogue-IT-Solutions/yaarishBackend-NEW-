@@ -111,6 +111,7 @@ router.patch('/update-currency/:currencyId', CurrencyController.updateCurrency);
 router.get('/get-banner',auth, BannerController.getBanners);
 
 //subscription
+router.get('/get-plans',auth, SubscriptionController.get_plans);
 router.get('/get-subscription/:id',auth, SubscriptionController.getSubscriptionById);
 
 
