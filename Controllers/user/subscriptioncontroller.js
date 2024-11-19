@@ -8,7 +8,7 @@ const User = require('../../Models/userModel');
 const payuConfig = {
 	merchantKey: 'gtKFFx',
 	salt: 'eCwWELxi',
-	authUrl: 'https://sandboxsecure.payu.in/_payment', // Use sandbox URL for testing
+	authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
 };
 
 module.exports = {
