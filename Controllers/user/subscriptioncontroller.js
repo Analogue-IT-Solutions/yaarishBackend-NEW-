@@ -1,5 +1,8 @@
 const Subscription = require('../../Models/Subscription');
+const Order = require('../../Models/Order');
 const jwt = require('jsonwebtoken');
+const crypto = require('crypto');
+
 const User = require('../../Models/userModel');
 
 const payuConfig = {
@@ -145,46 +148,64 @@ module.exports = {
 		}
 	},
 	initiatePayment: async (req, res) => {
-		const {
-			subscriptionId,
-		} = req.body;
+		try {
+			const baseUrl = `${req.protocol}://${req.get('host')}`;
+			const { subscriptionId } = req.body;
 
-		const token = req.headers.authorization.split(' ')[1];
-		const user = jwt.verify(token, process.env.JWT_SECRET);
-		const { id } = user;
-		const userdata = await User.findById(id);
+			const token = req.headers.authorization.split(' ')[1];
+			const user = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = user.id;
+			// console.log(userId);
+			const userdata = await User.findById(userId);
+			console.log(userdata);
+			if (!userdata) {
+				return res.status(404).json({ message: "User not found" });
+			}
 
-		const firstName = userdata.name;
-		const email = userdata.email;
-		const phone = userdata.phone;
+			const subscription = await Subscription.findById(subscriptionId);
+			if (!subscription) {
+				return res.status(404).json({ message: "Subscription not found" });
+			}
 
-		// Fetch subscription details
-		const subscription = await Subscription.findById(subscriptionId);
-		const amount = subscription.price;
-		const productInfo = subscription.name;
+			const amount = subscription.price;
+			const txnId = `Txn${new Date().getTime()}`;
 
+			// Create an order in the database
+			const newOrder = await Order.create({
+				userId,
+				subscriptionId,
+				txnId,
+				amount,
+				status: 'pending',
+			});
 
-		// Prepare Data for Payment
-		const txnid = `Txn${new Date().getTime()}`;
-		const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|${productInfo}|${firstName}|${email}|||||||||||${payuConfig.salt}`;
-		const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+			// Generate payment data
+			const hashString = `${payuConfig.merchantKey}|${txnId}|${amount}|${subscription.name}|${userdata.name}|${userdata.email}|||||||||||${payuConfig.salt}`;
+			const hash = crypto.createHash('sha512').update(hashString).digest('hex');
 
-		const data = {
-			key: payuConfig.merchantKey,
-			txnid,
-			amount,
-			productinfo: productInfo,
-			firstname: firstName,
-			email,
-			phone,
-			surl: 'http://localhost:3000/payu/success', // Success URL
-			furl: 'http://localhost:3000/payu/failure', // Failure URL
-			hash,
-		};
+			const paymentData = {
+				key: payuConfig.merchantKey,
+				txnid: txnId,
+				amount,
+				productinfo: subscription.name,
+				firstname: userdata.name,
+				email: userdata.email,
+				phone: userdata.phone,
+				surl: `${baseUrl}/payu/success`,
+				furl: `${baseUrl}/payu/failure`,
+				hash,
+			};
 
-		// Redirect to PayU Payment Gateway
-		res.redirect(`${payuConfig.authUrl}?${new URLSearchParams(data).toString()}`);
-
+			return res.status(200).json({
+				success: true,
+				message: "Order created and payment initiated",
+				orderId: newOrder._id,
+				paymentGatewayData: paymentData,
+			});
+		} catch (error) {
+			console.error("Error initiating payment:", error);
+			return res.status(500).json({ message: "Failed to initiate payment", error: error.message });
+		}
 	},
 	paymentSuccess: async (req, res) => {
 		const { txnid, status, hash } = req.body;
