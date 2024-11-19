@@ -155,17 +155,112 @@ module.exports = {
 	initiatePayment: async (req, res) => {
 		try {
 			const baseUrl = `${req.protocol}://${req.get('host')}`;
-			const { subscriptionId } = req.body;
+			const { subscriptionId } = req.body;  // Accepting currency from request
 
 			const token = req.headers.authorization.split(' ')[1];
 			const user = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = user.id;
-			// console.log(userId);
-			const userdata = await User.findById(userId);
-			console.log(userdata);
+
+			const userdata = await User.findById(userId).populate('country_id');
+			const code = userdata.country_id.code;
+			const currencyMapping = {
+				'+93': { code: 'AFN', symbol: '؋' }, // Afghanistan
+				'+355': { code: 'ALL', symbol: 'L' }, // Albania
+				'+213': { code: 'DZD', symbol: 'د.ج' }, // Algeria
+				'+376': { code: 'EUR', symbol: '€' }, // Andorra
+				'+244': { code: 'AOA', symbol: 'Kz' }, // Angola
+				'+54': { code: 'ARS', symbol: '$' }, // Argentina
+				'+374': { code: 'AMD', symbol: '֏' }, // Armenia
+				'+61': { code: 'AUD', symbol: 'A$' }, // Australia
+				'+43': { code: 'EUR', symbol: '€' }, // Austria
+				'+994': { code: 'AZN', symbol: '₼' }, // Azerbaijan
+				'+973': { code: 'BHD', symbol: '.د.ب' }, // Bahrain
+				'+880': { code: 'BDT', symbol: '৳' }, // Bangladesh
+				'+375': { code: 'BYN', symbol: 'Br' }, // Belarus
+				'+32': { code: 'EUR', symbol: '€' }, // Belgium
+				'+229': { code: 'XOF', symbol: 'CFA' }, // Benin
+				'+975': { code: 'BTN', symbol: 'Nu.' }, // Bhutan
+				'+591': { code: 'BOB', symbol: 'Bs.' }, // Bolivia
+				'+267': { code: 'BWP', symbol: 'P' }, // Botswana
+				'+55': { code: 'BRL', symbol: 'R$' }, // Brazil
+				'+673': { code: 'BND', symbol: 'B$' }, // Brunei
+				'+359': { code: 'BGN', symbol: 'лв' }, // Bulgaria
+				'+226': { code: 'XOF', symbol: 'CFA' }, // Burkina Faso
+				'+95': { code: 'MMK', symbol: 'K' }, // Myanmar
+				'+257': { code: 'BIF', symbol: 'FBu' }, // Burundi
+				'+855': { code: 'KHR', symbol: '៛' }, // Cambodia
+				'+237': { code: 'XAF', symbol: 'CFA' }, // Cameroon
+				'+1': { code: 'USD', symbol: '$' }, // Canada
+				'+238': { code: 'CVE', symbol: 'Esc' }, // Cape Verde
+				'+236': { code: 'XAF', symbol: 'CFA' }, // Central African Republic
+				'+86': { code: 'CNY', symbol: '¥' }, // China
+				'+57': { code: 'COP', symbol: '$' }, // Colombia
+				'+243': { code: 'CDF', symbol: 'FC' }, // Congo (DRC)
+				'+682': { code: 'NZD', symbol: 'NZ$' }, // Cook Islands
+				'+506': { code: 'CRC', symbol: '₡' }, // Costa Rica
+				'+385': { code: 'EUR', symbol: '€' }, // Croatia
+				'+357': { code: 'EUR', symbol: '€' }, // Cyprus
+				'+420': { code: 'CZK', symbol: 'Kč' }, // Czech Republic
+				'+45': { code: 'DKK', symbol: 'kr' }, // Denmark
+				'+253': { code: 'DJF', symbol: 'Fdj' }, // Djibouti
+				'+20': { code: 'EGP', symbol: '£' }, // Egypt
+				'+503': { code: 'USD', symbol: '$' }, // El Salvador
+				'+240': { code: 'XAF', symbol: 'CFA' }, // Equatorial Guinea
+				'+372': { code: 'EUR', symbol: '€' }, // Estonia
+				'+251': { code: 'ETB', symbol: 'Br' }, // Ethiopia
+				'+679': { code: 'FJD', symbol: 'FJ$' }, // Fiji
+				'+33': { code: 'EUR', symbol: '€' }, // France
+				'+49': { code: 'EUR', symbol: '€' }, // Germany
+				'+233': { code: 'GHS', symbol: '₵' }, // Ghana
+				'+30': { code: 'EUR', symbol: '€' }, // Greece
+				'+502': { code: 'GTQ', symbol: 'Q' }, // Guatemala
+				'+224': { code: 'GNF', symbol: 'FG' }, // Guinea
+				'+592': { code: 'GYD', symbol: 'G$' }, // Guyana
+				'+852': { code: 'HKD', symbol: 'HK$' }, // Hong Kong
+				'+91': { code: 'INR', symbol: '₹' }, // India
+				'+62': { code: 'IDR', symbol: 'Rp' }, // Indonesia
+				'+98': { code: 'IRR', symbol: '﷼' }, // Iran
+				'+964': { code: 'IQD', symbol: 'ع.د' }, // Iraq
+				'+353': { code: 'EUR', symbol: '€' }, // Ireland
+				'+972': { code: 'ILS', symbol: '₪' }, // Israel
+				'+39': { code: 'EUR', symbol: '€' }, // Italy
+				'+81': { code: 'JPY', symbol: '¥' }, // Japan
+				'+254': { code: 'KES', symbol: 'KSh' }, // Kenya
+				'+82': { code: 'KRW', symbol: '₩' }, // South Korea
+				'+965': { code: 'KWD', symbol: 'KD' }, // Kuwait
+				'+856': { code: 'LAK', symbol: '₭' }, // Laos
+				'+371': { code: 'EUR', symbol: '€' }, // Latvia
+				'+961': { code: 'LBP', symbol: 'ل.ل' }, // Lebanon
+				'+60': { code: 'MYR', symbol: 'RM' }, // Malaysia
+				'+230': { code: 'MUR', symbol: '₨' }, // Mauritius
+				'+52': { code: 'MXN', symbol: '$' }, // Mexico
+				'+31': { code: 'EUR', symbol: '€' }, // Netherlands
+				'+64': { code: 'NZD', symbol: 'NZ$' }, // New Zealand
+				'+47': { code: 'NOK', symbol: 'kr' }, // Norway
+				'+92': { code: 'PKR', symbol: '₨' }, // Pakistan
+				'+63': { code: 'PHP', symbol: '₱' }, // Philippines
+				'+48': { code: 'PLN', symbol: 'zł' }, // Poland
+				'+351': { code: 'EUR', symbol: '€' }, // Portugal
+				'+7': { code: 'RUB', symbol: '₽' }, // Russia
+				'+966': { code: 'SAR', symbol: 'ر.س' }, // Saudi Arabia
+				'+27': { code: 'ZAR', symbol: 'R' }, // South Africa
+				'+34': { code: 'EUR', symbol: '€' }, // Spain
+				'+46': { code: 'SEK', symbol: 'kr' }, // Sweden
+				'+41': { code: 'CHF', symbol: 'CHF' }, // Switzerland
+				'+66': { code: 'THB', symbol: '฿' }, // Thailand
+				'+90': { code: 'TRY', symbol: '₺' }, // Turkey
+				'+44': { code: 'GBP', symbol: '£' }, // United Kingdom
+				'+1': { code: 'USD', symbol: '$' }, // United States
+				'+84': { code: 'VND', symbol: '₫' }, // Vietnam
+				'+260': { code: 'ZMW', symbol: 'ZK' }, // Zambia
+			};
+			const currency = currencyMapping[code] || { code: 'USD', symbol: '$' };
+
+			console.log(currency);
 			if (!userdata) {
 				return res.status(404).json({ message: "User not found" });
 			}
+
 
 			const subscription = await Subscription.findById(subscriptionId);
 			if (!subscription) {
@@ -181,6 +276,7 @@ module.exports = {
 				subscriptionId,
 				txnId,
 				amount,
+				currency,  // Store the currency in the order
 				status: 'pending',
 			});
 
@@ -199,7 +295,8 @@ module.exports = {
 				surl: `${baseUrl}/payu/success`,
 				furl: `${baseUrl}/payu/failure`,
 				hash,
-				production: '1', // Set to 0 for production
+				production: '1',  // Set to 0 for testing, 1 for production
+				currency,  // Pass the currency code (e.g., 'INR', 'USD', etc.)
 			};
 
 			return res.status(200).json({
