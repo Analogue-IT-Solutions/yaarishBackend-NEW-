@@ -114,6 +114,12 @@ router.get('/get-banner',auth, BannerController.getBanners);
 router.get('/get-plans',auth, SubscriptionController.get_plans);
 router.get('/get-subscription/:id',auth, SubscriptionController.getSubscriptionById);
 
+// payu
+router.post('/payu/initiate', SubscriptionController.initiatePayment);
+router.post('/payu/success', SubscriptionController.paymentSuccess);
+router.post('/payu/failure', SubscriptionController.paymentSuccess);
+
+
 
 
 module.exports = router;

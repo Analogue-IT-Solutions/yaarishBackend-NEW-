@@ -137,7 +137,54 @@ module.exports = {
 		} catch (error) {
 			return res.status(500).json({ message: 'Error fetching subscription', error: error.message });
 		}
-	}
+	},
+	initiatePayment: async (req, res) => {
+		const {
+			amount,
+			productinfo,
+			firstname,
+			email,
+			phone,
+			txnid,
+		} = req.body;
+
+		const hashString = `${merchantKey}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|||||||||||${merchantSalt}`;
+		const hash = crypto.createHash("sha512").update(hashString).digest("hex");
+
+		const payload = {
+			key: merchantKey,
+			txnid,
+			amount,
+			productinfo,
+			firstname,
+			email,
+			phone,
+			surl: "http://localhost:3000/payu/success", // Success URL
+			furl: "http://localhost:3000/payu/failure", // Failure URL
+			hash,
+		};
+
+		res.json({
+			action: `${payUBaseUrl}/_payment`,
+			params: payload,
+		});
+	},
+	paymentSuccess: async (req, res) => {
+		const { txnid, status, hash } = req.body;
+
+		// Validate Hash
+		const hashString = `${payuConfig.salt}|${status}|||||||||||${req.body.email}|${req.body.firstname}|${req.body.productinfo}|${req.body.amount}|${txnid}|${payuConfig.merchantKey}`;
+		const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+
+		if (hash === expectedHash) {
+			res.send('Payment successful!');
+		} else {
+			res.status(400).send('Payment validation failed!');
+		}
+	},
+	paymentfailure: async (req, res) => {
+		res.send('Payment failed!');
+	},
 
 
 }
