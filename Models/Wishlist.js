@@ -34,6 +34,7 @@ const WishlistSchema = new mongoose.Schema({
     serviceProviderId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
+        required : false
     },
     date: {
         type: mongoose.Schema.Types.ObjectId,
@@ -59,7 +60,8 @@ const WishlistSchema = new mongoose.Schema({
         required: false
     },
     serviceProviderPhone: { 
-        type: Number 
+        type: Number,
+        required : false 
     },
     icon: {
         type: String,

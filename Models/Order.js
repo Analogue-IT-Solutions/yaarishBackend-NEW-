@@ -17,7 +17,7 @@ const orderSchema = new mongoose.Schema({
         unique: true,
     },
     amount: {
-        type: Number,
+        type: String,
         required: true,
     },
     status: {

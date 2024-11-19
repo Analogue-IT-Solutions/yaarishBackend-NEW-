@@ -66,6 +66,8 @@ router.get('/get-History',auth,BookingController.getBookingHistory);    //histor
 router.get('/today-booking' ,auth, BookingController.getTodaysBookings);  // todays booking
 router.get('/upcoming-bookings',auth, BookingController.getUpcomingBookings);  //upcoming bookings
 router.patch('/accept-booking/:bookingId', auth, BookingController.acceptBooking); // accept booking
+router.get('/get-accepted-bookings', auth, BookingController.getAcceptedBookings);
+// router.get('/details/:bookingId', auth, BookingController.getServiceProviderDetails);
 router.patch('/bookings/:bookingId/decline', auth, BookingController.declineBooking); // decline booking
 router.get('/service-provider/bookings',auth,BookingController. getServiceProviderBookings); // get bookings from service provider side
 
