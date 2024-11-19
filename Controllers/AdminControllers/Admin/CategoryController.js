@@ -44,32 +44,47 @@ module.exports = {
 				req.flash('error', "Category name must contain only letters and be between 3 to 30 characters.");
 				return res.redirect('/admin/category');
 			}
-
-
-
-			const iconFile = req.files.categoryPicture;
-			const extension = iconFile.name.split('.').pop();
-			const filename = `${Date.now()}.${extension}`;
-			const fileContent = iconFile.data;
-
+	
+			const iconFile = req.files?.categoryPicture;
+			if (!iconFile) {
+				req.flash('error', "No category picture provided.");
+				return res.redirect('/admin/category');
+			}
+	
+			const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+			const originalExtension = iconFile.name.split('.').pop().toLowerCase();
+	
+			if (!allowedExtensions.includes(originalExtension)) {
+				req.flash('error', 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.');
+				return res.redirect('/admin/category');
+			}
+	
+			const timestamp = Date.now();
+			const safeFileName = iconFile.name.replace(/[^a-zA-Z0-9]/g, '_');
+			const fileExtension = originalExtension;
+			const filename = `categories/${timestamp}_${safeFileName}.${fileExtension}`;
+	
 			const params = {
 				Bucket: "test-bucket-jonnas",
 				Key: filename,
-				Body: fileContent,
-				ContentType: iconFile.mimetype
+				Body: iconFile.data,
+				ContentType: iconFile.mimetype,
 			};
-
-			await s3.upload(params).promise();
-			const category = await Category.create({ name, icon: filename });
+	
+			const s3Response = await s3.upload(params).promise();
+			console.log("S3 Upload Response:", s3Response);
+	
+			const category = await Category.create({ name, icon: s3Response.Location });
 			if (!category) {
-				req.flash('error', "error while creating category");
-				return res.redriect('/admin/category');
+				req.flash('error', "Error while creating category.");
+				return res.redirect('/admin/category');
 			}
-			req.flash('success', "category added successfully");
+	
+			req.flash('success', "Category added successfully.");
 			return res.redirect('/admin/category');
 		} catch (error) {
-			console.log(error);
-			req.flash('error', "Internal server error");
+			console.log("Error in addCategory:", error);
+			req.flash('error', "Internal server error.");
 			return res.redirect('/admin/category');
 		}
 	},
@@ -127,7 +142,7 @@ module.exports = {
 			await category.save();
 
 			req.flash('success', "category updated successfully");
-			return res.redirect('/admin/cateogry');
+			return res.redirect('/admin/category');
 
 
 		} catch (error) {
@@ -140,63 +155,39 @@ module.exports = {
 
 	delete: async (req, res) => {
 		try {
-			const id = req.params.id;
-
-           
-			const category = await Category.findById(id);
-
-			if (!category) {
-				req.flash("error", "category not found");
+			const categoryId = req.params.id;
+	
+			if (!categoryId) {
+				req.flash("error", "Invalid category ID");
 				return res.redirect("/admin/category");
-
 			}
-
-			let filename = category.icon;
-
-			if (req.files && req.files.iconFile) {
-				const iconFile = req.files.iconFile;
-				const extension = iconFile.name.split('.').pop();
-				filename = `${Date.now()}.${extension}`;
-				const fileContent = iconFile.data;
-
-				const deleteParams = {
-					Bucket: "test-bucket-jonnas",
-					Key: category.icon
-				};
-				await s3.deleteObject(deleteParams).promise();
-
-				const uploadParams = {
-					Bucket: "test-bucket-jonnas",
-					Key: filename,
-					Body: fileContent,
-					ContentType: iconFile.mimetype
-				};
-				await s3.upload(uploadParams).promise();
-
-				category.icon = filename;
-				await category.save();
-
+	
+			const category = await Category.findById(categoryId);
+	
+			if (!category) {
+				req.flash("error", "Category not found");
+				return res.redirect("/admin/category");
 			}
-
-			await Category.findByIdAndDelete(id);
-
-			if (!req.files || !req.files.iconFile) {
+	
+			if (category.icon) {
 				const deleteParams = {
 					Bucket: "test-bucket-jonnas",
 					Key: category.icon
 				};
 				await s3.deleteObject(deleteParams).promise();
 			}
-
-			req.flash("success", "category successfully deleted");
+	
+			await Category.findByIdAndDelete(categoryId);
+	
+			req.flash("success", "Category successfully deleted");
 			return res.redirect("/admin/category");
-
 		} catch (error) {
-			console.log(error);
+			console.error("Error in delete:", error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/category");
 		}
 	}
+	
 
 
 }; 

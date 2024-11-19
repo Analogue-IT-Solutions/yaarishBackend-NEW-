@@ -29,7 +29,7 @@ router.post('/logout',UserControllers.logout);
 router.put('/verify-otp',auth, UserControllers.verify_otp);
 router.get('/resend-otp',auth, UserControllers.resend_otp);  
 router.get('/profile', auth, UserControllers.profile);
-router.patch('/update-profile/:userId',UserControllers.update_profile)
+router.patch('/update-profile',UserControllers.update_profile)
 router.post('/proof-varification', auth, UserControllers.proof_verification);
 
 
@@ -58,16 +58,16 @@ router.post('/book-service',auth, BookingController.createBooking);
 router.get('/get-service-booking', auth, BookingController.getBookings);
 router.get('/get-booking/:bookingId',auth ,BookingController. getBookingById);
 router.get('/get-serviceProvider-Bookings/:bookingId',auth, BookingController.getBookingofServiceProviderById);
-router.patch('/bookings/:id/cancel',auth, BookingController.cancelBooking); 
+router.patch('/bookings-cancel/:bookingId',auth, BookingController.cancelBooking); 
 router.get('/getCanceled-bookings',auth, BookingController.getdeclinedBookings);
-router.post('/complete-booking/:bookingId/:userId',auth, BookingController.completeBooking);
+router.post('/complete-booking/:bookingId/',auth, BookingController.completeBooking);
 router.get('/get-completed-bookings',auth, BookingController.getAllCompletedBookings);
 router.get('/get-History',auth,BookingController.getBookingHistory);    //history
 router.get('/today-booking' ,auth, BookingController.getTodaysBookings);  // todays booking
 router.get('/upcoming-bookings',auth, BookingController.getUpcomingBookings);  //upcoming bookings
-router.patch('/:userId/accept-booking/:bookingId', auth, BookingController.acceptBooking); // accept booking
+router.patch('/accept-booking/:bookingId', auth, BookingController.acceptBooking); // accept booking
 router.patch('/bookings/:bookingId/decline', auth, BookingController.declineBooking); // decline booking
-router.get('/service-provider/:serviceProviderId/bookings',auth,BookingController. getServiceProviderBookings); // get bookings from service provider side
+router.get('/service-provider/bookings',auth,BookingController. getServiceProviderBookings); // get bookings from service provider side
 
 //Date&Time
  //router.post('/add-date', calenderConteoller.addDate);

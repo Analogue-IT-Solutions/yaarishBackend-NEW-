@@ -12,7 +12,7 @@ module.exports = {
         try {
             const {
                 serviceIds,
-                categoryIds, // Correct key name
+                categoryIds, 
                 timeId,
                 addressId,
                 serviceProviderId,
@@ -24,7 +24,7 @@ module.exports = {
                 icon,
             } = req.body;
 
-            // Validate serviceIds
+            
             if (!serviceIds || !Array.isArray(serviceIds)) {
                 return res.status(400).json({
                     success: false,
@@ -32,7 +32,7 @@ module.exports = {
                 });
             }
 
-            // Validate categoryIds
+            
             if (!categoryIds || !Array.isArray(categoryIds)) {
                 return res.status(400).json({
                     success: false,
@@ -63,14 +63,7 @@ module.exports = {
                 }
             });
 
-            // if (categorySet.size !== serviceIds.length) {
-            //     return res.status(400).json({
-            //         success: false,
-            //         message: "Each service must belong to the specified category."
-            //     });
-            // }
-
-            // add a date to the date collection
+           
             const dateEntry = new Datex({
                 date
             });
@@ -82,7 +75,6 @@ module.exports = {
                 addressId,
                 serviceProviderId,
                 date: dateEntry._id,
-                // time,
                 serviceMenCount,
                 TotalAmount,
                 serviceProviderPhone,
@@ -111,65 +103,73 @@ module.exports = {
     },
 
 
-    // checkoutWishlist: async (req, res) => {
-    //     try {
-    //         const { wishlistId } = req.params;
-    //         const userId = req.userId; 
-
-    //         if (!userId) {
-    //             return res.status(400).json({ message: 'Invalid or missing user ID.' });
-    //         }
-
-
-    //         const wishlist = await Wishlist.findOne({ _id: wishlistId, userId })
-    //             .populate('services.serviceId');
-
-    //         if (!wishlist) {
-    //             return res.status(400).json({ message: 'Wishlist does not exist for this user.' });
-    //         }
-
-    //         if (wishlist.services.length === 0) {
-    //             return res.status(400).json({ message: 'Wishlist is empty.' });
-    //         }
-
-    //         const serviceIds = wishlist.services.map(s => s.serviceId._id);
-
-    //         const services = await Service.find({ _id: { $in: serviceIds } }).populate('category');
-    //         if (services.length === 0) {
-    //             return res.status(400).json({ message: 'No valid services in the wishlist.' });
-    //         }
-
-    //         if (services.length > 5) {
-    //             return res.status(400).json({ message: 'You can only book up to 5 services at once.' });
-    //         }
-
-    //         const bookingData = {
-    //             userId,
-    //             serviceId: services.map(s => s._id),
-    //             categoryId: services[0]?.category._id || null,
-    //             status: 'pending',
-    //             paymentStatus: 'pending',
-    //             TotalAmount: services.reduce((total, service) => total + service.price, 0)
-    //         };
-
-    //         const newBooking = new Booking(bookingData);
-    //         await newBooking.save();
-
-    //         wishlist.services = [];
-    //         await wishlist.save();
-
-    //         return res.status(200).json({
-    //             message: 'Booking created successfully',
-    //             booking: newBooking
-    //         });
-    //     } catch (error) {
-    //         console.error('Error during wishlist checkout:', error);
-    //         return res.status(500).json({
-    //             message: 'Error during wishlist checkout',
-    //             error: error.message
-    //         });
-    //     }
-    // },
+    checkoutServiceWishlist: async (req, res) => {
+        try {
+            const { wishlistId, paymentDetails } = req.body;
+    
+            if (!wishlistId) {
+                return res.status(400).json({
+                    success: false,
+                    message: "'wishlistId' is required."
+                });
+            }
+    
+            if (!paymentDetails || !paymentDetails.paymentMethod || !paymentDetails.amount) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Payment details are required."
+                });
+            }
+    
+            const wishlist = await Wishlist.findById(wishlistId)
+                .populate('serviceId')
+                .populate('categoryId')
+                .populate('addressId')
+                .populate('serviceProviderId')
+                .populate('timeId')
+                .populate('date');
+    
+            if (!wishlist) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Wishlist not found."
+                });
+            }
+    
+            const totalAmount = wishlist.TotalAmount;
+            const paidAmount = paymentDetails.amount;
+    
+            if (paidAmount < totalAmount) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Insufficient payment. Please check your payment details."
+                });
+            }
+    
+            // Here, you can add payment gateway logic if needed (e.g., integrating with Stripe, PayPal, etc.)
+    
+            // Update the wishlist status to 'paid' after successful payment
+            wishlist.status = 'paid';
+            wishlist.paymentStatus = 'completed';
+    
+            await wishlist.save();
+    
+            res.status(200).json({
+                success: true,
+                message: "Checkout completed successfully.",
+                data: {
+                    wishlist
+                }
+            });
+    
+        } catch (error) {
+            res.status(400).json({
+                success: false,
+                message: error.message
+            });
+        }
+    },
+    
 
 
     getWishlist: async (req, res) => {

@@ -53,7 +53,7 @@ module.exports = {
                 req.flash('error', 'No banner file provided.');
                 return res.redirect('/admin/banner');
             }
-    
+    [[]]
             const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
             const originalExtension = bannerFile.name.split('.').pop().toLowerCase();
     

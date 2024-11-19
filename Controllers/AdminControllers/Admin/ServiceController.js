@@ -32,47 +32,47 @@ module.exports = {
 
 	addService: async (req, res) => {
 		try {
-			const { name, category,preference  } = req.body;
-			const iconFile = req.files.iconFile;
-			const extension = iconFile.name.split('.').pop();
-			const filename = `${Date.now()}.${extension}`;
-			const fileContent = iconFile.data;
+			const { name, category, preference } = req.body;
+			const iconFile = req.files?.iconFile;
+	
+			const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+			const originalExtension = iconFile.name.split('.').pop().toLowerCase();
+
+			if (!allowedExtensions.includes(originalExtension)) {
+				req.flash('error', 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.');
+				return res.redirect('/admin/service');	
+			}
+
+			const timestamp = Date.now();
+			const safeFileName = iconFile.name.replace(/[^a-zA-Z0-9]/g, '_');
+			const fileExtension = originalExtension;
+			const filename = `Services/${timestamp}_${safeFileName}.${fileExtension}`;
+	
 
 			const params = {
 				Bucket: "test-bucket-jonnas",
 				Key: filename,
-				Body: fileContent,
-				ContentType: iconFile.mimetype
+				Body: iconFile.data,
+				ContentType: iconFile.mimetype,
 			};
+	
+			const s3Response = await s3.upload(params).promise();
+			console.log("S3 Upload Response:", s3Response);
 
-			await s3.upload(params).promise();
-
-			let categoryId;
-			const categoryData = await Category.findById(category);
-
-			if (!categoryData) {
-				req.flash('error', "Category not found");
-				return res.redirect('/admin/service');
-			}
-
-			const service = await Service.create({
-				name,
-				icon_path: filename,
-				category: categoryData._id,
-				preference: preference === 'on'  
-			});
-
-			// const service = await Service.create({ name, icon_path: filename, category: categoryData._id });
+			const service = await Service.create({ name, icon: s3Response.Location });
 			if (!service) {
-				req.flash('error', "error while creating service");
-				return res.redriect('/admin/service');
+				req.flash('error', "Error while creating category.");
+				return res.redirect('/admin/category');
 			}
-			req.flash('success', "service added successfully");
+	
+			req.flash('success', "Category added successfully.");
 			return res.redirect('/admin/service');
+
+
 		} catch (error) {
-			console.log(error);
-			req.flash('error', "Internal server error");
-			return res.redirect('/admin/service');
+			console.log("Error in addCategory:", error);
+			req.flash('error', "Internal server error.");
+			return res.redirect('/admin/category');
 		}
 	},
 

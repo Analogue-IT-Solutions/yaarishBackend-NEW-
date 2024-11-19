@@ -40,46 +40,46 @@ module.exports = {
 				.notEmpty().withMessage('Name is required')
 				.isLength({ min: 4 }).withMessage('Name must be at least 4 characters long')
 				.run(req);
-	
+
 			await body('email')
 				.notEmpty().withMessage('Email is required')
 				.isEmail().withMessage('Valid email is required')
 				.run(req);
-	
+
 			await body('phone')
 				.notEmpty().withMessage('Phone Number is required')
 				.matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
 				.run(req);
-	
+
 			await body('role')
 				.notEmpty().withMessage('Role is required')
 				.isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, or admin')
 				.run(req);
-	
+
 			await body('country_id')
 				.optional({ checkFalsy: true })
 				.custom(async (value, { req }) => {
 					if (value && !mongoose.isValidObjectId(value)) {
 						throw new Error('Invalid Country Id format');
 					}
-	
+
 					const country = await Country.findById(value);
 					if (value && !country) {
 						throw new Error('The specified Country Id does not exist');
 					}
-	
+
 					return true;
 				})
 				.run(req);
-	
+
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-	
+
 			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
-	
+
 			if (!userExists) {
 				const otp = 1234;
 				const newUser = await User.create({
@@ -95,9 +95,9 @@ module.exports = {
 					activeRole,
 					fcm_tokens: fcm_token ? [fcm_token] : [],
 				});
-	
+
 				const token = generateToken(newUser._id);
-	
+
 				return res.status(200).json({
 					message: "Registration Successful",
 					token,
@@ -115,69 +115,36 @@ module.exports = {
 	},
 
 
-	proof_verification: async (req, res) => {
+	proof_verification : async (req, res) => {
 		try {
-
-			if (req.user.activeRole !== "service_provider") {
-				return res.status(403).json({ message: "Access denied: Only active service providers can perform proof verification." });
-			}
+			
+			const token = req.headers.authorization.split(' ')[1];
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = decoded.id;
 
 			const { aadhar_no, passport_no, drivers_license_no } = req.body;
-
-
-			const userCountry = await Country.findOne({ code: req.user.country_code });
-			if (!userCountry) {
-				return res.status(404).json({ message: "Country not found for the user." });
-			}
-
-
-			if (userCountry.classification === "A") {
-				await body('aadhar_no')
-					.notEmpty().withMessage('Aadhar number is required')
-					.isLength({ min: 12, max: 12 }).withMessage('Aadhar number must be exactly 12 digits long')
-					.isNumeric().withMessage('Aadhar number must contain only numbers')
-					.run(req);
-			}
-
-			if (userCountry.classification === "B") {
-				await body('passport_no')
-					.notEmpty().withMessage('Passport number is required')
-					.matches(/^[A-Z][0-9]{7}$/).withMessage('Passport number must start with one letter followed by seven digits')
-					.run(req);
-			}
-
-
-			if (req.user.services.includes("Driving")) {
-				await body('drivers_license_no')
-					.notEmpty().withMessage("Driver's license is required")
-					.isLength({ min: 16, max: 16 }).withMessage("Driver's license must be 16 characters long")
-					.matches(/^[A-Za-z0-9]+$/).withMessage("Driver's license can contain both alphabets and numbers")
-					.run(req);
-			}
-
-
-			const errors = validationResult(req);
-			if (!errors.isEmpty()) {
-				return res.status(400).json({ errors: errors.array() });
-			}
-
-
-			const user = await User.findById(req.user.id);
+			
+			
+			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-
-
-			user.aadhar_no = aadhar_no || user.aadhar_no;
-			user.passport_no = passport_no || user.passport_no;
-			user.drivers_license_no = drivers_license_no || user.drivers_license_no;
-			user.status = "Active";
-			await user.save();
-
-			return res.status(200).json({ message: "Proof verification added successfully" });
+	
+			
+			if (aadhar_no) user.aadhar_no = aadhar_no;
+			if (passport_no) user.passport_no = passport_no;
+			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
+	
+			
+			const updatedUser = await user.save();
+	
+			res.status(200).json({
+				message: "Proof verification details updated successfully",
+				user: updatedUser
+			});
 		} catch (error) {
-			console.error(error);
-			return res.status(500).json({ message: "Server error", error: error.message });
+			console.error("Error in updateProofVerification:", error.message);
+			res.status(500).json({ message: "Server error", error: error.message });
 		}
 	},
 
@@ -186,40 +153,40 @@ module.exports = {
 		try {
 			const { phone, role } = req.body;
 			const errors = [];
-	
+
 			if (!['user', 'service_provider', 'admin'].includes(role)) {
 				errors.push({ msg: 'Role should be assigned' });
 			}
-	
+
 			const phoneRegex = /^[6-9]\d{9}$/;
 			if (!phone || !phoneRegex.test(phone)) {
 				errors.push({ msg: 'Phone Number must be a valid 10-digit Indian number starting with 6-9' });
 			}
-	
+
 			if (errors.length > 0) {
 				return res.status(400).json({ errors });
 			}
-	
+
 			const userExists = await User.findOne({ phone });
 			if (!userExists) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
+
 			const otp = '1234';
 
 			userExists.otp = otp;
-			userExists.otp_status = 'Pending'; 
+			userExists.otp_status = 'Pending';
 			await userExists.save();
 			const token = generateToken(userExists._id, userExists.role);
-	
+
 			return res.status(200).json({
-				message: "OTP sent successfully", 
-				otp, 
-				token, 
-				userName: userExists.name, 
+				message: "OTP sent successfully",
+				otp,
+				token,
+				userName: userExists.name,
 				userId: userExists._id
 			});
-	await otp.Save()
+			await otp.Save()
 		} catch (error) {
 			console.error(error);
 			return res.status(500).json({ message: "Server error" });
@@ -358,51 +325,58 @@ module.exports = {
 			.notEmpty().withMessage('OTP is required')
 			.isInt({ min: 1000, max: 9999 }).withMessage('OTP must be a 4-digit number')
 			.run(req);
-	
+		const token = req.headers.authorization.split(' ')[1];
+		const decoded = jwt.verify(token, process.env.JWT_SECRET);
+		const userId = decoded.id;
+
 		const errors = validationResult(req);
 		if (!errors.isEmpty()) {
 			return res.status(400).json({ errors: errors.array() });
 		}
-	
+
 		const mongoose = require('mongoose');
-		const userId = req.user && req.user.id; // Fetch user ID from the token (req.user)
-	
+		// const userId = req.user && req.user.id;
+
 		// Validate user ID format
 		if (!mongoose.Types.ObjectId.isValid(userId)) {
 			return res.status(400).json({ error: 'Invalid user ID' });
 		}
-	
+
 		// Find the user in the database
 		const user = await User.findById(userId);
 		if (!user) {
 			return res.status(404).json({ error: 'User not found' });
 		}
-	
+
 		// Verify the OTP
 		if (user.otp !== req.body.otp) {
 			return res.status(400).json({ error: 'Invalid OTP' });
 		}
-	
+
 		// Clear OTP and update the user's OTP status
 		user.otp = '';
 		user.otp_status = 'Verified';
 		await user.save();
-	
+
 		return res.status(200).json({ message: "OTP Verified" });
 	}
 	,
 
 	resend_otp: async (req, res) => {
-		const user = await User.findById(req.user.id); 
+
+		const token = req.headers.authorization.split(' ')[1];
+		const decoded = jwt.verify(token, process.env.JWT_SECRET);
+		const userId = decoded.id;
+		const user = await User.findById(userId);
 		if (!user) {
 			return res.status(400).json({ error: 'User not found' });
 		}
-	
+
 		const otp = 1234;
 		user.otp = otp;
 		user.otp_status = 'Sent';
 		await user.save();
-	
+
 		return res.status(200).json({ message: "OTP Sent", otp });
 	}
 	,
@@ -414,7 +388,7 @@ module.exports = {
 
 			const user = await User.findById(req.user.id)
 				.select('-otp -password -isAdmin')
-	
+
 
 			if (!user) {
 				return res.status(404).json({ message: 'User not found' });
@@ -434,89 +408,93 @@ module.exports = {
 
 
 
-	update_profile : async (req, res) => {
+	update_profile: async (req, res) => {
 		try {
-		 
-		const userId = req.params.userId;
-		  const { name } = req.body;
-		  const userPhoto = req.files?.photoFile;
-	  
-		  
-		  if (!userId) {
-			return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
-		  }
-	  
-	
-		  const user = await User.findById(userId);
-		  if (!user) {
-			return res.status(404).json({ status: 'fail', message: 'User not found!' });
-		  }
-	  
-		  
-		  if (name) {
-			user.name = name;
-		  }
-	  
-		  let filename = user.photo || 'C:\Users\Dhaks\Downloads\yaarishhh.png';
-	  
-		 
-		  if (userPhoto) {
-			const extension = userPhoto.name.split('.').pop().toLowerCase();
-			const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-	  
-			
-			if (!allowedExtensions.includes(extension)) {
-			  return res.status(400).json({
-				status: 'fail',
-				message: 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.',
-			  });
+
+			const token = req.headers.authorization.split(' ')[1];
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = decoded.id;
+
+
+			const { name } = req.body;
+			const userPhoto = req.files?.photoFile;
+
+
+			if (!userId) {
+				return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
 			}
-	  
-			
-			filename = `${Date.now()}.${extension}`;
-	  
-			
-			const uploadParams = {
-			  Bucket: "test-bucket-jonnas",
-			  Key: `profile_pics/${filename}`,
-			  Body: userPhoto.data,
-			  ContentType: userPhoto.mimetype,
-			};
-	  
-		
-			if (user.photo && user.photo !== 'default.jpg') {
-			  const deleteParams = {
-				Bucket: "test-bucket-jonnas",
-				Key: `profile_pics/${user.photo}`,
-			  };
-			  await s3.deleteObject(deleteParams).promise();
+
+
+			const user = await User.findById(userId);
+			if (!user) {
+				return res.status(404).json({ status: 'fail', message: 'User not found!' });
 			}
-	  
-			
-			await s3.upload(uploadParams).promise();
-		  }
-	  
-		
-		  user.photo = filename;
-	  
-		 
-		  await user.save();
-	  
-		  return res.status(200).json({
-			status: 'success',
-			message: 'Profile updated successfully!',
-			user,
-		  });
+
+
+			if (name) {
+				user.name = name;
+			}
+
+			let filename = user.photo || 'C:\Users\Dhaks\Downloads\yaarishhh.png';
+
+
+			if (userPhoto) {
+				const extension = userPhoto.name.split('.').pop().toLowerCase();
+				const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+
+
+				if (!allowedExtensions.includes(extension)) {
+					return res.status(400).json({
+						status: 'fail',
+						message: 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.',
+					});
+				}
+
+
+				filename = `${Date.now()}.${extension}`;
+
+
+				const uploadParams = {
+					Bucket: "test-bucket-jonnas",
+					Key: `profile_pics/${filename}`,
+					Body: userPhoto.data,
+					ContentType: userPhoto.mimetype,
+				};
+
+
+				if (user.photo && user.photo !== 'default.jpg') {
+					const deleteParams = {
+						Bucket: "test-bucket-jonnas",
+						Key: `profile_pics/${user.photo}`,
+					};
+					await s3.deleteObject(deleteParams).promise();
+				}
+
+
+				await s3.upload(uploadParams).promise();
+			}
+
+
+			user.photo = filename;
+
+
+			await user.save();
+
+			return res.status(200).json({
+				status: 'success',
+				message: 'Profile updated successfully!',
+				user,
+			});
 		} catch (error) {
-		  console.error('Error updating profile:', error);
-		  return res.status(500).json({
-			status: 'error',
-			message: 'Internal server error',
-			error: error.message,
-		  });
+			console.error('Error updating profile:', error);
+			return res.status(500).json({
+				status: 'error',
+				message: 'Internal server error',
+				error: error.message,
+			});
 		}
-	  },
-	  
+	},
+
 
 
 	// change_role: async (req, res) => {

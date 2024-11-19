@@ -168,9 +168,9 @@ module.exports = {
 
     cancelBooking: async (req, res) => {
         try {
-            const { id } = req.params;
+            const { bookingId } = req.params;
 
-            const booking = await Booking.findById(id).populate('timeId').populate('date');
+            const booking = await Booking.findById(bookingId).populate('timeId').populate('date');
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
@@ -418,13 +418,16 @@ getUpcomingBookings: async (req, res) => {
 
     acceptBooking: async (req, res) => {
         try {
-            const { bookingId, userId } = req.params;
+            const token = req.headers.authorization.split(' ')[1];
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const loggedInUserId = decoded.id;
+    
+            const { bookingId } = req.params;
             const { status } = req.body;
     
             const validStatuses = ['accepted', 'declined'];
-    
             if (!validStatuses.includes(status)) {
-                return res.status(400).json({ message: 'Invalid status value.' });
+                return res.status(400).json({ message: 'Invalid status value. Allowed values: accepted, declined.' });
             }
     
             const booking = await Booking.findById(bookingId);
@@ -432,26 +435,28 @@ getUpcomingBookings: async (req, res) => {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
     
-            const serviceProvider = await User.findById(userId);
+            if (booking.serviceProviderId && booking.serviceProviderId.toString() !== loggedInUserId) {
+                return res.status(403).json({ message: 'Unauthorized to modify this booking.' });
+            }
+    
+            const serviceProvider = await User.findById(loggedInUserId);
             if (!serviceProvider) {
                 return res.status(404).json({ message: 'Service provider not found.' });
             }
     
-            
             booking.status = status;
-
+    
             if (status === 'accepted') {
                 booking.serviceProviderId = serviceProvider._id;
-                booking.serviceProviderPhone = serviceProvider.phone; 
-    
-                serviceProvider.status = 'accepted'; 
+                booking.serviceProviderPhone = serviceProvider.phone;
+                serviceProvider.status = 'accepted';
                 await serviceProvider.save();
             }
     
             await booking.save();
     
             return res.status(200).json({
-                message: `Booking ${status} successfully by provider.`,
+                message: `Booking ${status} successfully by the service provider.`,
                 booking
             });
         } catch (error) {
@@ -490,8 +495,10 @@ getUpcomingBookings: async (req, res) => {
 
     getServiceProviderBookings: async (req, res) => {
         try {
-            const { serviceProviderId } = req.params;
-
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const serviceProviderId = decoded.id;
+    
             const bookings = await Booking.find({ serviceProviderId })
                 .populate({ path: 'serviceId', select: 'name description price' })
                 .populate({
@@ -508,14 +515,15 @@ getUpcomingBookings: async (req, res) => {
                     select: 'time'
                 })
                 .select('date timeId status icon addressId');
-
+    
             const filteredBookings = bookings.filter(booking => booking.addressId !== null);
-
+    
             if (!filteredBookings || filteredBookings.length === 0) {
                 return res.status(404).json({ message: 'No bookings found for this service provider with valid addresses.' });
             }
-
-            res.status(200).json(filteredBookings);
+    
+            res.status(200).json({ booking: filteredBookings });
+    
         } catch (error) {
             console.error('Error fetching bookings for service provider:', error);
             res.status(500).json({ message: 'Error fetching bookings', error: error.message });
@@ -693,8 +701,11 @@ getUpcomingBookings: async (req, res) => {
     },
 
     completeBooking: async (req, res) => {
-        try {
-            const { bookingId, userId } = req.params;
+        try {const token = req.headers.authorization.split(' ')[1];
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = decoded.id;
+
+            const { bookingId } = req.params;
             const { status } = req.body;
     
             const validStatuses = ['completed'];
@@ -708,15 +719,19 @@ getUpcomingBookings: async (req, res) => {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
     
-            if (booking.serviceProviderId.toString() !== userId) {
-                return res.status(403).json({ message: 'You are not authorized to complete this booking.' });
-            }
-    
-            if (booking.status === 'completed') {
-                return res.status(400).json({ message: 'Booking is already completed.' });
-            }
-    
-            booking.status = 'completed';
+           if (!booking.serviceProviderId) {
+            return res.status(400).json({ message: 'Booking does not have a service provider assigned.' });
+        }
+
+        if (booking.serviceProviderId.toString() !== userId) {
+            return res.status(403).json({ message: 'You are not authorized to complete this booking.' });
+        }
+
+        if (booking.status === 'completed') {
+            return res.status(400).json({ message: 'Booking is already completed.' });
+        }
+
+        booking.status = 'completed';
             
             await booking.save();
     
