@@ -42,10 +42,13 @@ module.exports = {
             // }
 
 
-            // if (!code || !isValidCountryCode(code)) {
-            //     req.flash('error', "Country code must start with '+' followed by 1-4 digits.");
-            //     return res.redirect('/admin/country');
-            // }
+            if (!code || !isValidCountryCode(code)) {
+                req.flash('error', "Country code must start with '+' followed by 1-4 digits.");
+                return res.redirect('/admin/country');
+            }
+            
+
+
 
             const iconFile = req.files.iconFile;
 
@@ -53,7 +56,6 @@ module.exports = {
             if (code === "+91") {
                 classification = "A";
             }
-
 
             const extension = iconFile.name.split('.').pop();
             const filename = `${Date.now()}.${extension}`;

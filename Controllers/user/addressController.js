@@ -17,6 +17,29 @@ module.exports = {
         }
       },
 
+      select_location : async (req, res) => {
+        const addresses = req.body; 
+    
+        try {
+            if (!Array.isArray(addresses) || addresses.length === 0) {
+                return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
+            }
+    
+            
+            const savedAddresses = await Address.insertMany(addresses);
+    
+            res.status(201).json({ 
+                message: 'Addresses added successfully', 
+                addresses: savedAddresses 
+            });
+        } catch (error) {
+            res.status(500).json({ 
+                message: 'Error adding addresses', 
+                error: error.message 
+            });
+        }
+    },
+
       getAddress: async (req, res) => {
         const { addressId } = req.params;
         try {

@@ -20,6 +20,8 @@ const UserSchema = new mongoose.Schema({
         default: 'user'
     },
 
+    country_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Country', required: false },
+
     wallet: { type: Number, required: true, default: 0 },
     address: { type: String, required: false },
     photo: { type: String, required: false, default: 'user.jpg' },

@@ -47,9 +47,9 @@ router.get('/my-Subservices',auth,SubServiceController.my_Subservices);
 router.post('/get-providers', SubServiceController.getServiceProviders);
 
 //services
-router.get('/get-Services',ServiceController.getServices);
+router.get('/get-Services',auth,ServiceController.getServices);
 router.get('/get-Services/:id', ServiceController.getServicesbyId);
-router.post('/select-Services/:userId',auth, ServiceController.Select_Services)
+router.post('/select-Services',auth, ServiceController.Select_Services)
 
 
 
@@ -84,6 +84,7 @@ router.get('/time/:id', TimeController.getTimeById);
 
 //addresso
 router.post('/address' ,auth, AddressController.addAddress);
+router.post('/select-location' ,auth, AddressController.select_location);
 router.get('/get-address/:addressId',auth,AddressController. getAddress);
 router.get('/get-All-address',AddressController.getAllAddresses);
 // router.patch('/update/:addressId',auth, AddressController.updateAddress);

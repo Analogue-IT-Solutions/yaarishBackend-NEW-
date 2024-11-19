@@ -34,109 +34,83 @@ module.exports = {
 	},
 
 	register: async (req, res) => {
-		// Validation steps
-		await body('name')
-			.notEmpty().withMessage('Name is required').bail()
-			.isLength({ min: 4 }).withMessage('Name must be at least 4 characters long')
-			.run(req);
-
-		await body('email')
-			.notEmpty().withMessage('Email is required').bail()
-			.isEmail().withMessage('Valid email is required')
-			.run(req);
-
-		await body('phone')
-			.notEmpty().withMessage('Phone Number is required').bail()
-			.matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
-			.run(req);
-
-		await body('role')
-			.notEmpty().withMessage('Role is required').bail()
-			.isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, admin')
-			.run(req);
-
-		await body('country_id')
-			.optional({ checkFalsy: true })
-			.custom(async (value, { req }) => {
-				const country_id = req.body.country_id;
-
-				if (country_id) {
-					if (!mongoose.isValidObjectId(country_id)) {
+		try {
+			// Validation steps
+			await body('name')
+				.notEmpty().withMessage('Name is required')
+				.isLength({ min: 4 }).withMessage('Name must be at least 4 characters long')
+				.run(req);
+	
+			await body('email')
+				.notEmpty().withMessage('Email is required')
+				.isEmail().withMessage('Valid email is required')
+				.run(req);
+	
+			await body('phone')
+				.notEmpty().withMessage('Phone Number is required')
+				.matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
+				.run(req);
+	
+			await body('role')
+				.notEmpty().withMessage('Role is required')
+				.isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, or admin')
+				.run(req);
+	
+			await body('country_id')
+				.optional({ checkFalsy: true })
+				.custom(async (value, { req }) => {
+					if (value && !mongoose.isValidObjectId(value)) {
 						throw new Error('Invalid Country Id format');
 					}
-
-					const country = await Country.findById(country_id);
-					if (!country) {
+	
+					const country = await Country.findById(value);
+					if (value && !country) {
 						throw new Error('The specified Country Id does not exist');
 					}
-				}
-
-				return true;
-			})
-			.run(req);
-
-		const errors = validationResult(req);
-		if (!errors.isEmpty()) {
-			return res.status(400).json({ errors: errors.array() });
-		}
-
-		const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
-
-		const userExists = await User.findOne({ $or: [{ email }, { phone }] });
-		console.log('User exists?', userExists);
-
-		const otp = 1234; 
-
-		if (!userExists) {
-			
-			const newUser = await User.create({
-				role,
-				name,
-				email,
-				phone,
-				country_id,
-				icon,
-				otp,
-				status: 'Pending',
-				otp_status: 'Sent',
-				activeRole
-			});
-
-		
-			if (newUser) {
-				console.log('New user created:', newUser); 
-
-				newUser.user_id = newUser._id;
-
-				if (fcm_token) {
-					newUser.fcm_tokens = [fcm_token];
-				}
-
-				await newUser.save();
-
-				const token = generateToken(newUser._id);
-
-				
-				console.log('Response:', {
-					message: "Registration Successful",
-					token,
-					userId: newUser._id,
+	
+					return true;
+				})
+				.run(req);
+	
+			const errors = validationResult(req);
+			if (!errors.isEmpty()) {
+				return res.status(400).json({ errors: errors.array() });
+			}
+	
+			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
+			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
+	
+			if (!userExists) {
+				const otp = 1234;
+				const newUser = await User.create({
+					role,
+					name,
+					email,
+					phone,
+					country_id,
+					icon,
+					otp,
+					status: 'Pending',
+					otp_status: 'Sent',
 					activeRole,
-					otp
+					fcm_tokens: fcm_token ? [fcm_token] : [],
 				});
-
+	
+				const token = generateToken(newUser._id);
+	
 				return res.status(200).json({
 					message: "Registration Successful",
 					token,
 					userId: newUser._id,
 					activeRole,
-					otp
+					otp,
+					country_id: newUser.country_id,
 				});
 			} else {
-				return res.status(400).json({ message: "Invalid User Data" });
+				return res.status(400).json({ message: "User already registered" });
 			}
-		} else {
-			return res.status(400).json({ message: "User already registered" })
+		} catch (error) {
+			return res.status(500).json({ message: "Internal Server Error", error: error.message });
 		}
 	},
 

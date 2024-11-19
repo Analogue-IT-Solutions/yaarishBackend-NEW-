@@ -108,10 +108,7 @@ module.exports = {
                 message: error.message
             });
         }
-    }
-    
-    
-    ,
+    },
 
 
     // checkoutWishlist: async (req, res) => {
