@@ -195,10 +195,11 @@ module.exports = {
 				productinfo: subscription.name,
 				firstname: userdata.name,
 				email: userdata.email,
-				phone: userdata.phone,
+				phone: userdata.phone.toString(),
 				surl: `${baseUrl}/payu/success`,
 				furl: `${baseUrl}/payu/failure`,
 				hash,
+				production: '1', // Set to 0 for production
 			};
 
 			return res.status(200).json({
