@@ -90,10 +90,10 @@ module.exports = {
             try {
                 const { filename } = req.params;
     
-                // Fetch the image from S3 using the filename stored in the database
+               
                 const params = {
-                    Bucket: "test-bucket-jonnas", // Replace with your S3 bucket name
-                    Key: filename               // The key is the filename (stored in the database)
+                    Bucket: "test-bucket-jonnas", 
+                    Key: filename              
                 };
     
                 const data = await s3.getObject(params).promise();
@@ -103,7 +103,7 @@ module.exports = {
                 res.send(data.Body); 
             } catch (error) {
                 console.error("Error fetching image from S3:", error);
-                res.status(500).send("Error fetching image");
+                return res.status(500).send("Error fetching image");
             }
         },
 
