@@ -11,9 +11,9 @@ module.exports = {
          } = req.body;
         try {
           const address = await Address.create({ street, city, state, postalCode, country, latitude,longitude });
-          res.status(201).json({ message: 'Address added successfully', address });
+          return res.status(201).json({ message: 'Address added successfully', address });
         } catch (error) {
-          res.status(500).json({ message: 'Error adding address', error });
+           return res.status(500).json({ message: 'Error adding address', error });
         }
       },
 
@@ -28,7 +28,7 @@ module.exports = {
             
             const savedAddresses = await Address.insertMany(addresses);
     
-            res.status(201).json({ 
+           return res.status(201).json({ 
                 message: 'Addresses added successfully', 
                 addresses: savedAddresses 
             });
@@ -45,12 +45,12 @@ module.exports = {
         try {
             const address = await Address.findById(addressId).populate('user').exec();
             if (address) {
-                res.status(200).json(address);
+               return res.status(200).json(address);
             } else {
-                res.status(404).json({ message: 'Address not found' });
+                return res.status(404).json({ message: 'Address not found' });
             }
         } catch (error) {
-            res.status(500).json({ message: 'Error fetching address', error: error.message });
+            return res.status(500).json({ message: 'Error fetching address', error: error.message });
         }
     },
 
@@ -76,12 +76,12 @@ module.exports = {
     try {
        
         const addresses = await Address.find(); 
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             data: addresses
         });
     } catch (error) {
-        res.status(500).json({ message: 'Error fetching addresses', error: error.message });
+        return res.status(500).json({ message: 'Error fetching addresses', error: error.message });
     }
 },
   
@@ -92,12 +92,13 @@ module.exports = {
           const deletedAddress = await Address.findByIdAndDelete(addressId);
 
           if (deletedAddress) {
-              res.status(200).json({ message: 'Address deleted successfully' });
+            return res.status(200).json({ message: 'Address deleted successfully' });
+              
           } else {
-              res.status(404).json({ message: 'Address not found' });
+            return  res.status(404).json({ message: 'Address not found' });
           }
       } catch (error) {
-          res.status(500).json({ message: 'Error deleting address', error: error.message });
+        return res.status(500).json({ message: 'Error deleting address', error: error.message });
       }
   }
     

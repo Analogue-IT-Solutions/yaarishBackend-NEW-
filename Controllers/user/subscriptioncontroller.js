@@ -6,8 +6,8 @@ const crypto = require('crypto');
 const User = require('../../Models/userModel');
 
 const payuConfig = {
-	merchantKey: 'gtKFFx',
-	salt: 'eCwWELxi',
+	merchantKey: '8386097',
+	salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
 	authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
 };
 

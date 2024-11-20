@@ -33,65 +33,87 @@ module.exports = {
     //     res.render('Country', { countries, setting });
     // },
 
-    addCountry: async (req, res) => {
-        try {
-            const { name, code } = req.body;
-            // if (!name || !isValidCountryName(name)) {
-            //     req.flash('error', "Country name must contain only letters and be between 3 to 30 characters.");
-            //     return res.redirect('/admin/country');
-            // }
-
-
-            // if (!code || !isValidCountryCode(code)) {
-            //     req.flash('error', "Country code must start with '+' followed by 1-4 digits.");
-            //     return res.redirect('/admin/country');
-            // }
-            
-
-
-
-            const iconFile = req.files.iconFile;
-
-            let classification = "B";
-            if (code === "+91") {
-                classification = "A";
-            }
-
-            const extension = iconFile.name.split('.').pop();
-            const filename = `${Date.now()}.${extension}`;
-            const fileContent = iconFile.data;
-
-            const params = {
-                Bucket: "test-bucket-jonnas",
-                Key: filename,
-                Body: fileContent,
-                ContentType: iconFile.mimetype
-            };
-
-            await s3.upload(params).promise();
-
-
-            const country = await Country.create({ name, code, icon: filename, classification });
-            console.log("Country created:", country);
-            if (!country) {
-                req.flash("error", "Error while creating a country");
+   
+        addCountry: async (req, res) => {
+            try {
+                const { name, code } = req.body;
+    
+                // Retrieve the file uploaded for the country icon
+                const iconFile = req.files.iconFile;
+    
+                // Set classification based on the country code
+                let classification = "B";
+                if (code === "+91") {
+                    classification = "A";
+                }
+    
+                // Extract the file extension and generate a filename
+                const extension = iconFile.name.split('.').pop();
+                const filename = `${Date.now()}.${extension}`;
+                const fileContent = iconFile.data;
+    
+                // Upload the file to S3
+                const params = {
+                    Bucket: "test-bucket-jonnas", // Replace with your S3 bucket name
+                    Key: filename,               // Key for the file (filename)
+                    Body: fileContent,           // Content of the file
+                    ContentType: iconFile.mimetype, // MIME type of the file
+                   // Ensures the image is publicly accessible
+                };
+    
+                await s3.upload(params).promise();
+    
+                // Save country details in the database (including the filename of the uploaded icon)
+                const country = await Country.create({
+                    name,
+                    code,
+                    icon: filename,  // Save the filename (which will be used to fetch the image)
+                    classification
+                });
+    
+                if (!country) {
+                    req.flash("error", "Error while creating a country");
+                    return res.redirect('/admin/country');
+                }
+    
+                req.flash("success", "Country added successfully");
                 return res.redirect('/admin/country');
+            } catch (error) {
+                console.log(error);
+                req.flash("error", "Internal server error");
+                return res.redirect("/admin/country");
             }
+        },
 
-            req.flash("success", "Country added successfully");
-            return res.redirect('/admin/country');
-        } catch (error) {
-            console.log(error);
-            req.flash("error", "Internal server error");
-            return res.redirect("/admin/country");
-        }
-    },
+    
+        getCountryImage: async (req, res) => {
+            try {
+                const { filename } = req.params;
+    
+                // Fetch the image from S3 using the filename stored in the database
+                const params = {
+                    Bucket: "test-bucket-jonnas", // Replace with your S3 bucket name
+                    Key: filename               // The key is the filename (stored in the database)
+                };
+    
+                const data = await s3.getObject(params).promise();
+    
+              
+                res.setHeader("Content-Type", data.ContentType);
+                res.send(data.Body); 
+            } catch (error) {
+                console.error("Error fetching image from S3:", error);
+                res.status(500).send("Error fetching image");
+            }
+        },
+
 
     update: async (req, res) => {
         try {
             const countryId = req.params.id;
             const { name, code } = req.body;
             const countryIcon = req.files ? req.files.iconFile : null;
+
 
 
             if (!countryId) {
