@@ -2,6 +2,7 @@ const User = require('../../Models/userModel');
 const Country = require('../../Models/Country');
 const { generateToken, isAuthenticated, isAdmin, isUnAuthenticated, validPhoneNumber, isValidPassword, validEmail } = require('../../middleware/authMiddleware');
 const { body, validationResult } = require('express-validator');
+const termsAndConditions = require('../../Models/settings');
 const jwt = require("jsonwebtoken");
 const { v4: uuidv4 } = require('uuid');
 
@@ -579,7 +580,9 @@ module.exports = {
 
 	return	res.send(200, 'Log out from your local by deleting token');
 	},
-
-
+	getTermsAndConditions: async (req, res) => {
+		const terms = await termsAndConditions.find();
+		return res.status(200).json({ terms });
+	},
 
 };

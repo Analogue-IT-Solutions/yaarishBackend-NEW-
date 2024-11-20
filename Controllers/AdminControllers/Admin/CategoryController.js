@@ -1,4 +1,5 @@
 const Category = require("../../../Models/categoriesModel.js");
+const SubCategory = require("../../../Models/Service.js");
 
 const AWS = require('aws-sdk');
 const { UniqueString } = require('unique-string-generator');
@@ -183,6 +184,37 @@ module.exports = {
 			return res.redirect("/admin/category");
 		} catch (error) {
 			console.error("Error in delete:", error);
+			req.flash("error", "Internal server error");
+			return res.redirect("/admin/category");
+		}
+	},
+	oneCategory: async (req, res) => {
+		try {
+			const categoryId = req.params.id;
+	
+			if (!categoryId) {
+				req.flash("error", "Invalid category ID");
+				return res.redirect("/admin/category");
+			}
+	
+			const category = await Category.findById(categoryId);
+			const subcategories = await SubCategory.find({ category: categoryId });
+			const allCategories = await Category.find();
+	
+			if (!category) {
+				req.flash("error", "Category not found");
+				return res.redirect("/admin/category");
+			}
+	
+			return res.render("onecategory", {
+				category,
+				subcategories,
+				allCategories,
+				success: req.flash("success"),
+				error: req.flash("error")
+			});
+		} catch (error) {
+			console.error("Error in oneCategory:", error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/category");
 		}

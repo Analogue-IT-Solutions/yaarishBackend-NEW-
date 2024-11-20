@@ -121,6 +121,9 @@ router.post('/payu/initiate', SubscriptionController.initiatePayment);
 router.post('/payu/success', SubscriptionController.paymentSuccess);
 router.post('/payu/failure', SubscriptionController.paymentSuccess);
 
+// terms and conditions
+router.get('/terms-and-conditions', UserControllers.getTermsAndConditions);
+
 
 
 
