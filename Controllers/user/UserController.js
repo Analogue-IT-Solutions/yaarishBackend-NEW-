@@ -242,7 +242,7 @@ module.exports = {
 				{ expiresIn: '60d' }
 			);
 
-			console.log("user.password", user.password);
+			//console.log("user.password", user.password);
 			return res.status(200).json({ message: 'Password created successfully', token });
 		} catch (error) {
 			console.error('Error in create_password:', error);

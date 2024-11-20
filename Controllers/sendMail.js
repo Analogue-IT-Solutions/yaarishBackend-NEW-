@@ -35,7 +35,7 @@ exports.sendMail = async (email, otp) => {
         await transporter.sendMail(mailOptions);
         return true; 
     } catch (error) {
-        console.log(`Error while sending email to ${email}:`, error);
+        //console.log(`Error while sending email to ${email}:`, error);
         return false; 
     }
 };

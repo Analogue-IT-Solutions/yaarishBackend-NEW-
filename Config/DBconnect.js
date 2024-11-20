@@ -7,16 +7,16 @@ const connectDatabase = async () => {
             useNewUrlParser: true,
         })
             .then(() => {
-                console.log("Database Connected")
+                //console.log("Database Connected")
                 return
             })
             .catch(() => {
-                console.log("Database is Not Connected")
+                //console.log("Database is Not Connected")
                 return
             })
     }
     catch (error) {
-        console.log(error)
+        //console.log(error)
     }
 };
 
