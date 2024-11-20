@@ -91,7 +91,7 @@ module.exports = {
 			
 			const uploadedIconUrl = await uploadImageToS3(iconFile.data, filename, iconFile.mimetype);
 	
-			// Create the service with the image URL from S3
+			
 			const service = await Service.create({
 				name,
 				category,
@@ -112,8 +112,7 @@ module.exports = {
 			req.flash('error', "Internal server error.");
 			return res.redirect('/admin/service');
 		}
-	}
-	,
+	},
 
 	update: async (req, res) => {
 		try {

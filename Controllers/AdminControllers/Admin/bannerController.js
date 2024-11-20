@@ -37,11 +37,11 @@ module.exports = {
 
         try {
             const data = await s3.getObject(params).promise();
-            res.setHeader("Content-Type", data.ContentType);
-            res.send(data.Body);
+            return res.setHeader("Content-Type", data.ContentType);
+            return res.send(data.Body);
         } catch (error) {
             console.error("Error downloading image from S3:", error);
-            res.status(500).send("Error downloading image from S3");
+           return res.status(500).send("Error downloading image from S3");
         }
     },
 
@@ -54,9 +54,9 @@ module.exports = {
                 return res.redirect('/admin/banner');
             }
     [[]]
-            const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
             const originalExtension = bannerFile.name.split('.').pop().toLowerCase();
-    
+          const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+      
             if (!allowedExtensions.includes(originalExtension)) {
                 req.flash('error', 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.');
                 return res.redirect('/admin/banner');
@@ -184,11 +184,11 @@ module.exports = {
             }
     
             req.flash('success', 'Banner updated successfully');
-            res.redirect('/admin/banner');
+            return res.redirect('/admin/banner');
         } catch (error) {
             console.error(error);
             req.flash('error', 'Server Error');
-            res.redirect('/admin/banner');
+            return res.redirect('/admin/banner');
         }
     },
     
@@ -204,11 +204,11 @@ module.exports = {
             }
     
             req.flash('success', 'Banner deleted successfully');
-            res.redirect('/admin/banner');  
+            return res.redirect('/admin/banner');  
         } catch (error) {
             console.error(error);
             req.flash('error', 'Server Error');
-            res.redirect('/admin/banner');
+            return res.redirect('/admin/banner');
         }
     }
     

@@ -25,7 +25,7 @@ module.exports = {
                 TotalAmount
             } = req.body;
     
-            // Validate 'serviceIds' and 'categoryIds'
+        
             if (!serviceIds || !Array.isArray(serviceIds)) {
                 return res.status(400).json({
                     success: false,
@@ -54,7 +54,7 @@ module.exports = {
                 });
             }
     
-            // Validate and parse the date
+           
             const parsedDate = new Date(date);
             if (isNaN(parsedDate.getTime())) {
                 return res.status(400).json({
@@ -63,7 +63,6 @@ module.exports = {
                 });
             }
     
-            // Fetch the services with populated categories
             const services = await Service.find({ '_id': { $in: serviceIds } }).populate('category');
     
             
@@ -77,19 +76,19 @@ module.exports = {
                     });
                 }
     
-                // Compare the category _id with the provided categoryId
+               
                 if (service.category._id.toString() !== categoryIds[index].toString()) {
                     categorySet.add(service.category._id.toString());
                 }
             }
     
-            // Create a new date entry
+            
             const dateEntry = new Datex({
                 date: parsedDate
             });
             await dateEntry.save();
     
-            // Create a new wishlist entry
+            
             const wishlist = new Wishlist({
                 serviceId: serviceIds,
                 categoryId: categoryIds,
@@ -116,7 +115,7 @@ module.exports = {
             });
     
         } catch (error) {
-            // Catch any error and send response once
+           
             return res.status(400).json({
                 success: false,
                 message: error.message
@@ -177,7 +176,7 @@ module.exports = {
     
             await wishlist.save();
     
-            res.status(200).json({
+            return res.status(200).json({
                 success: true,
                 message: "Checkout completed successfully.",
                 data: {
@@ -186,7 +185,7 @@ module.exports = {
             });
     
         } catch (error) {
-            res.status(400).json({
+            return res.status(400).json({
                 success: false,
                 message: error.message
             });
@@ -222,14 +221,14 @@ module.exports = {
                 });
             }
     
-            // Send the response with the fetched wishlist
+           
             return res.status(200).json({
                 success: true,
                 message: "Wishlist fetched successfully.",
                 data: wishlists
             });
         } catch (error) {
-            // Catch any error and send response
+            
             return res.status(400).json({
                 success: false,
                 message: error.message
