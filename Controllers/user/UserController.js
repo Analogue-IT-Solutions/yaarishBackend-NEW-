@@ -582,38 +582,8 @@ module.exports = {
 	},
 	getTermsAndConditions: async (req, res) => {
 		try {
-			const { role } = req.query; // Assume the frontend sends `role` as a query parameter, e.g., `?role=user`
-
-			// Fetch the terms from the database
 			const terms = await termsAndConditions.findOne();
-			console.log("terms", terms);
-
-			if (!terms) {
-				return res.status(404).json({ message: "Terms and Conditions not found" });
-			}
-
-			// Filter the response based on the role
-			const responseData = {};
-			if (role === 'user') {
-				responseData.privacyPolicy = terms.userPrivacyPolicy;
-				responseData.refundPolicy = terms.userRefundPolicy;
-				responseData.termsAndConditions = terms.userTermsAndConditions;
-				responseData.aboutUs = terms.userAboutUs;
-				responseData.email = terms.email;
-				responseData.phone = terms.phone;
-
-			} else if (role === 'serviceprovider') {
-				responseData.privacyPolicy = terms.serviceProviderPrivacyPolicy;
-				responseData.refundPolicy = terms.serviceProviderRefundPolicy;
-				responseData.termsAndConditions = terms.serviceProviderTermsAndConditions;
-				responseData.aboutUs = terms.serviceProviderAboutUs;
-				responseData.email = terms.email;
-				responseData.phone = terms.phone;
-			} else {
-				return res.status(400).json({ message: "Invalid role specified" });
-			}
-
-			return res.status(200).json(responseData);
+			return res.status(200).json({ terms });
 		} catch (error) {
 			console.error("Error fetching terms and conditions:", error);
 			return res.status(500).json({ message: "Internal Server Error" });

@@ -55,8 +55,17 @@ module.exports = {
         try {
             const settingsId = req.params.id;
             const {
-                userTermsAndConditions, userPrivacyPolicy, ServiceProviderPrivacyPolicy, ServiceProviderTermsAndConditions, AboutUsServiceProvider,
-                AboutUsUser, HelpUsUser, HelpUsServiceProvider,email,phone,initialAmount
+                userPrivacyPolicy,
+                userRefundPolicy,
+                userTermsAndConditions,
+                userAboutUs,
+                serviceProviderPrivacyPolicy,
+                serviceProviderRefundPolicy,
+                serviceProviderTermsAndConditions,
+                serviceProviderAboutUs,
+                email,
+                phone,
+                initialAmount
             } = req.body;
             if (!settingsId) {
                 req.flash("error", "Invalid settings Id");
@@ -67,17 +76,17 @@ module.exports = {
                 req.flash("error", "Invalid settings Id");
                 return res.redirect("/admin/settings");
             }
-            allSettings.userPrivacyPolicy = userPrivacyPolicy || allSettings.userPrivacyPolicy;
-            allSettings.userTermsAndConditions = userTermsAndConditions || allSettings.userTermsAndConditions;
-            allSettings.ServiceProviderPrivacyPolicy = ServiceProviderPrivacyPolicy || allSettings.ServiceProviderPrivacyPolicy;
-            allSettings.ServiceProviderTermsAndConditions = ServiceProviderTermsAndConditions || allSettings.ServiceProviderTermsAndConditions;
-            allSettings.AboutUsUser = AboutUsUser || allSettings.AboutUsUser;
-            allSettings.AboutUsServiceProvider = AboutUsServiceProvider || allSettings.AboutUsServiceProvider;
-            allSettings.HelpUsUser = HelpUsUser || allSettings.HelpUsUser;
-            allSettings.HelpUsServiceProvider = HelpUsServiceProvider || allSettings.HelpUsServiceProvider;
-            allSettings.email = email || allSettings.email;
-            allSettings.phone = phone || allSettings.phone;
-            allSettings.initialAmount = initialAmount || allSettings.initialAmount
+            allSettings.userPrivacyPolicy = userPrivacyPolicy;
+            allSettings.userRefundPolicy = userRefundPolicy;
+            allSettings.userTermsAndConditions = userTermsAndConditions;
+            allSettings.userAboutUs = userAboutUs;
+            allSettings.serviceProviderPrivacyPolicy = serviceProviderPrivacyPolicy;
+            allSettings.serviceProviderRefundPolicy = serviceProviderRefundPolicy;
+            allSettings.serviceProviderTermsAndConditions = serviceProviderTermsAndConditions;
+            allSettings.serviceProviderAboutUs = serviceProviderAboutUs;
+            allSettings.email = email;
+            allSettings.phone = phone;
+            allSettings.initialAmount = initialAmount;
             await allSettings.save()
             req.flash("success", "settings updated successfully");
             return res.redirect("/admin/settings");
