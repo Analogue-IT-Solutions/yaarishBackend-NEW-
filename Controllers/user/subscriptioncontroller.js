@@ -2,7 +2,6 @@ const Subscription = require('../../Models/Subscription');
 const Order = require('../../Models/Order');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-
 const User = require('../../Models/userModel');
 
 const payuConfig = {
@@ -155,13 +154,21 @@ module.exports = {
 	initiatePayment: async (req, res) => {
 		try {
 			const baseUrl = `${req.protocol}://${req.get('host')}`;
-			const { subscriptionId } = req.body;  // Accepting currency from request
+			const { subscriptionId } = req.body;
 
-			const token = req.headers.authorization.split(' ')[1];
+			// Extract and verify the token
+			const token = req.headers.authorization?.split(' ')[1];
+			if (!token) {
+				return res.status(401).json({ message: "Authorization token is missing" });
+			}
 			const user = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = user.id;
 
+			// Fetch user data and map currency
 			const userdata = await User.findById(userId).populate('country_id');
+			if (!userdata) {
+				return res.status(404).json({ message: "User not found" });
+			}
 			const code = userdata.country_id.code;
 			const currencyMapping = {
 				'+93': { code: 'AFN', symbol: '؋' }, // Afghanistan
@@ -256,12 +263,7 @@ module.exports = {
 			};
 			const currency = currencyMapping[code] || { code: 'USD', symbol: '$' };
 
-			console.log(currency);
-			if (!userdata) {
-				return res.status(404).json({ message: "User not found" });
-			}
-
-
+			// Fetch subscription data
 			const subscription = await Subscription.findById(subscriptionId);
 			if (!subscription) {
 				return res.status(404).json({ message: "Subscription not found" });
@@ -276,7 +278,7 @@ module.exports = {
 				subscriptionId,
 				txnId,
 				amount,
-				currency,  // Store the currency in the order
+				currency, // Store the currency in the order
 				status: 'pending',
 			});
 
@@ -295,10 +297,11 @@ module.exports = {
 				surl: `${baseUrl}/payu/success`,
 				furl: `${baseUrl}/payu/failure`,
 				hash,
-				production: '1',  // Set to 0 for testing, 1 for production
-				currency,  // Pass the currency code (e.g., 'INR', 'USD', etc.)
+				production: '1', // Set to '0' for testing and '1' for production
+				currency: currency.code, // Use only the currency code (e.g., 'INR', 'USD')
 			};
 
+			// Return payment initiation details
 			return res.status(200).json({
 				success: true,
 				message: "Order created and payment initiated",
@@ -318,12 +321,12 @@ module.exports = {
 		const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
 
 		if (hash === expectedHash) {
-			return	res.send('Payment successful!');
+			return res.send('Payment successful!');
 		} else {
-			return	res.status(400).send('Payment validation failed!');
+			return res.status(400).send('Payment validation failed!');
 		}
 	},
 	paymentfailure: async (req, res) => {
-		return	res.status(400).send('Payment failed!');
+		return res.status(400).send('Payment failed!');
 	},
 }
