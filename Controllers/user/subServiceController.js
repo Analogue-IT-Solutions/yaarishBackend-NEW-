@@ -21,12 +21,12 @@ module.exports = {
 
 			}));
 
-			res.status(200).json({
+			return	res.status(200).json({
 				message: 'Service providers fetched successfully',
 				serviceProviders: providersWithUserDetails,
 			});
 		} catch (error) {
-			res.status(500).json({
+			return	res.status(500).json({
 				message: 'Error fetching service providers',
 				error: error.message,
 			});
@@ -38,13 +38,13 @@ module.exports = {
 			const users = await User.find({ role: 'service_provider' });
 			const hasServiceProviders = users.length > 0;
 
-			res.json({
+			return	res.json({
 				hasServiceProviders,
 				count: users.length,
 				users
 			});
 		} catch (error) {
-			res.status(500).json({ error: 'An error occurred while fetching service providers.' });
+			return	res.status(500).json({ error: 'An error occurred while fetching service providers.' });
 		}
 	},
 

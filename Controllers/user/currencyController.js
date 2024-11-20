@@ -38,12 +38,12 @@ module.exports = {
             const updatedcurrency = await Currency.findByIdAndUpdate(currencyId, req.body, { new: true });
     
             if (updatedcurrency) {
-                res.status(200).json({ message: 'currency updated successfully', updatedcurrency });
+                return res.status(200).json({ message: 'currency updated successfully', updatedcurrency });
             } else {
-                res.status(404).json({ message: 'currency not found' });
+                return res.status(404).json({ message: 'currency not found' });
             }
         } catch (error) {
-            res.status(500).json({ message: 'Error updating currency', error: error.message });
+            return res.status(500).json({ message: 'Error updating currency', error: error.message });
         }
     }
 

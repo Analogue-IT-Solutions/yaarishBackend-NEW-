@@ -318,12 +318,12 @@ module.exports = {
 		const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
 
 		if (hash === expectedHash) {
-			res.send('Payment successful!');
+			return	res.send('Payment successful!');
 		} else {
-			res.status(400).send('Payment validation failed!');
+			return	res.status(400).send('Payment validation failed!');
 		}
 	},
 	paymentfailure: async (req, res) => {
-		res.status(400).send('Payment failed!');
+		return	res.status(400).send('Payment failed!');
 	},
 }

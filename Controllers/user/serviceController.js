@@ -11,9 +11,9 @@ module.exports = {
 		try {
 			const services = await Category.find().select(['name', 'status', 'icon_path']);
 
-			res.status(200).json({ services });
+			return res.status(200).json({ services });
 		} catch (error) {
-			res.status(500).json({ message: 'Error fetching services', error });
+			return	res.status(500).json({ message: 'Error fetching services', error });
 		}
 	},
 
@@ -31,7 +31,7 @@ module.exports = {
 
 			const services = await Service.find({ categoryId: id }).select('_id name description');
 
-			res.status(200).json({
+			return	res.status(200).json({
 				message: 'Category and services retrieved successfully',
 				category: {
 					_id: service._id,
@@ -42,7 +42,7 @@ module.exports = {
 
 		} catch (error) {
 			console.error('Error fetching category and services:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-			res.status(500).json({ message: 'Error fetching category and services', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+			return	res.status(500).json({ message: 'Error fetching category and services', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
 		}
 	},
 

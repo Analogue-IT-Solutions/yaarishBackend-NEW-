@@ -118,7 +118,7 @@ module.exports = {
             }
 
             await booking.save();
-            res.status(201).json({
+            return res.status(201).json({
                 message: 'Booking created successfully',
                 booking: [
                     {
@@ -139,7 +139,7 @@ module.exports = {
             if (error instanceof mongoose.Error.ValidationError) {
                 return res.status(400).json({ message: 'Validation error', error });
             }
-            res.status(500).json({ message: 'Error creating booking', error });
+           return res.status(500).json({ message: 'Error creating booking', error });
         }
     },
 
@@ -164,7 +164,7 @@ module.exports = {
             }
 
 
-            res.status(200).json(bookings);
+           return res.status(200).json(bookings);
         } catch (error) {
             console.error('Error fetching bookings:', error);
             res.status(500).json({ message: 'Error fetching bookings', error: error.message });
@@ -268,10 +268,10 @@ module.exports = {
                 }))
             };
 
-            res.status(200).json(response);
+           return res.status(200).json(response);
         } catch (error) {
             console.error('Error fetching declined bookings:', error);
-            res.status(500).json({
+            return res.status(500).json({
                 success: false,
                 message: 'Error fetching declined bookings',
                 error: error.message
@@ -325,14 +325,12 @@ module.exports = {
                 bookings: bookings
             };
 
-            res.status(200).json(response);
+            return res.status(200).json(response);
         } catch (error) {
             console.error("Error fetching today's bookings:", error);
-            res.status(500).json({ success: false, message: 'Internal Server Error' });
+            return res.status(500).json({ success: false, message: 'Internal Server Error' });
         }
-    }
-
-    ,
+    },
 
     getUpcomingBookings: async (req, res) => {
         try {
@@ -587,14 +585,14 @@ module.exports = {
             booking.status = 'declined';
             await booking.save();
 
-            res.status(200).json({
+            return res.status(200).json({
                 success: true,
                 message: 'Booking declined successfully.',
                 booking
             });
         } catch (error) {
             console.error('Error declining booking:', error);
-            res.status(500).json({ success: false, message: 'Error declining booking.' });
+            return res.status(500).json({ success: false, message: 'Error declining booking.' });
         }
     },
 
@@ -627,11 +625,11 @@ module.exports = {
                 return res.status(404).json({ message: 'No bookings found for this service provider with valid addresses.' });
             }
 
-            res.status(200).json({ booking: filteredBookings });
+            return res.status(200).json({ booking: filteredBookings });
 
         } catch (error) {
             console.error('Error fetching bookings for service provider:', error);
-            res.status(500).json({ message: 'Error fetching bookings', error: error.message });
+            return res.status(500).json({ message: 'Error fetching bookings', error: error.message });
         }
     },
     getBookingHistory: async (req, res) => {
@@ -655,10 +653,10 @@ module.exports = {
                 canceledBookings,
             };
 
-            res.status(200).json(bookingHistory);
+            return res.status(200).json(bookingHistory);
         } catch (error) {
             console.error('Error fetching booking history:', error);
-            res.status(500).json({ message: 'Error fetching booking history', error: error.message });
+            return res.status(500).json({ message: 'Error fetching booking history', error: error.message });
         }
     },
 
@@ -715,7 +713,7 @@ module.exports = {
 
         } catch (error) {
             console.error('Error retrieving booking:', error);
-            res.status(500).json({ message: 'Error retrieving booking', error });
+            return res.status(500).json({ message: 'Error retrieving booking', error });
         }
     },
 
@@ -772,7 +770,7 @@ module.exports = {
             });
         } catch (error) {
             console.error('Error retrieving booking:', error);
-            res.status(500).json({ message: 'Error retrieving booking', error });
+            return res.status(500).json({ message: 'Error retrieving booking', error });
         }
     },
 

@@ -17,7 +17,7 @@ module.exports = {
             await newTimeSlot.save();
     
             
-            res.status(201).json({
+            return res.status(201).json({
                 message: "Time slot created successfully",
                 timeSlot: {
                     time: newTimeSlot.time,  
@@ -25,7 +25,7 @@ module.exports = {
                 }
             });
         } catch (error) {
-            res.status(400).json({ message: error.message });
+            return res.status(400).json({ message: error.message });
         }
     },
 
@@ -39,13 +39,13 @@ getDates: async (req, res) => {
             _id: doc._id
         }));
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Dates retrieved successfully',
             dateSlots
         });
     } catch (error) {
         console.error('Error fetching date slots:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        res.status(500).json({ message: 'Error fetching date slots', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+        return res.status(500).json({ message: 'Error fetching date slots', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
     }
 },
 
@@ -59,13 +59,13 @@ getTimeSlots: async (req, res) => {
             _id: doc._id
         }));
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Time slots retrieved successfully',
             timeSlots
         });
     } catch (error) {
         console.error('Error fetching time slots:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Error fetching time slots',
             error: JSON.stringify(error, Object.getOwnPropertyNames(error))
         });
@@ -86,7 +86,7 @@ getTimeById: async (req, res) => {
 
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Time slot retrieved successfully',
             timeSlot: {
                 time: time.time,
@@ -95,7 +95,7 @@ getTimeById: async (req, res) => {
         });
     } catch (error) {
         console.error('Error fetching time slot:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        res.status(500).json({ message: 'Error fetching time slot', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+        return res.status(500).json({ message: 'Error fetching time slot', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
     }
 },
 
@@ -109,7 +109,7 @@ getDateById: async (req, res) => {
             return res.status(404).json({ message: 'Date not found' });
         }
 
-        res.status(200).json({
+        return res.status(200).json({
             message: 'Date retrieved successfully',
             date: {
                 date: dateDocument.date,
@@ -118,7 +118,7 @@ getDateById: async (req, res) => {
         });
     } catch (error) {
         console.error('Error fetching date:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        res.status(500).json({ message: 'Error fetching date', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+        return res.status(500).json({ message: 'Error fetching date', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
     }
 }
 };
