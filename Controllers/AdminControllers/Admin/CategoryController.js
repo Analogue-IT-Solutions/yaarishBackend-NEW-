@@ -73,7 +73,7 @@ module.exports = {
 			};
 	
 			const s3Response = await s3.upload(params).promise();
-			//console.log("S3 Upload Response:", s3Response);
+			console.log("S3 Upload Response:", s3Response);
 	
 			const category = await Category.create({ name, icon: s3Response.Location });
 			if (!category) {
@@ -84,7 +84,7 @@ module.exports = {
 			req.flash('success', "Category added successfully.");
 			return res.redirect('/admin/category');
 		} catch (error) {
-			//console.log("Error in addCategory:", error);
+			console.log("Error in addCategory:", error);
 			req.flash('error', "Internal server error.");
 			return res.redirect('/admin/category');
 		}
@@ -147,7 +147,7 @@ module.exports = {
 
 
 		} catch (error) {
-			//console.log(error);
+			console.log(error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/category");
 		}

@@ -15,7 +15,7 @@ module.exports = {
 	allServices: async (req, res) => {
 		const services = await Service.find().populate('category');
 		const allCatagories = await Category.find();
-		// //console.log(services);
+		// console.log(services);
 		return res.render('Services', {
 			allServices: services,
 			allCatagories: allCatagories,
@@ -108,7 +108,7 @@ module.exports = {
 			return res.redirect('/admin/service');
 	
 		} catch (error) {
-			//console.log("Error in addService:", error);
+			console.log("Error in addService:", error);
 			req.flash('error', "Internal server error.");
 			return res.redirect('/admin/service');
 		}
@@ -181,7 +181,7 @@ module.exports = {
 
 
 		} catch (error) {
-			//console.log(error);
+			console.log(error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/service");
 		}
@@ -205,7 +205,7 @@ module.exports = {
 			return res.redirect("/admin/service");
 
 		} catch (error) {
-			//console.log(error);
+			console.log(error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/service");
 		}

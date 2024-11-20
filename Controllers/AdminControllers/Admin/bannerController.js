@@ -75,7 +75,7 @@ module.exports = {
             };
     
             const s3Response = await s3.upload(uploadParams).promise();
-            //console.log("S3 Upload Response:", s3Response);
+            console.log("S3 Upload Response:", s3Response);
     
             const banner = await banners.create({ bannerPicture: s3Response.Location });
             if (!banner) {
@@ -99,7 +99,7 @@ module.exports = {
     // addBanners: async (req, res) => {
     //     try {
     //         const bannerFile = req.files?.bannerPicture;
-    //         //console.log(bannerFile);
+    //         console.log(bannerFile);
     
     //         if (!bannerFile) {
     //             req.flash('error', 'No banner file provided.');
@@ -128,11 +128,11 @@ module.exports = {
     //             ContentType: bannerFile.mimetype,
     //         };
     
-    //         //console.log("Attempting to upload:", params);
+    //         console.log("Attempting to upload:", params);
     
     //         // Upload to S3
     //         const s3Response = await s3.upload(params).promise();
-    //         //console.log("S3 Upload Response:", s3Response);
+    //         console.log("S3 Upload Response:", s3Response);
     
     //         // Save the S3 file URL in the database
     //         const banner = await banners.create({ bannerPicture: s3Response.Location });

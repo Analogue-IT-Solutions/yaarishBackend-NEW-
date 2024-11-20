@@ -68,7 +68,7 @@ module.exports = {
 			}
 
 			const serviceNames = await Category.find({ _id: { $in: categoryIds } }).select('name');
-			//console.log(serviceNames);
+			console.log(serviceNames);
 
 			let adhar_card = false;
 			let driving_license = false;

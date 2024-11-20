@@ -11,10 +11,10 @@ exports.bindUserWithRequest = () => {
             const user = await User.findById(req.session.user._id)
             req.user = user
             req.isLoggedIn = true
-            //console.log('req user', req.user)
+            console.log('req user', req.user)
             next()
         } catch (error) {
-            //console.log(error)
+            console.log(error)
             next(error)
         }
 
@@ -60,7 +60,7 @@ exports.isUnAuthenticated = async (req, res, next) => {
 
 exports.generateToken = (user) => {
     const secretKey = process.env.JWT_SECRET;
-    //console.log(secretKey);
+    console.log(secretKey);
     
     if (!secretKey) {
         throw new Error('JWT secret key is not defined');

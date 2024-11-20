@@ -170,7 +170,7 @@ app.use('/api', UserRoutes)
 // this is the route for the home page
 
 app.listen(3000, async (req, res) => {
-  //console.log("server connected 3000")
+  console.log("server connected 3000")
 });
 
 process.env.TZ = "Asia/Calcutta";

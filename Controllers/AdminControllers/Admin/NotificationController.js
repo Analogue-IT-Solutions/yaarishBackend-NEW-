@@ -44,7 +44,7 @@
 //                         ...message,
 //                         token: user.fcm_token
 //                     });
-//                     //console.log('Successfully sent message:', response);
+//                     console.log('Successfully sent message:', response);
 //                 } catch (error) {
 //                     console.error('Error sending message:', error);
 //                 }

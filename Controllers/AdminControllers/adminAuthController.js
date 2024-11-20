@@ -39,11 +39,11 @@ module.exports = {
                 if (err) {
                     return next(err);
                 }
-                // //console.log("success");
+                // console.log("success");
                 return res.redirect("/admin/dashboard");
             })
         } catch (error) {
-            //console.log(error);
+            console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/auth/login");
         }
@@ -53,28 +53,28 @@ module.exports = {
             req.session.destroy();
             return res.redirect("/auth/login");
         } catch (error) {
-            //console.log(error);
+            console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/auth/login");
         }
     },
     ServiceProviderPrivacyPolicy: async (req, res) => {
         const allSettings = await Setting.findOne();
-        // //console.log(allSettings);
+        // console.log(allSettings);
         return res.render("ServiceProviderPrivacyPolicy", {
             allSettings: allSettings
         });
     },
     userPrivacyPolicy: async (req, res) => {
         const allSettings = await Setting.findOne();
-        // //console.log(allSettings);
+        // console.log(allSettings);
         return res.render("userPrivacyPolicy", {
             allSettings: allSettings
         });
     },
     // deleteAccountPolicy: async (req, res) => {
     //     const allSettings = await Setting.findOne();
-    //     // //console.log(allSettings.deleteAccountPolicy);
+    //     // console.log(allSettings.deleteAccountPolicy);
     //     return res.render("deleteAccountPolicy", {
     //         deleteAccountPolicy: allSettings.deleteAccountPolicy
     //     });

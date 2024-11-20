@@ -5,7 +5,7 @@ module.exports = {
     settings: async (req, res) => {
         try {
             const allSettings = await settings.findOne();
-            //console.log(allSettings)
+            console.log(allSettings)
             return res.render("settings", {
                 allSettings,
                 success: req.flash("success"),
