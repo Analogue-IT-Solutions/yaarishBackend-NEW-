@@ -6,18 +6,7 @@ module.exports = {
         try {
             const allSettings = await settings.findOne();
             return res.render("settings", {
-                userPrivacyPolicy: allSettings.userPrivacyPolicy,
-                userTermsAndConditions: allSettings.userTermsAndConditions,
-                ServiceProviderPrivacyPolicy: allSettings.ServiceProviderPrivacyPolicy,
-                ServiceProviderTermsAndConditions: allSettings.ServiceProviderTermsAndConditions,
-                AboutUsUser: allSettings.AboutUsUser,
-                AboutUsServiceProvider: allSettings.AboutUsServiceProvider,
-                HelpUsUser: allSettings.HelpUsUser,
-                HelpUsServiceProvider: allSettings.HelpUsServiceProvider,
-                settingsId: allSettings._id,
-                email: allSettings.email,
-                phone: allSettings.phone,
-                initialAmount: allSettings.initialAmount,
+                allSettings,
                 success: req.flash("success"),
                 error: req.flash("error")
             })
