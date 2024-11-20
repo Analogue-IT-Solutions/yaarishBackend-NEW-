@@ -321,9 +321,22 @@ module.exports = {
 		const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
 
 		if (hash === expectedHash) {
-			return res.send('Payment successful!');
-		} else {
-			return res.status(400).send('Payment validation failed!');
+			const order = await Order.findOne({ txnId: txnid });
+			if (order) {
+				if (status === 'success') {
+					await Order.findByIdAndUpdate(order._id, { status: 'success' });
+					const user = await User.findById(order.userId);
+					await User.findByIdAndUpdate(user._id, { suvscription_status: true });
+					const subscription = await Subscription.findById(order.subscriptionId);
+					const subscriptionDays = subscription.days;//THE VALUE IS 30
+					const currentDate = new Date();
+					const subscriptionEnd = new Date(currentDate.setDate(currentDate.getDate() + subscriptionDays));
+					await User.findByIdAndUpdate(user._id, { subscription_end: subscriptionEnd });
+					return res.status(200).send('Payment successful!');
+				}
+			} else {
+				return res.status(400).send('Payment validation failed!');
+			}
 		}
 	},
 	paymentfailure: async (req, res) => {
