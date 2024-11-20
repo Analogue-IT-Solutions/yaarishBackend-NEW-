@@ -72,12 +72,11 @@ router.patch('/bookings/:bookingId/decline', auth, BookingController.declineBook
 router.get('/service-provider/bookings',auth,BookingController. getServiceProviderBookings); // get bookings from service provider side
 
 //Date&Time
- //router.post('/add-date', calenderConteoller.addDate);
+
 router.post('/add-time', TimeController.createTimeEntry);
-// router.get('/dates', TimeController.getDates);
 router.get('/time',TimeController.getTimeSlots);
 router.get('/time/:id', TimeController.getTimeById);
-// router.get('/date/:id', TimeController.getDateById);
+
 
 // //serviceproviders
 // router.post('/create-request', ServiceRequestController.createServiceRequest);

@@ -239,9 +239,9 @@ module.exports = {
     
             
             const wishlists = await Wishlist.find({ userId })
-                .populate('serviceId')  // Populate the service details
-                .populate('categoryId') // Populate the category details
-                .populate('date');      // Populate the date details
+                .populate('serviceId')  
+                .populate('categoryId') 
+                .populate('date');      
     
             if (wishlists.length === 0) {
                 return res.status(404).json({

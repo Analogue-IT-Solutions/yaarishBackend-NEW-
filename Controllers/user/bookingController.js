@@ -300,7 +300,7 @@ module.exports = {
                 });
             }
 
-            // Get all bookings that reference the BookingDate IDs found
+           
             const bookings = await Booking.find({
                 date: { $in: bookingDates.map(bookingDate => bookingDate._id) }
             })
@@ -664,12 +664,12 @@ module.exports = {
         try {
             const { bookingId } = req.params;
     
-            // Validate booking ID
+            
             if (!mongoose.Types.ObjectId.isValid(bookingId)) {
                 return res.status(400).json({ message: 'Invalid booking ID.' });
             }
     
-            // Fetch the booking with the populated fields
+            
             const booking = await Booking.findById(bookingId)
                 .populate({
                     path: 'serviceId',
@@ -685,31 +685,31 @@ module.exports = {
                 })
                 .populate({
                     path: 'addressId',
-                    select: 'address latitude longitude' // Ensure address data is included
+                    select: 'address latitude longitude' 
                 })
                 .populate({
                     path: 'date',
                     select: 'date'
                 });
     
-            // If booking is not found
+           
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
     
-            // Format the date to a more readable format
+           
             let formattedDate = null;
             if (booking.date) {
                 formattedDate = booking.date.date.toISOString().split('T')[0];
             }
     
-            // Return the booking with the address in the response
+            
             return res.status(200).json({
                 message: 'Booking retrieved successfully',
                 booking: {
                     ...booking.toObject(),
                     date: formattedDate,
-                    address: booking.addressId // Include address in the response
+                    address: booking.addressId 
                 }
             });
     

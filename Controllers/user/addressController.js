@@ -49,7 +49,7 @@ module.exports = {
                 addresses: savedAddresses 
             });
         } catch (error) {
-            res.status(500).json({ 
+          return res.status(500).json({ 
                 message: 'Error adding addresses', 
                 error: error.message 
             });
