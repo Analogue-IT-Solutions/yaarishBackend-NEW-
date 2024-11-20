@@ -1,12 +1,10 @@
 {{>header}}
 <title>Countries</title>
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/jquery.dataTables.min.css">
-<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.2/css/buttons.dataTables.min.css">
-<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
-
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
+             {{!-- <div class="alert-success">{{success}}</div>
+            <div class="alert-danger">{{error}}</div> --}}
             <div class="card-header" style="background-color:white; color:#2c9686;">
                 <h4><b>COUNTIRES</b></h4>
             </div>
@@ -21,7 +19,7 @@
                             </ol>
                         </div>
                         <div class="col-sm-12 table-responsive">
-                            <table id="example1" class="table table-bordered table-striped">
+                            <table id="example2" aria-describedby="example1_info">
                                 <thead>
                                     <tr>
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
@@ -29,7 +27,7 @@
                                         <th class="sorting" tabindex="0" aria-controls="example1">Icon</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Code</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">status</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
+                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">code</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">code</th> --}}
                                     </tr>
@@ -38,8 +36,8 @@
                                     {{#each allCountries}}
                                     <tr class="odd">
                                         <td>{{inc @index}}</td>
-                                        <td>{{this.name}}</td>
-                                        <td><img width="20%" height="20%" src="{{this.icon}}" alt=""></td>
+                                         <td>{{this.name}}</td>
+                                         <td><img width="20%" height="20%" src="{{this.icon}}" alt=""></td>
                                         <td>{{this.code}}</td>
                                         <td>{{this.status}}</td>
                                         <td>
@@ -174,6 +172,7 @@
         }
     });
 </script>
+{{!-- update modal --}}
 
 <script>
     $(document).ready(function () {
@@ -209,17 +208,6 @@
 </script>
 
 <script>
-    $(document).ready(function () {
-        if (!$.fn.DataTable.isDataTable('#example1')) {
-            $('#example1').DataTable({
-                paging: true,
-                searching: true,
-                info: true,
-                responsive: true,
-            });
-        }
-    });
-
     document.getElementById('planPicture').addEventListener('change', validateFile);
     function validateFile() {
         const input = document.getElementById('planPicture');
@@ -244,12 +232,115 @@
     }
 </script>
 
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-<script src="https://cdn.datatables.net/1.13.1/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.3.2/js/dataTables.buttons.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.3.2/js/buttons.html5.min.js"></script>
-<script src="https://cdn.datatables.net/buttons/2.3.2/js/buttons.print.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script>
+    const textarea = document.getElementById('description');
+    const charCount = document.getElementById('charCount');
+
+    textarea.addEventListener('input', () => {
+        const remaining = 250 - textarea.value.length;
+        charCount.textContent = ${remaining} characters remaining;
+    });
+</script>
+<!-- Control Sidebar -->
+<aside class="control-sidebar control-sidebar-dark">
+    <!-- Control sidebar content goes here -->
+</aside>
+<!-- /.control-sidebar -->
+</div>
+<!-- ./wrapper -->
 
 
+<!-- jQuery -->
+<script src="/admin/js/jquery.min.js"></script>
+<!-- Bootstrap 4 -->
+<script src="/admin/js/bootstrap.bundle.min.js"></script>
+<!-- DataTables  & Plugins -->
+<script src="/admin/js/jquery.dataTables.min.js"></script>
+<script src="/admin/js/dataTables.bootstrap4.min.js"></script>
+<script src="/admin/js/dataTables.responsive.min.js"></script>
+<script src="/admin/js/responsive.bootstrap4.min.js"></script>
+<script src="/admin/js/dataTables.buttons.min.js"></script>
+<script src="/admin/js/buttons.bootstrap4.min.js"></script>
+<script src="/admin/js/jszip.min.js"></script>
+<script src="/admin/js/pdfmake.min.js"></script>
+<script src="/admin/js/vfs_fonts.js"></script>
+<script src="/admin/js/buttons.html5.min.js"></script>
+<script src="/admin/js/buttons.print.min.js"></script>
+<script src="/admin/js/buttons.colVis.min.js"></script>
+<script src="/admin/js/inputmask.min.js"></script>
+<!-- AdminLTE App -->
+<script src="/admin/js/adminlte.min.js"></script>
+<!-- AdminLTE for demo purposes -->
+<script src="/admin/js/demo.js"></script>
+
+<!-- Select2 -->
+<!--<script src="/admin/plugins/select2/js/select2.full.min.js"></script>-->
+
+<!-- Bootstrap Switch -->
+<script src="/admin/js/bootstrap-switch.min.js"></script>
+<script src="/admin/js/style.js"></script>
+<script src="https://www.gstatic.com/firebasejs/8.3.2/firebase.js"></script>
+
+<script>
+    $("input[data-bootstrap-switch]").each(function () {
+        $(this).bootstrapSwitch('state', $(this).prop('checked'));
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        if (!$.fn.DataTable.isDataTable('#example2')) {
+            $('#example2').addClass('table table-bordered table-striped').DataTable({
+                "paging": true,
+            });
+        }
+
+
+    });
+</script>
+<script>
+    $(document).ready(function () {
+        var table = $("#example1").DataTable({
+            "responsive": true, "ordering": true, "lengthChange": false, "autoWidth": false, "bPaginate": true, "bInfo": false, "searching": true, "pageLength": 10,
+            order: [[0, 'asc']],
+            buttons: [
+                {
+                    extend: 'csvHtml5',
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                },
+                {
+                    extend: 'excelHtml5',
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                },
+                {
+                    extend: 'pdfHtml5',
+                    exportOptions: {
+                        columns: ':visible'
+                    }
+                },
+                'colvis'
+            ]
+        }).buttons().container().appendTo('#example1_wrapper .col-md-6:eq(0)');
+
+
+    });
+</script>
+<script>
+    function validateInput(input) {
+        input.value = input.value.replace(/\D/g, '');
+    }
+</script>
+<script>
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted || (window.performance && window.performance.navigation.type === 2)) {
+            window.location.reload();
+        }
+    });
+</script>
+</body>
 {{>footer}}
+
+</html>
