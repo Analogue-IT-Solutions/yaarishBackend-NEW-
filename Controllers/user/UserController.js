@@ -31,14 +31,14 @@ module.exports = {
 			}
 			for (const country of countries) {
 				country.icon = country.icon_path;
-			}			
+			}
 			return res.status(200).json({ countries: countries });
 		} catch (error) {
 			console.error('Error fetching countries:', error.message);
 			return res.status(500).json({ error: 'Internal Server Error' });
 		}
 	},
-	
+
 
 	register: async (req, res) => {
 		try {
@@ -122,36 +122,36 @@ module.exports = {
 	},
 
 
-	proof_verification : async (req, res) => {
+	proof_verification: async (req, res) => {
 		try {
-			
+
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
 
 			const { aadhar_no, passport_no, drivers_license_no } = req.body;
-			
-			
+
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
-			
+
+
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-	
-			
+
+
 			const updatedUser = await user.save();
-	
-		return	res.status(200).json({
+
+			return res.status(200).json({
 				message: "Proof verification details updated successfully",
 				user: updatedUser
 			});
 		} catch (error) {
 			console.error("Error in updateProofVerification:", error.message);
-			return	res.status(500).json({ message: "Server error", error: error.message });
+			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	},
 
@@ -160,37 +160,37 @@ module.exports = {
 		try {
 			const { phone, role } = req.body;
 			const errors = [];
-	
-			
+
+
 			if (!['user', 'service_provider', 'admin'].includes(role)) {
 				errors.push({ msg: 'Role should be assigned' });
 			}
-	
-			
+
+
 			const phoneRegex = /^[6-9]\d{9}$/;
 			if (!phone || !phoneRegex.test(phone)) {
 				errors.push({ msg: 'Phone Number must be a valid 10-digit Indian number starting with 6-9' });
 			}
-	
-			
+
+
 			if (errors.length > 0) {
 				return res.status(400).json({ errors });
 			}
-	
-			
+
+
 			const userExists = await User.findOne({ phone });
 			if (!userExists) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
+
 			const otp = '1234';
 			userExists.otp = otp;
 			userExists.otp_status = 'Pending';
 			await userExists.save();
-	
-		
+
+
 			const token = generateToken(userExists._id, userExists.role);
-	
+
 			return res.status(200).json({
 				message: "OTP sent successfully",
 				otp,
@@ -203,7 +203,7 @@ module.exports = {
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	},
-	
+
 
 
 	create_password: async (req, res) => {
@@ -337,33 +337,33 @@ module.exports = {
 				.notEmpty().withMessage('OTP is required')
 				.isInt({ min: 1000, max: 9999 }).withMessage('OTP must be a 4-digit number')
 				.run(req);
-	
+
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-	
+
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
-	
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
-	
+
 			if (user.otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
-	
+
 			user.otp = '';
 			user.otp_status = 'Verified';
 			await user.save();
-	
+
 			return res.status(200).json({
 				message: "OTP Verified",
 				userName: user.name,
@@ -372,35 +372,35 @@ module.exports = {
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
 	},
-	
 
-	
-	
+
+
+
 
 	resend_otp: async (req, res) => {
 		try {
-			
+
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
-	
+
 			const otp = 1234;
 			user.otp = otp;
 			user.otp_status = 'Sent';
 			await user.save();
-	
+
 			return res.status(200).json({ message: "OTP Sent", otp });
 		} catch (error) {
 			console.error('Error resending OTP:', error.message);
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
 	},
-	
+
 
 
 
@@ -560,9 +560,9 @@ module.exports = {
 	getUserDashboard: async (req, res) => {
 		try {
 
-			return	res.status(200).json({ message: "User Dashboard Data" });
+			return res.status(200).json({ message: "User Dashboard Data" });
 		} catch (error) {
-			return	res.status(500).json({ message: "An error occurred while fetching user dashboard data", error });
+			return res.status(500).json({ message: "An error occurred while fetching user dashboard data", error });
 		}
 	},
 
@@ -570,19 +570,54 @@ module.exports = {
 	getServiceProviderDashboard: async (req, res) => {
 		try {
 
-			return	res.status(200).json({ message: "Service Provider Dashboard Data" });
+			return res.status(200).json({ message: "Service Provider Dashboard Data" });
 		} catch (error) {
-			return	res.status(500).json({ message: "An error occurred while fetching service provider dashboard data", error });
+			return res.status(500).json({ message: "An error occurred while fetching service provider dashboard data", error });
 		}
 	},
 
 	logout: async (req, res) => {
 
-	return	res.send(200, 'Log out from your local by deleting token');
+		return res.send(200, 'Log out from your local by deleting token');
 	},
 	getTermsAndConditions: async (req, res) => {
-		const terms = await termsAndConditions.find();
-		return res.status(200).json({ terms });
-	},
+		try {
+			const { role } = req.query; // Assume the frontend sends `role` as a query parameter, e.g., `?role=user`
+
+			// Fetch the terms from the database
+			const terms = await termsAndConditions.findOne();
+			console.log("terms", terms);
+
+			if (!terms) {
+				return res.status(404).json({ message: "Terms and Conditions not found" });
+			}
+
+			// Filter the response based on the role
+			const responseData = {};
+			if (role === 'user') {
+				responseData.privacyPolicy = terms.userPrivacyPolicy;
+				responseData.refundPolicy = terms.userRefundPolicy;
+				responseData.termsAndConditions = terms.userTermsAndConditions;
+				responseData.aboutUs = terms.userAboutUs;
+				responseData.email = terms.email;
+				responseData.phone = terms.phone;
+
+			} else if (role === 'serviceprovider') {
+				responseData.privacyPolicy = terms.serviceProviderPrivacyPolicy;
+				responseData.refundPolicy = terms.serviceProviderRefundPolicy;
+				responseData.termsAndConditions = terms.serviceProviderTermsAndConditions;
+				responseData.aboutUs = terms.serviceProviderAboutUs;
+				responseData.email = terms.email;
+				responseData.phone = terms.phone;
+			} else {
+				return res.status(400).json({ message: "Invalid role specified" });
+			}
+
+			return res.status(200).json(responseData);
+		} catch (error) {
+			console.error("Error fetching terms and conditions:", error);
+			return res.status(500).json({ message: "Internal Server Error" });
+		}
+	}
 
 };

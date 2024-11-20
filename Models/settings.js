@@ -3,13 +3,14 @@ const { mongoose, Schema, model } = require('mongoose')
 
 const SettingsSchema = new mongoose.Schema({
     userPrivacyPolicy: { type: String, required: false },
+    userRefundPolicy: { type: String, required: false },
     userTermsAndConditions: { type: String, required: false },
-    ServiceProviderPrivacyPolicy: { type: String, required: false },
-    ServiceProviderTermsAndConditions: { type: String, required: false },
-    AboutUsUser: { type: String, required: false },
-    AboutUsServiceProvider: { type: String, required: false },
-    HelpUsUser: { type: String, required: false },
-    HelpUsServiceProvider: { type: String, required: false },
+    userAboutUs: { type: String, required: false },
+    serviceProviderPrivacyPolicy: { type: String, required: false },
+    serviceProviderRefundPolicy: { type: String, required: false },
+    serviceProviderTermsAndConditions: { type: String, required: false },
+    serviceProviderAboutUs: { type: String, required: false },
+
     email: { type: String, required: false },
     phone: { type: String, required: false },
     initialAmount: { type: Number, required: false }
