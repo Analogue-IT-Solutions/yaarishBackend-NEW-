@@ -116,12 +116,12 @@ router.get('/get-plans',auth, SubscriptionController.get_plans);
 router.get('/get-subscription/:id',auth, SubscriptionController.getSubscriptionById);
 
 // payu
-router.post('/payu/initiate', SubscriptionController.initiatePayment);
-router.post('/payu/success', SubscriptionController.paymentSuccess);
-router.post('/payu/failure', SubscriptionController.paymentSuccess);
+router.post('/payu/initiate',auth, SubscriptionController.initiatePayment);
+router.post('/payu/success',auth, SubscriptionController.paymentSuccess);
+router.post('/payu/failure',auth, SubscriptionController.paymentSuccess);
 
 // terms and conditions
-router.get('/terms-and-conditions', UserControllers.getTermsAndConditions);
+router.get('/terms-and-conditions',auth, UserControllers.getTermsAndConditions);
 
 
 

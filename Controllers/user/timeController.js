@@ -7,7 +7,7 @@ module.exports = {
         try {
             const { time } = req.body;
     
-          console.log(time)
+          //console.log(time)
             if (time && !/^([01]\d|2[0-3]):([0-5]\d)$/.test(time)) {
                 return res.status(400).json({ message: `${time} is not a valid time format! Please use HH:mm format.` });
             }
