@@ -3,19 +3,35 @@ const Address = require('../../Models/address');
 
 
 module.exports = {
-    addAddress : async (req, res) => {
-        const {street, city, state, postalCode, country,
-            latitude,
-            longitude
-
-         } = req.body;
-        try {
-          const address = await Address.create({ street, city, state, postalCode, country, latitude,longitude });
-          return res.status(201).json({ message: 'Address added successfully', address });
-        } catch (error) {
-           return res.status(500).json({ message: 'Error adding address', error });
+  addAddress: async (req, res) => {
+    try {
+      const { address = "", latitude = "", longitude = "" } = req.body;
+  
+      const createdAddress = await Address.create({ 
+        address, 
+        latitude, 
+        longitude 
+      });
+  
+      return res.status(201).json({ 
+        message: 'Address added successfully', 
+        address: {
+          id: createdAddress._id, 
+          address: createdAddress.address || "", 
+          latitude: createdAddress.latitude || "", 
+          longitude: createdAddress.longitude || ""
         }
-      },
+      });
+    } catch (error) {
+      return res.status(500).json({ 
+        message: 'Error adding address', 
+        error: error.message 
+      });
+    }
+  }
+  
+  
+  ,
 
       select_location : async (req, res) => {
         const addresses = req.body; 

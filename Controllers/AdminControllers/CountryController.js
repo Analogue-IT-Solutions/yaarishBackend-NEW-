@@ -27,150 +27,125 @@ module.exports = {
         });
     },
 
-    // by_status: async (req, res) => {
-    //     const setting = await Setting.findOne();
-    //     const countries = await Country.find({ status: req.params.status });
-    //     res.render('Country', { countries, setting });
-    // },
 
    
-        addCountry: async (req, res) => {
-            try {
-                const { name, code } = req.body;
-    
-                // Retrieve the file uploaded for the country icon
-                const iconFile = req.files.iconFile;
-    
-                // Set classification based on the country code
-                let classification = "B";
-                if (code === "+91") {
-                    classification = "A";
-                }
-    
-                // Extract the file extension and generate a filename
-                const extension = iconFile.name.split('.').pop();
-                const filename = `${Date.now()}.${extension}`;
-                const fileContent = iconFile.data;
-    
-                // Upload the file to S3
-                const params = {
-                    Bucket: "test-bucket-jonnas", // Replace with your S3 bucket name
-                    Key: filename,               // Key for the file (filename)
-                    Body: fileContent,           // Content of the file
-                    ContentType: iconFile.mimetype, // MIME type of the file
-                   // Ensures the image is publicly accessible
-                };
-    
-                await s3.upload(params).promise();
-    
-                // Save country details in the database (including the filename of the uploaded icon)
-                const country = await Country.create({
-                    name,
-                    code,
-                    icon: filename,  // Save the filename (which will be used to fetch the image)
-                    classification
-                });
-    
-                if (!country) {
-                    req.flash("error", "Error while creating a country");
-                    return res.redirect('/admin/country');
-                }
-    
-                req.flash("success", "Country added successfully");
+    addCountry: async (req, res) => {
+        try {
+            const { name, code } = req.body;
+            const iconFile = req.files?.iconFile;
+            if (!iconFile) {
+                req.flash("error", "No icon file provided.");
                 return res.redirect('/admin/country');
-            } catch (error) {
-                console.log(error);
-                req.flash("error", "Internal server error");
-                return res.redirect("/admin/country");
             }
-        },
+    
+            const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+            const originalExtension = iconFile.name.split('.').pop().toLowerCase();
+    
+            if (!allowedExtensions.includes(originalExtension)) {
+                req.flash("error", "Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.");
+                return res.redirect('/admin/country');
+            }
+    
+            const timestamp = Date.now();
+            const safeFileName = iconFile.name.replace(/[^a-zA-Z0-9]/g, '_');
+            const filename = `countries/${timestamp}_${safeFileName}.${originalExtension}`;
+    
+            const uploadParams = {
+                Bucket: "test-bucket-jonnas",
+                Key: filename,
+                Body: iconFile.data,
+                ContentType: iconFile.mimetype,
+            };
+    
+            const s3Response = await s3.upload(uploadParams).promise();
+            console.log("S3 Upload Response:", s3Response);
+    
+            const country = await Country.create({
+                name,
+                code,
+                icon: s3Response.Location, 
+                classification: code === "+91" ? "A" : "B"
+            });
+    
+            if (!country) {
+                req.flash("error", "Error while creating country");
+                return res.redirect('/admin/country');
+            }
+    
+            req.flash("success", "Country added successfully");
+            return res.redirect('/admin/country');
+        } catch (error) {
+            console.log("Error in addCountry:", error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/country");
+        }
+    },
+    
+    
+    
 
     
-        getCountryImage: async (req, res) => {
-            try {
-                const { filename } = req.params;
-    
-               
-                const params = {
-                    Bucket: "test-bucket-jonnas", 
-                    Key: filename              
-                };
-    
-                const data = await s3.getObject(params).promise();
-    
-              
-                res.setHeader("Content-Type", data.ContentType);
-                res.send(data.Body); 
-            } catch (error) {
-                console.error("Error fetching image from S3:", error);
-                return res.status(500).send("Error fetching image");
-            }
-        },
-
 
     update: async (req, res) => {
         try {
             const countryId = req.params.id;
             const { name, code } = req.body;
             const countryIcon = req.files ? req.files.iconFile : null;
-
-
-
+    
             if (!countryId) {
                 req.flash("error", "Invalid country Id");
                 return res.redirect("/admin/country");
             }
-
-
+    
             const country = await Country.findById(countryId);
-
             if (!country) {
-                req.flash("error", "Error while creating a country");
+                req.flash("error", "Country not found");
                 return res.redirect('/admin/country');
             }
-
-
-
-
+    
             country.name = name || country.name;
             country.code = code || country.code;
-
+    
             let filename = country.icon;
-
-
+    
             if (countryIcon) {
-
-                const extension = countryIcon.name.split('.').pop();
-                filename = `${Date.now()}.${extension}`;
-                const fileContent = countryIcon.data;
-
-
-                const deleteParams = {
-                    Bucket: "test-bucket-jonnas",
-                    Key: country.icon
-                };
-                await s3.deleteObject(deleteParams).promise();
-
-
+                const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+                const originalExtension = countryIcon.name.split('.').pop().toLowerCase();
+    
+                if (!allowedExtensions.includes(originalExtension)) {
+                    req.flash("error", "Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.");
+                    return res.redirect('/admin/country');
+                }
+    
+                const timestamp = Date.now();
+                const safeFileName = countryIcon.name.replace(/[^a-zA-Z0-9]/g, '_');
+                filename = `countries/${timestamp}_${safeFileName}.${originalExtension}`;
+    
+                if (country.icon) {
+                    const deleteParams = {
+                        Bucket: "test-bucket-jonnas",
+                        Key: country.icon,
+                    };
+                    await s3.deleteObject(deleteParams).promise();
+                }
+    
                 const uploadParams = {
                     Bucket: "test-bucket-jonnas",
                     Key: filename,
-                    Body: fileContent,
-                    ContentType: countryIcon.mimetype
+                    Body: countryIcon.data,
+                    ContentType: countryIcon.mimetype,
                 };
+    
                 await s3.upload(uploadParams).promise();
             }
-
-
+    
             country.icon = filename;
             await country.save();
-
-
+    
             req.flash("success", "Country updated successfully");
             return res.redirect('/admin/country');
-
         } catch (error) {
-            console.log(error);
+            console.log("Error in updateCountry:", error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/country");
         }

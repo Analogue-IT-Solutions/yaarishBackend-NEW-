@@ -262,10 +262,10 @@ module.exports = {
     storeAdmin: async (req, res) => {
         try {
 
-            const { name, email, phone } = req.body;
+            const { name, email, phone, password } = req.body;
 
 
-            if (!name || !email || !phone) {
+            if (!name || !email || !phone || !password) {
                 req.flash('error', 'All fields are required');
                 return res.redirect('/admin');
             }

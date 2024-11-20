@@ -192,25 +192,41 @@ module.exports = {
         }
     },
     
-    deleteBanner: async (req, res) => {
-        try {
-            const { id: bannerId } = req.params;
-    
-            const deletedBanner = await banners.findByIdAndDelete(bannerId);
-    
-            if (!deletedBanner) {
-                req.flash('error', 'Banner not found');
-                return res.redirect('/admin/banner');
-            }
-    
-            req.flash('success', 'Banner deleted successfully');
-            return res.redirect('/admin/banner');  
-        } catch (error) {
-            console.error(error);
-            req.flash('error', 'Server Error');
-            return res.redirect('/admin/banner');
+    deleteBanner : async (req, res) => {
+       try{
+        const bannerId = req.params.id;
+        
+        if (!bannerId) {
+            req.flash("error", "Invalid banner ID");
+            return res.redirect("/admin/banner");
         }
+
+        const deletebanner = await banners.findById(bannerId);
+
+        if (!deletebanner) {
+            req.flash("error", "banner not found");
+            return res.redirect("/admin/banner");
+        }
+        if (deletebanner.icon) {
+            const deleteParams = {
+                Bucket: "test-bucket-jonnas",
+                Key: deletebanner.icon
+            };
+            await s3.deleteObject(deleteParams).promise();
+        }
+
+        await banners.findByIdAndDelete(bannerId);
+
+        req.flash("success", "banner successfully deleted");
+        return res.redirect("/admin/banner");
+    } catch (error) {
+        console.error("Error in delete:", error);
+        req.flash("error", "Internal server error");
+        return res.redirect("/admin/banner");
     }
+}
+    
+
     
     
 
