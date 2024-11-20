@@ -89,7 +89,7 @@ adminRouter.get('/delete-subscription/:id',SubscriptionController.delete);
 // adminRouter.post("/addsetting/:id", settingsController.updateSettings);
 
 adminRouter.get("/settings", settingsController.settings);
-// adminRouter.post("/addsettings", settingsController.addSettings);
+adminRouter.post("/updatesettings", settingsController.addSettings);
 adminRouter.post("/updatesettings/:id", settingsController.Update_settings);
 
 

@@ -5,6 +5,7 @@ module.exports = {
     settings: async (req, res) => {
         try {
             const allSettings = await settings.findOne();
+            console.log(allSettings)
             return res.render("settings", {
                 allSettings,
                 success: req.flash("success"),
@@ -15,8 +16,41 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
-
-
+    addSettings: async (req, res) => {
+        try {
+            const {userPrivacyPolicy,
+                userRefundPolicy,
+                userTermsAndConditions,
+                userAboutUs,
+                serviceProviderPrivacyPolicy,
+                serviceProviderRefundPolicy,
+                serviceProviderTermsAndConditions,
+                serviceProviderAboutUs,
+                email,
+                phone,
+                initialAmount
+            } = req.body;
+            const newSettings = new settings({
+                userPrivacyPolicy,
+                userRefundPolicy,
+                userTermsAndConditions,
+                userAboutUs,
+                serviceProviderPrivacyPolicy,
+                serviceProviderRefundPolicy,
+                serviceProviderTermsAndConditions,
+                serviceProviderAboutUs,
+                email,
+                phone,
+                initialAmount
+            });
+            await newSettings.save();
+            req.flash("success", "settings added successfully");
+            return res.redirect("/admin/settings");
+        } catch (error) {
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
     Update_settings: async (req, res) => {
         try {
             const settingsId = req.params.id;
