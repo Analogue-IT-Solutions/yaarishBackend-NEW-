@@ -1,8 +1,13 @@
 const Wishlist = require('../../Models/Wishlist');
-const Service = require('../../Models/Service');
-const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
-const Datex = require('../../Models/date.Model');
+const SelectedCategory = require('../../Models/selectedCategory');
+const jwt = require("jsonwebtoken");
+const BookingDate = require('../../Models/date.Model');
+const Time = require('../../Models/timeModel');
+const Service = require('../../Models/Service');
+const Category = require('../../Models/categoriesModel');
+const User = require('../../Models/userModel');
+const Address = require('../../Models/address');
 
 module.exports = {
 
@@ -10,119 +15,143 @@ module.exports = {
 
     addServiceToWishlist: async (req, res) => {
         try {
+        
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const userId = decoded.id;
-            console.log("Decoded User ID:", userId); 
-
+    
+            
             const {
-                serviceIds,
-                categoryIds, 
+                serviceId,
+                categoryId,
                 timeId,
+                status,
                 addressId,
                 date,
                 serviceMenCount,
                 TotalAmount
             } = req.body;
     
+            
+            if (!userId) {
+                return res.status(401).json({ message: 'Unauthorized: userId not found in token.' });
+            }
+    
+
+            if (!serviceId) {
+                return res.status(400).json({ message: 'serviceId is required.' });
+            }
+    
+            const validStatuses = ['pending', 'accepted', 'declined'];
+            if (status && !validStatuses.includes(status)) {
+                return res.status(400).json({ message: 'Invalid status value.' });
+            }
+    
+            if (!mongoose.Types.ObjectId.isValid(serviceId)) {
+                return res.status(400).json({ message: `Invalid service ID: ${serviceId}` });
+            }
+    
+            const service = await Service.findById(serviceId);
+            if (!service) {
+                return res.status(404).json({ message: `Service not found for ID: ${serviceId}` });
+            }
+    
+            const wishlistCategory = await Category.findById(categoryId);
+            if (!wishlistCategory) {
+                return res.status(404).json({ message: 'Category not found' });
+            }
+    
+            const address = await Address.findById(addressId);
+            if (!address) {
+                return res.status(404).json({ message: 'Address not found' });
+            }
+    
+            if (!date) {
+                return res.status(400).json({ message: 'Date is required.' });
+            }
+    
+            if (!TotalAmount) {
+                return res.status(400).json({ message: 'Total amount is required.' });
+            }
+    
+            const user = await User.findById(userId);
+            if (!user) {
+                return res.status(404).json({ message: 'User not found' });
+            }
+    
+            
+            const wishlistCount = await Wishlist.countDocuments({ userId: userId });
+            if (wishlistCount >= 5) {
+                return res.status(400).json({ message: 'You can only add up to 5 services to the wishlist.' });
+            }
+    
         
-            if (!serviceIds || !Array.isArray(serviceIds)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "'serviceIds' is required and must be an array."
-                });
-            }
-    
-            if (!categoryIds || !Array.isArray(categoryIds)) {
-                return res.status(400).json({
-                    success: false,
-                    message: "'categoryIds' is required and must be an array."
-                });
-            }
-    
-            if (serviceIds.length > 5) {
-                return res.status(400).json({
-                    success: false,
-                    message: "You can add a maximum of 5 services to the wishlist."
-                });
-            }
-    
-            if (serviceIds.length !== categoryIds.length) {
-                return res.status(400).json({
-                    success: false,
-                    message: "The number of serviceIds must match the number of categoryIds."
-                });
-            }
-    
-           
-            const parsedDate = new Date(date);
-            if (isNaN(parsedDate.getTime())) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Invalid date format. Please use 'YYYY-MM-DD'."
-                });
-            }
-    
-            const services = await Service.find({ '_id': { $in: serviceIds } }).populate('category');
-    
-            
-            const categorySet = new Set();
-            for (let index = 0; index < services.length; index++) {
-                const service = services[index];
-                if (!service.category) {
-                    return res.status(400).json({
-                        success: false,
-                        message: `Service at index ${index} does not have a valid category.`
-                    });
-                }
-    
-               
-                if (service.category._id.toString() !== categoryIds[index].toString()) {
-                    categorySet.add(service.category._id.toString());
-                }
+            if (user.wishlistAddCount < 5) {
+                user.wishlistAddCount += 1;
+                await user.save();
             }
     
             
-            const dateEntry = new Datex({
-                date: parsedDate
-            });
-            await dateEntry.save();
+            let wishlistDate = await BookingDate.findOne({ date: date });
+            if (!wishlistDate) {
+                const newDate = new WishlistDate({ date: date });
+                wishlistDate = await newDate.save();
+            }
     
-            
-            const wishlist = new Wishlist({
-                serviceId: serviceIds,
-                categoryId: categoryIds,
-                addressId,
-                date: dateEntry._id,
-                serviceMenCount,
-                TotalAmount,
-                status: 'pending',
+         
+            const wishlist = await Wishlist.create({
+                userId: new mongoose.Types.ObjectId(userId),
+                serviceId: new mongoose.Types.ObjectId(serviceId),
+                categoryId: new mongoose.Types.ObjectId(categoryId),
+                timeId: new mongoose.Types.ObjectId(timeId),
+                addressId: new mongoose.Types.ObjectId(addressId),
+                status: status || 'pending',
                 paymentStatus: 'pending',
-                timeId,
-                userId
+                serviceMenCount,
+                date: wishlistDate._id,
+                TotalAmount
             });
+    
+            
+            const populatedWishlist = await Wishlist.findById(wishlist._id)
+                .populate({ path: 'serviceId', select: 'name icon' })
+                .populate({ path: 'categoryId', select: 'name' })
+                .populate({ path: 'timeId', select: 'time' })
+                .populate({ path: 'addressId', select: 'street city state zip' })
+                .populate({ path: 'date', select: 'date' });
+    
+            let formattedDate = null;
+            if (populatedWishlist.date) {
+                formattedDate = populatedWishlist.date.date.toISOString().split('T')[0];
+            }
     
             await wishlist.save();
-    
-            
-            return res.status(200).json({
-                success: true,
-                message: "Service(s) added to wishlist successfully",
-                data: {
-                    wishlist,
-                    services
-                }
+            return res.status(201).json({
+                message: 'Sub-Service added to wishlist successfully',
+                wishlist: [
+                    {
+                        userId: userId,
+                        details: {
+                            ...populatedWishlist.toObject(),
+                            date: formattedDate,
+                            serviceMenCount,
+                            TotalAmount
+                        }
+                    }
+                ]
             });
     
         } catch (error) {
+            console.error('Error creating wishlist:', error);
+    
+            
+            if (error instanceof mongoose.Error.ValidationError) {
+                return res.status(400).json({ message: 'Validation error', error });
+            }
            
-            return res.status(400).json({
-                success: false,
-                message: error.message
-            });
+            return res.status(500).json({ message: 'Error creating wishlist', error });
         }
-    }
-    ,
+    },
 
 
     checkoutServiceWishlist: async (req, res) => {

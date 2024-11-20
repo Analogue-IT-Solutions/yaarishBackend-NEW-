@@ -21,7 +21,7 @@ const BookingSchema = new mongoose.Schema({
     addressId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Address',
-        required: false
+        required: true
     },
 
     status: {
