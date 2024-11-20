@@ -11,7 +11,6 @@ const connectDatabase = async () => {
                 return
             })
             .catch(() => {
-                //console.log("Database is Not Connected")
                 return
             })
     }
