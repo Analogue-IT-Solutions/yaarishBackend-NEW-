@@ -13,7 +13,7 @@ module.exports = {
 
 			return res.status(200).json({ services });
 		} catch (error) {
-			return	res.status(500).json({ message: 'Error fetching services', error });
+			return res.status(500).json({ message: 'Error fetching services', error });
 		}
 	},
 
@@ -31,7 +31,7 @@ module.exports = {
 
 			const services = await Service.find({ categoryId: id }).select('_id name description');
 
-			return	res.status(200).json({
+			return res.status(200).json({
 				message: 'Category and services retrieved successfully',
 				category: {
 					_id: service._id,
@@ -42,7 +42,7 @@ module.exports = {
 
 		} catch (error) {
 			console.error('Error fetching category and services:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-			return	res.status(500).json({ message: 'Error fetching category and services', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+			return res.status(500).json({ message: 'Error fetching category and services', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
 		}
 	},
 
@@ -79,27 +79,30 @@ module.exports = {
 			const code = verify_user.country_id.code;
 
 			for (let i = 0; i < serviceNames.length; i++) {
-				// Determine the true/false flags
 				if (serviceNames[i].name === 'Driving') {
 					driving_license = true;
-					break;
-				} else if (code === '+91') {
-					adhar_card = true; // Indian users default to adhar card
-					break;
-				} else {
-					passport = true; // Non-Indian users default to passport
-					break;
+					break; // Stop checking once we know 'Driving' is found
 				}
 			}
-	
-			
+
+			// If the loop completes without finding 'Driving'
+			if (!driving_license) {
+				if (code === '+91') {
+					adhar_card = true; // Indian users default to adhar card
+				} else {
+					passport = true; // Non-Indian users default to passport
+				}
+			}
+
+
+
 			updatedUser.adhar_card = adhar_card;
 			updatedUser.driving_license = driving_license;
 			updatedUser.passport = passport;
-	
-			
+
+
 			await updatedUser.save();
-	
+
 			return res.status(200).json({
 				message: "Services updated successfully",
 				user: updatedUser,
