@@ -197,9 +197,7 @@ module.exports = {
                 });
             }
     
-            // Here, you can add payment gateway logic if needed (e.g., integrating with Stripe, PayPal, etc.)
-    
-            // Update the wishlist status to 'paid' after successful payment
+            //payu integration here for payment
             wishlist.status = 'paid';
             wishlist.paymentStatus = 'completed';
     
@@ -236,7 +234,7 @@ module.exports = {
                 });
             }
     
-            // Find the user's wishlists and populate the necessary fields
+            
             const wishlists = await Wishlist.find({ userId })
                 .populate('serviceId')
                 .populate('categoryId')
@@ -250,7 +248,7 @@ module.exports = {
                 });
             }
     
-            // Format the date in yyyy:mm:dd format
+    
             const formattedWishlists = wishlists.map(wishlist => {
                 if (wishlist.date && wishlist.date.date) {
                     const formattedDate = wishlist.date.date.toISOString().split('T')[0].replace(/-/g, ':');
