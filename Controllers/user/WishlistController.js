@@ -94,7 +94,7 @@ module.exports = {
             
             let wishlistDate = await BookingDate.findOne({ date: date });
             if (!wishlistDate) {
-                const newDate = new WishlistDate({ date: date });
+                const newDate = new BookingDate({ date: date });
                 wishlistDate = await newDate.save();
             }
     
@@ -225,11 +225,10 @@ module.exports = {
 
     getWishlist: async (req, res) => {
         try {
-            
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const userId = decoded.id;
-            //console.log("Decoded User ID:", userId); 
+    
             if (!userId) {
                 return res.status(400).json({
                     success: false,
@@ -237,11 +236,12 @@ module.exports = {
                 });
             }
     
-            
+            // Find the user's wishlists and populate the necessary fields
             const wishlists = await Wishlist.find({ userId })
-                .populate('serviceId')  
-                .populate('categoryId') 
-                .populate('date');      
+                .populate('serviceId')
+                .populate('categoryId')
+                .populate({path : 'timeId' , select : 'time'})
+                .populate({ path: 'date', select: 'date' });
     
             if (wishlists.length === 0) {
                 return res.status(404).json({
@@ -250,20 +250,29 @@ module.exports = {
                 });
             }
     
-           
+            // Format the date in yyyy:mm:dd format
+            const formattedWishlists = wishlists.map(wishlist => {
+                if (wishlist.date && wishlist.date.date) {
+                    const formattedDate = wishlist.date.date.toISOString().split('T')[0].replace(/-/g, ':');
+                    wishlist.date.date = formattedDate;
+                }
+                return wishlist;
+            });
+    
             return res.status(200).json({
                 success: true,
                 message: "Wishlist fetched successfully.",
-                data: wishlists
+                data: formattedWishlists
             });
         } catch (error) {
-            
             return res.status(400).json({
                 success: false,
                 message: error.message
             });
         }
-    } ,
+    }
+    
+     ,
 
     makePayment: async (req, res) => {
         try {

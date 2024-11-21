@@ -79,7 +79,7 @@ hbs.registerHelper("DateTime2", function (value) {
   let day = value.getDate().toString().padStart(2, '0');
   let hours = value.getHours().toString().padStart(2, '0');
   let minutes = value.getMinutes().toString().padStart(2, '0');
-s
+
   let formattedDateTime = `${year}-${month}-${day}T${hours}:${minutes}`;
   return formattedDateTime;
 });
