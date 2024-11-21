@@ -19,7 +19,7 @@ module.exports = {
         try {
             const email = req.body.email;
             const password = req.body.password;
-            if(!email || !password) {
+            if (!email || !password) {
                 req.flash("error", "Invalid fields");
                 return res.redirect("/auth/login");
             }
@@ -58,6 +58,15 @@ module.exports = {
             return res.redirect("/auth/login");
         }
     },
+    forgotPassword: async (req, res) => {
+        try {
+            return res.render("forgotPassword")
+        } catch (error) {
+            //console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/auth/login");
+        }
+    },
     ServiceProviderPrivacyPolicy: async (req, res) => {
         const allSettings = await Setting.findOne();
         // //console.log(allSettings);
@@ -79,5 +88,5 @@ module.exports = {
     //         deleteAccountPolicy: allSettings.deleteAccountPolicy
     //     });
     // }, 
-    
+
 }

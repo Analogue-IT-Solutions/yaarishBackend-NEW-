@@ -5,6 +5,7 @@ const adminAuthController = require("../../Controllers/AdminControllers/adminAut
 adminAuthRouter.get("/login", adminAuthController.index);
 adminAuthRouter.post("/loginpost",adminAuthController.login);
 adminAuthRouter.get("/logout", adminAuthController.logout);
+adminAuthRouter.get("/forgotpassword", adminAuthController.forgotPassword);
 
 adminAuthRouter.get("/privacypolicy", adminAuthController.ServiceProviderPrivacyPolicy);
 adminAuthRouter.get("/userprivacypolicy", adminAuthController.userPrivacyPolicy);
