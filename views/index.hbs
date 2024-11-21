@@ -8,7 +8,8 @@
     <link rel="icon" href="/admin/images/favicon.ico" type="image/x-icon">
 
     <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
 
     <!-- DataTables and other styles -->
     <link rel="stylesheet" href="/admin/css/dataTables.bootstrap4.min.css">
@@ -115,7 +116,6 @@
         .form-group {
             margin-bottom: 20px;
         }
-
     </style>
 </head>
 
@@ -130,13 +130,17 @@
                     <div class="form-group row">
                         <label for="inputEmail3" class="col-sm-3 col-form-label">Email</label>
                         <div class="col-sm-9">
-                            <input type="email" name="email" required class="form-control" id="inputEmail3" placeholder="Email" oninput="this.value = this.value.toLowerCase()">
+                            <input type="email" name="email" required class="form-control" id="inputEmail3"
+                                placeholder="Email" oninput="this.value = this.value.toLowerCase()"
+                                pattern="[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}"
+                                title="Please enter a valid email address">
                         </div>
                     </div>
                     <div class="form-group row">
                         <label for="inputPassword3" class="col-sm-3 col-form-label">Password</label>
                         <div class="col-sm-9">
-                            <input type="password" class="form-control" name="password" required id="inputPassword3" placeholder="Password">
+                            <input type="password" class="form-control" name="password" required id="inputPassword3"
+                                placeholder="Password">
                         </div>
                     </div>
                 </div>
