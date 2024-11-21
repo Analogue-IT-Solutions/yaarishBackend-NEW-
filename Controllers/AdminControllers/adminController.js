@@ -13,6 +13,12 @@ const handleFileUpload = require('../../middleware/authMiddleware.js');
 const AWS = require('aws-sdk');
 const { cp } = require("fs");
 
+const s3 = new AWS.S3({
+    accessKeyId: process.env.ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+    region: process.env.AWS_REGION,
+});
+
 module.exports = {
     dashBoard: async (req, res) => {
         try {
@@ -89,6 +95,7 @@ module.exports = {
                 return res.redirect("/admin/Users");
             }
             const userExists = await User.findById(userId);
+            // console.log(userExists);
             if (!userExists) {
                 // req.flash("error", "Invalid user details");
                 return res.redirect("/admin/Users");
@@ -158,16 +165,14 @@ module.exports = {
 
     update_profile: async (req, res) => {
         try {
-            // //console.log(req.body);
             const userId = req.params.id;
-            const { firstName, email, phoneNumber } = req.body;
+            const { name, email, phone } = req.body; // Adjusted field names
             const profilePicture = req.files ? req.files.profilePicture : null;
 
             // Fetch the user from the database
             const user = await User.findById(userId);
-            // //console.log(user);
             if (!user) {
-                // req.flash("error", "Invalid user details");
+                req.flash("error", "Invalid user details");
                 return res.redirect("/admin/profile");
             }
 
@@ -182,16 +187,13 @@ module.exports = {
             }
 
             // Check if the phone number is changed and validate
-            if (user.phone == phoneNumber) {
-                user.phone = phoneNumber;
-            }
-            else {
-                const phoneExists = await User.findOne({ phone: phoneNumber });
+            if (user.phone != phone) {
+                const phoneExists = await User.findOne({ phone });
                 if (phoneExists) {
                     req.flash("error", "Phone number already exists");
                     return res.redirect("/admin/profile");
                 }
-                user.phone = phoneNumber;
+                user.phone = phone;
             }
 
             // Handle profile picture upload
@@ -204,16 +206,20 @@ module.exports = {
                     return res.redirect("/admin/profile");
                 }
 
-                // Delete the old profile picture if it exists
-                // if (user.profilePicture) {
-                //     await deleteFile(user.profilePicture);
-                // }
+                // Delete the old profile picture from S3 if it exists
+                if (user.photo) {
+                    const oldKey = user.photo.split("/").slice(-2).join("/"); // Extract the file path from the S3 URL
+                    const deleteParams = {
+                        Bucket: "test-bucket-jonnas", // Replace with your bucket name
+                        Key: oldKey,
+                    };
+                    await s3.deleteObject(deleteParams).promise();
+                }
 
                 // Generate a unique filename and upload to S3
                 const timestamp = Date.now();
                 const safeFileName = profilePicture.name.replace(/[^a-zA-Z0-9]/g, "_");
-                const fileExtension = originalExtension;
-                const filename = `profilePictures/${timestamp}_${safeFileName}.${fileExtension}`;
+                const filename = `profilePictures/${timestamp}_${safeFileName}`;
 
                 const uploadParams = {
                     Bucket: "test-bucket-jonnas", // Replace with your bucket name
@@ -223,15 +229,14 @@ module.exports = {
                 };
 
                 const s3Response = await s3.upload(uploadParams).promise();
-                //console.log("S3 Upload Response:", s3Response);
-
-                user.profilePicture = s3Response.Location; // Save the S3 URL to the user's profile
+                user.photo = s3Response.Location; // Save the S3 URL to the user's profile
             }
 
             // Update other fields
-            if (firstName) user.name = firstName;
+            if (name) user.name = name;
 
             // Save the updated user details
+            user.updatedAt = new Date(); // Update the `updatedAt` field manually
             await user.save();
 
             req.flash("success", "User details updated successfully");

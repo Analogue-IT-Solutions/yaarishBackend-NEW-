@@ -1,7 +1,7 @@
 {{> header}}
 <title>Profile</title>
-<div class="alert-success">{{success}}</div>
-<div class="alert-danger">{{error}}</div>
+{{!-- <div class="alert-success">{{success}}</div>
+<div class="alert-danger">{{error}}</div> --}}
 <section class="content">
     <div class="container-fluid">
         <div class="row pb-2 pr-2 pl-2">
@@ -16,8 +16,7 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            <img class="img-fluid" src="/{{userExists.profilePicture}}" alt="Profile picture"
-                                onerror="this.onerror=null;this.src='/admin/images/dummy.png'">
+                            <img class="img-fluid" src="{{userExists.photo}}" alt="Profile picture">
                         </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
@@ -69,7 +68,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <label>Phone Number</label>
-                                        <input type="text" class="form-control" name="phoneNumber" pattern="[0-9]{10}"
+                                        <input type="text" class="form-control" name="phone" pattern="[0-9]{10}"
                                             maxlength="10" title="Please enter exactly 10 numbers"
                                             oninput="this.value=this.value.replace(/[^0-9]/g,'');"
                                             value="{{userExists.phone}}">
