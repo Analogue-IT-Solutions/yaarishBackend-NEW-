@@ -94,7 +94,7 @@ module.exports = {
             
             let wishlistDate = await BookingDate.findOne({ date: date });
             if (!wishlistDate) {
-                const newDate = new WishlistDate({ date: date });
+                const newDate = new BookingDate({ date: date });
                 wishlistDate = await newDate.save();
             }
     
