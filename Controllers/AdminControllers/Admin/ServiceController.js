@@ -129,76 +129,69 @@ module.exports = {
 	update: async (req, res) => {
 		try {
 			const serviceId = req.params.id;
-			const { name, category, preference  } = req.body;
+			const { name } = req.body;  
 			const serviceIcon = req.files ? req.files.iconFile : null;
-
+	
 			if (!serviceId) {
 				req.flash('error', "Invalid service Id");
 				return res.redirect('/admin/service');
-
 			}
+	
 			const service = await Service.findById(serviceId);
-
+	
 			if (!service) {
-				req.flash('error', "error while creating service");
+				req.flash('error', "Service not found");
 				return res.redirect('/admin/service');
-
 			}
-			let categoryId;
-			if (category) {
-				const categoryData = await Category.find({ name: category });
-
-				if (!categoryData) {
-					req.flash('error', "Category not found");
-					return res.redirect('/admin/service');
-				}
-				categoryId = categoryData._id;
+	
+			
+			if (name) {
+				service.name = name;
 			}
-
-
-			service.name = name || service.name;
-			service.preference = preference === 'on';
-			if (categoryId) {
-				service.category = categoryId;
-			}
-
-			let filename = category.icon;
-
+	
+			
 			if (serviceIcon) {
-				const extension = service.name.split('.').pop();
-				filename = `${Date.now()}.${extension}`;
+				const extension = serviceIcon.name.split('.').pop();
+				const timestamp = Date.now();
+				const filename = `Services/${timestamp}_${serviceIcon.name.replace(/[^a-zA-Z0-9]/g, '_')}.${extension}`;
 				const fileContent = serviceIcon.data;
-
-				const deleteParams = {
-					Bucket: "test-bucket-jonnas",
-					Key: service.icon
-
+	
+				
+				if (service.icon_path) {
+					const oldIconKey = service.icon_path.split('/').pop(); 
+					const deleteParams = {
+						Bucket: 'test-bucket-jonnas',
+						Key: oldIconKey
+					};
+					await s3.deleteObject(deleteParams).promise();
 				}
-				await s3.deleteObject(deleteParams).promise();
-
+	
+			
 				const uploadParams = {
-					Bucket: "test-bucket-jonnas",
+					Bucket: 'test-bucket-jonnas',
 					Key: filename,
 					Body: fileContent,
-					ContentType: serviceIcon.mimetype
+					ContentType: serviceIcon.mimetype,
 				};
-				await s3.upload(uploadParams).promise();
-
+				const uploadResponse = await s3.upload(uploadParams).promise();
+	
+				
+				service.icon_path = uploadResponse.Location; 
 			}
-			service.icon = filename;
+	
+			
 			await service.save();
-
-			req.flash('success', "service updated successfully");
+	
+			req.flash('success', "Service updated successfully");
 			return res.redirect('/admin/service');
-
-
+	
 		} catch (error) {
-			//console.log(error);
+			console.log("Error in update service:", error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/service");
 		}
-
 	},
+
 	delete: async (req, res) => {
 		try {
 			const id = req.params.id;
