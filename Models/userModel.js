@@ -9,9 +9,13 @@ const UserSchema = new mongoose.Schema({
     phone: { type: Number, required: true, unique: true },
     gender: { type: String, enum: ["Male", "Female", "Other"] },
     password: { type: String, required: false, default: "" },
+    confirmPassword: {
+        type: String,
+        requried: false
+    },
     role: {
         type: String, required: true,
-        enum:["admin", "user", "service_provider"], 
+        enum: ["admin", "user", "service_provider"],
         default: 'user'
     },
     activeRole: {
@@ -24,7 +28,7 @@ const UserSchema = new mongoose.Schema({
 
     wallet: { type: Number, required: true, default: 0 },
     address: { type: String, required: false },
-    photo: { type: String, required: false},
+    photo: { type: String, required: false },
     status: { type: String, required: false, default: 'Active' },
     otp: { type: String },
     otp_status: { type: String, required: false },
@@ -42,13 +46,13 @@ const UserSchema = new mongoose.Schema({
     pin_codes: [{ type: String, required: false }],
     drivers_license_no: { type: String, required: false, default: "" },
     subscription_end: { type: Date, required: false },
-    suvscription_status : {
-        type : String,
-        default : false
+    suvscription_status: {
+        type: String,
+        default: false
     },
     services: [{
         type: mongoose.Schema.Types.ObjectId,
-        ref: 'Service' 
+        ref: 'Service'
     }],
     fcm_tokens: [{ type: String }],
 

@@ -94,64 +94,77 @@ module.exports = {
 		try {
 			const categoryId = req.params.id;
 			const { name } = req.body;
-			const categoryIcon = req.files ? req.files.iconFile : null;
-
+			const categoryIcon = req.files ? req.files.categoryPicture : null;
+	
 			if (!categoryId) {
 				req.flash('error', "Invalid category Id");
 				return res.redirect('/admin/category');
-
 			}
+	
+		
 			const category = await Category.findById(categoryId);
-
+	
 			if (!category) {
-				req.flash('error', "error while creating category");
-				return res.redirect('/admin/category');
-
-			}
-
-			if (name && !isValidCategoryName(name)) {
-				req.flash('error', "Category name must contain only letters and be between 3 to 30 characters.");
+				req.flash('error', "Category not found");
 				return res.redirect('/admin/category');
 			}
 
-			category.name = name || category.name;
-
-			let filename = category.icon;
-
-			if (categoryIcon) {
-				const extension = categoryIcon.name.split('.').pop();
-				filename = `${Date.now()}.${extension}`;
-				const fileContent = categoryIcon.data;
-
-				const deleteParams = {
-					Bucket: "test-bucket-jonnas",
-					key: category.icon
-
+			if (name) {
+				if (!isValidCategoryName(name)) {
+					req.flash('error', "Category name must contain only letters and be between 3 to 30 characters.");
+					return res.redirect('/admin/category');
 				}
-				await s3.deleteObject(deleteParams).promise();
-
+				category.name = name;
+			}
+	
+			
+			if (categoryIcon) {
+				const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+				const originalExtension = categoryIcon.name.split('.').pop().toLowerCase();
+	
+				if (!allowedExtensions.includes(originalExtension)) {
+					req.flash('error', 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.');
+					return res.redirect('/admin/category');
+				}
+	
+				const timestamp = Date.now();
+				const safeFileName = categoryIcon.name.replace(/[^a-zA-Z0-9]/g, '_');
+				const filename = `categories/${timestamp}_${safeFileName}.${originalExtension}`;
+				const fileContent = categoryIcon.data;
+	
+				
+				if (category.icon) {
+					const oldIconKey = category.icon.split('/').pop();  
+					const deleteParams = {
+						Bucket: 'test-bucket-jonnas',
+						Key: oldIconKey
+					};
+					await s3.deleteObject(deleteParams).promise();
+				}
+	
+			
 				const uploadParams = {
-					Bucket: "test-bucket-jonnas",
+					Bucket: 'test-bucket-jonnas',
 					Key: filename,
 					Body: fileContent,
-					ContentType: categoryIcon.mimetype
+					ContentType: categoryIcon.mimetype,
 				};
-				await s3.upload(uploadParams).promise();
-
+				const uploadResponse = await s3.upload(uploadParams).promise();
+	
+				
+				category.icon = uploadResponse.Location;
 			}
-			category.icon = filename;
+	
 			await category.save();
-
-			req.flash('success', "category updated successfully");
+	
+			req.flash('success', "Category updated successfully");
 			return res.redirect('/admin/category');
-
-
+	
 		} catch (error) {
-			//console.log(error);
+			console.log("Error in updateCategory:", error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/category");
 		}
-
 	},
 
 	delete: async (req, res) => {

@@ -1,4 +1,5 @@
 const path = require("path");
+const bcrypt = require('bcrypt');
 
 const User = require("../../Models/userModel.js");
 const Country = require('../../Models/Country.js');
@@ -266,37 +267,39 @@ module.exports = {
 
     storeAdmin: async (req, res) => {
         try {
-
             const { name, email, phone, password } = req.body;
-
-
+    
+           
             if (!name || !email || !phone || !password) {
                 req.flash('error', 'All fields are required');
                 return res.redirect('/admin');
             }
-
-
+    
+            
             const existingUser = await User.findOne({ email });
             if (existingUser) {
                 req.flash('error', 'Admin with this email already exists');
                 return res.redirect('/admin');
             }
-
-
+    
+            const hashedPassword = await bcrypt.hash(password, 10);  
+    
+    
             const newAdmin = new User({
                 name,
                 email,
                 phone,
+                password: hashedPassword,  
                 role: 'admin',
             });
-
-
+    
+           
             await newAdmin.save();
-
+    
             req.flash('success', 'New admin added successfully');
             return res.redirect('/admin/Admin');
         } catch (error) {
-            //console.log(error);
+            console.log(error);
             req.flash('error', 'Internal server error');
             return res.redirect('/admin/Admin');
         }
