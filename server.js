@@ -168,9 +168,10 @@ app.use('/api', UserRoutes)
 // app.use('/api', PaymentRoutes)
 
 // this is the route for the home page
+const port = process.env.PORT || 3000;
 
-app.listen(3000, async (req, res) => {
-  console.log("server connected 3000")
+app.listen(port, async (req, res) => {
+  console.log(`Server is running on port ${port}`);
 });
 
 process.env.TZ = "Asia/Calcutta";
