@@ -85,18 +85,31 @@ module.exports = {
 	
 			const timestamp = Date.now();
 			const safeFileName = iconFile.name.replace(/[^a-zA-Z0-9]/g, '_');
-			const fileExtension = originalExtension;
-			const filename = `Services/${timestamp}_${safeFileName}.${fileExtension}`;
+			const filename = `Services/${timestamp}_${safeFileName}.${originalExtension}`;
+	
+			const params = {
+				Bucket: 'test-bucket-jonnas',
+				Key: filename,
+				Body: iconFile.data,
+				ContentType: iconFile.mimetype,
+				// ACL: 'public-read',
+			};
+	
+			const s3Response = await s3.upload(params).promise();
+			const uploadedIconUrl = s3Response.Location;
 	
 			
-			const uploadedIconUrl = await uploadImageToS3(iconFile.data, filename, iconFile.mimetype);
+			const existingCategory = await Category.findById(category);
+			if (!existingCategory) {
+				req.flash('error', 'Category not found.');
+				return res.redirect('/admin/service');
+			}
 	
-			
 			const service = await Service.create({
 				name,
-				category,
+				category,  
 				preference,
-				icon_path: uploadedIconUrl
+				icon_path: uploadedIconUrl  
 			});
 	
 			if (!service) {
@@ -106,9 +119,8 @@ module.exports = {
 	
 			req.flash('success', "Service added successfully.");
 			return res.redirect('/admin/service');
-	
 		} catch (error) {
-			//console.log("Error in addService:", error);
+			console.log("Error in addService:", error);
 			req.flash('error', "Internal server error.");
 			return res.redirect('/admin/service');
 		}
