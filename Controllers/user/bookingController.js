@@ -685,22 +685,37 @@ module.exports = {
                 })
                 .populate({
                     path: 'addressId',
-                    select: 'address latitude longitude' 
+                    select: 'address latitude longitude'
                 })
                 .populate({
                     path: 'date',
                     select: 'date'
+                })
+                .populate({
+                    path: 'serviceProviderId',
+                    select: 'name email phone photo'
                 });
     
-           
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
     
-           
+          
             let formattedDate = null;
             if (booking.date) {
                 formattedDate = booking.date.date.toISOString().split('T')[0];
+            }
+    
+            
+            let serviceProvider = [];
+            if (booking.serviceProviderId) {
+                serviceProvider = [{
+                    ...booking.serviceProviderId.toObject(),
+                    phone: booking.serviceProviderId.phone.toString() 
+                }];
+            } else {
+
+                console.log("No service provider associated with this booking.");
             }
     
             
@@ -709,7 +724,7 @@ module.exports = {
                 booking: {
                     ...booking.toObject(),
                     date: formattedDate,
-                    address: booking.addressId 
+                    
                 }
             });
     
@@ -717,8 +732,7 @@ module.exports = {
             console.error('Error retrieving booking:', error);
             return res.status(500).json({ message: 'Error retrieving booking', error });
         }
-    }
-    ,
+    },
 
 
     getBookingofServiceProviderById: async (req, res) => {
