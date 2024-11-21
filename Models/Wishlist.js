@@ -15,11 +15,11 @@ const WishlistSchema = new mongoose.Schema({
         ref: 'Service',
         required: false
     }],
-    categoryId: [{
+    categoryId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category',
         required: false
-    }],
+    },
     addressId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Address',

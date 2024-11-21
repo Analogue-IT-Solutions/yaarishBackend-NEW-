@@ -708,25 +708,21 @@ module.exports = {
     
             
             let serviceProvider = [];
-            if (booking.serviceProviderId) {
-                serviceProvider = [{
-                    ...booking.serviceProviderId.toObject(),
-                    phone: booking.serviceProviderId.phone.toString() 
-                }];
-            } else {
+        if (booking.serviceProviderId) {
+            serviceProvider = [{
+                ...booking.serviceProviderId.toObject(),
+                phone: booking.serviceProviderId.phone.toString()
+            }];
+        }
 
-                //console.log("No service provider associated with this booking.");
+        return res.status(200).json({
+            message: 'Booking retrieved successfully',
+            booking: {
+                ...booking.toObject(),
+                date: formattedDate,
+                serviceProviderId: serviceProvider 
             }
-    
-            
-            return res.status(200).json({
-                message: 'Booking retrieved successfully',
-                booking: {
-                    ...booking.toObject(),
-                    date: formattedDate,
-                    
-                }
-            });
+        });
     
         } catch (error) {
             console.error('Error retrieving booking:', error);

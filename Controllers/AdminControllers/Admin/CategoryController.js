@@ -101,14 +101,13 @@ module.exports = {
 				return res.redirect('/admin/category');
 			}
 	
-		
 			const category = await Category.findById(categoryId);
 	
 			if (!category) {
 				req.flash('error', "Category not found");
 				return res.redirect('/admin/category');
 			}
-
+	
 			if (name) {
 				if (!isValidCategoryName(name)) {
 					req.flash('error', "Category name must contain only letters and be between 3 to 30 characters.");
@@ -117,7 +116,6 @@ module.exports = {
 				category.name = name;
 			}
 	
-			
 			if (categoryIcon) {
 				const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
 				const originalExtension = categoryIcon.name.split('.').pop().toLowerCase();
@@ -132,9 +130,8 @@ module.exports = {
 				const filename = `categories/${timestamp}_${safeFileName}.${originalExtension}`;
 				const fileContent = categoryIcon.data;
 	
-				
 				if (category.icon) {
-					const oldIconKey = category.icon.split('/').pop();  
+					const oldIconKey = category.icon.split('/').pop();
 					const deleteParams = {
 						Bucket: 'test-bucket-jonnas',
 						Key: oldIconKey
@@ -142,7 +139,6 @@ module.exports = {
 					await s3.deleteObject(deleteParams).promise();
 				}
 	
-			
 				const uploadParams = {
 					Bucket: 'test-bucket-jonnas',
 					Key: filename,
@@ -151,7 +147,6 @@ module.exports = {
 				};
 				const uploadResponse = await s3.upload(uploadParams).promise();
 	
-				
 				category.icon = uploadResponse.Location;
 			}
 	
