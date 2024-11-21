@@ -41,7 +41,7 @@ module.exports = {
                 return res.redirect("/admin/dashboard");
             })
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/auth/login");
         }
@@ -51,7 +51,7 @@ module.exports = {
             req.session.destroy();
             return res.redirect("/auth/login");
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/auth/login");
         }

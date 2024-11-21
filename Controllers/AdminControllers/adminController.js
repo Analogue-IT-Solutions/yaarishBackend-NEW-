@@ -45,7 +45,7 @@ module.exports = {
                 error: req.flash("error"),
             })
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -99,7 +99,7 @@ module.exports = {
                 error: req.flash("error"),
             })
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -108,14 +108,14 @@ module.exports = {
     Booking: async (req, res) => {
         try {
             const bookings = await Booking.find().populate('userId').populate('serviceProviderId').populate('date').populate('time').populate('categoryId');
-            // console.log(bookings);
+            // //console.log(bookings);
             return res.render("booking", {
                 allBooking: bookings,
                 success: req.flash("success"),
                 error: req.flash("error"),
             });
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -136,7 +136,7 @@ module.exports = {
                 req.flash("error", "Booking not found");
                 return res.redirect("/admin/booking");
             }
-            // console.log(booking);
+            // //console.log(booking);
 
             // Render the booking view with the data
             return res.render("viewBooking", {
@@ -158,14 +158,14 @@ module.exports = {
 
     update_profile: async (req, res) => {
         try {
-            // console.log(req.body);
+            // //console.log(req.body);
             const userId = req.params.id;
             const { firstName, email, phoneNumber } = req.body;
             const profilePicture = req.files ? req.files.profilePicture : null;
 
             // Fetch the user from the database
             const user = await User.findById(userId);
-            // console.log(user);
+            // //console.log(user);
             if (!user) {
                 // req.flash("error", "Invalid user details");
                 return res.redirect("/admin/profile");
@@ -223,7 +223,7 @@ module.exports = {
                 };
 
                 const s3Response = await s3.upload(uploadParams).promise();
-                console.log("S3 Upload Response:", s3Response);
+                //console.log("S3 Upload Response:", s3Response);
 
                 user.profilePicture = s3Response.Location; // Save the S3 URL to the user's profile
             }
@@ -245,7 +245,7 @@ module.exports = {
     Admin: async (req, res) => {
         try {
             const users = await User.find({ role: 'admin' });
-            // console.log(users)
+            // //console.log(users)
 
             return res.render("Admin", {
                 allUser: users,
@@ -253,7 +253,7 @@ module.exports = {
                 error: req.flash("error"),
             });
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -291,7 +291,7 @@ module.exports = {
             req.flash('success', 'New admin added successfully');
             return res.redirect('/admin/Admin');
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash('error', 'Internal server error');
             return res.redirect('/admin/Admin');
         }
@@ -300,7 +300,7 @@ module.exports = {
     User: async (req, res) => {
         try {
             const users = await User.find({ role: 'user' });
-            // console.log(users)
+            // //console.log(users)
 
             return res.render("User", {
                 allUser: users,
@@ -308,7 +308,7 @@ module.exports = {
                 error: req.flash("error"),
             });
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -318,7 +318,7 @@ module.exports = {
             const userId = req.params.id;
             const user = await User.findById(userId);
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
-            console.log(bookings);
+            //console.log(bookings);
             if (!user) {
                 req.flash("error", "User not found");
                 return res.redirect("/admin/User");
@@ -330,7 +330,7 @@ module.exports = {
             });
         }
         catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -338,7 +338,7 @@ module.exports = {
     service_provider: async (req, res) => {
         try {
             const service_provider = await User.find({ role: 'service_provider' });
-            // console.log(users)
+            // //console.log(users)
 
             return res.render("serviceProvider", {
                 allUser: service_provider,
@@ -346,7 +346,7 @@ module.exports = {
                 error: req.flash("error"),
             });
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -356,7 +356,7 @@ module.exports = {
             const userId = req.params.id;
             const user = await User.findById(userId);
             const bookings = await Booking.find({ serviceProviderId: userId }).populate('userId').populate('date').populate('time').populate('categoryId')
-            // console.log(bookings);
+            // //console.log(bookings);
             if (!user) {
                 req.flash("error", "User not found");
                 return res.redirect("/admin/User");
@@ -366,7 +366,7 @@ module.exports = {
                 bookings: bookings,
             });
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -374,7 +374,7 @@ module.exports = {
     movie_theater: async (req, res) => {
         try {
             const users = await User.find({ role: 'movie_theater' });
-            // console.log(users)
+            // //console.log(users)
 
             return res.render("movieTheater", {
                 allUser: users,
@@ -382,7 +382,7 @@ module.exports = {
                 error: req.flash("error"),
             });
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -407,7 +407,7 @@ module.exports = {
             req.flash("success", "Admin updated successfully");
             return res.redirect("/admin/Admin");
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/Admin");
         }
@@ -427,7 +427,7 @@ module.exports = {
             req.flash("success", "Admin deleted successfully");
             return res.redirect("/admin/Admin");
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/Admin");
         }
@@ -452,7 +452,7 @@ module.exports = {
     //         req.flash("success", "User updated successfully");
     //         return res.redirect("/admin/User");
     //     } catch (error) {
-    //         console.log(error);
+    //         //console.log(error);
     //         req.flash("error", "Internal server error");
     //         return res.redirect("/admin/User");
     //     }
@@ -472,7 +472,7 @@ module.exports = {
     //         req.flash("success", "User deleted successfully");
     //         return res.redirect("/admin/User");
     //     } catch (error) {
-    //         console.log(error);
+    //         //console.log(error);
     //         req.flash("error", "Internal server error");
     //         return res.redirect("/admin/User");
     //     }
@@ -497,7 +497,7 @@ module.exports = {
     //         req.flash("success", "Service Provider updated successfully");
     //         return res.redirect(`/admin/ServiceProvider`);
     //     } catch (error) {
-    //         console.log(error);
+    //         //console.log(error);
     //         req.flash("error", "Internal server error");
     //         return res.redirect("/admin/ServiceProvider");
     //     }
@@ -517,7 +517,7 @@ module.exports = {
     //         req.flash("success", "Service Provider deleted successfully");
     //         return res.redirect("/admin/ServiceProvider");
     //     } catch (error) {
-    //         console.log(error);
+    //         //console.log(error);
     //         req.flash("error", "Internal server error");
     //         return res.redirect("/admin/ServiceProvider");
     //     }
@@ -544,7 +544,7 @@ module.exports = {
     //         req.flash("success", "Movie Theater updated successfully");
     //         return res.redirect("/admin/movieTheater");
     //     } catch (error) {
-    //         console.log(error);
+    //         //console.log(error);
     //         req.flash("error", "Internal server error");
     //         return res.redirect("/admin/movieTheater");
     //     }
@@ -564,7 +564,7 @@ module.exports = {
     //         req.flash("success", "Movie Theater deleted successfully");
     //         return res.redirect("/admin/movieTheater");
     //     } catch (error) {
-    //         console.log(error);
+    //         //console.log(error);
     //         req.flash("error", "Internal server error");
     //         return res.redirect("/admin/movieTheater");
     //     }

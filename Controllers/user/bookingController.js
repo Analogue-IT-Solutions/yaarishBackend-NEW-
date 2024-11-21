@@ -715,7 +715,7 @@ module.exports = {
                 }];
             } else {
 
-                console.log("No service provider associated with this booking.");
+                //console.log("No service provider associated with this booking.");
             }
     
             

@@ -19,7 +19,7 @@ const isValidCategoryName = (name) => {
 module.exports = {
     allCountries: async (req, res) => {
         const allCountries = await Country.find();
-        console.log("All countries:", allCountries);
+        //console.log("All countries:", allCountries);
         return res.render('allCountries', {
             allCountries: allCountries,
             success: req.flash("success"),
@@ -58,7 +58,7 @@ module.exports = {
             };
     
             const s3Response = await s3.upload(uploadParams).promise();
-            console.log("S3 Upload Response:", s3Response);
+            //console.log("S3 Upload Response:", s3Response);
     
             const country = await Country.create({
                 name,
@@ -75,7 +75,7 @@ module.exports = {
             req.flash("success", "Country added successfully");
             return res.redirect('/admin/country');
         } catch (error) {
-            console.log("Error in addCountry:", error);
+            //console.log("Error in addCountry:", error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/country");
         }
@@ -145,7 +145,7 @@ module.exports = {
             req.flash("success", "Country updated successfully");
             return res.redirect('/admin/country');
         } catch (error) {
-            console.log("Error in updateCountry:", error);
+            //console.log("Error in updateCountry:", error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/country");
         }
@@ -210,7 +210,7 @@ module.exports = {
             return res.redirect("/admin/country");
 
         } catch (error) {
-            console.log(error);
+            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/country");
         }

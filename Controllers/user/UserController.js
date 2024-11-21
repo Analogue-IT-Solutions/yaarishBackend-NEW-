@@ -242,7 +242,7 @@ module.exports = {
 				{ expiresIn: '60d' }
 			);
 
-			console.log("user.password", user.password);
+			//console.log("user.password", user.password);
 			return res.status(200).json({ message: 'Password created successfully', token });
 		} catch (error) {
 			console.error('Error in create_password:', error);
@@ -589,7 +589,7 @@ module.exports = {
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-			console.log("User", user);
+			//console.log("User", user);
 			const terms = await termsAndConditions.findOne();
 			return res.status(200).json( terms );
 		} catch (error) {

@@ -35,7 +35,7 @@ module.exports = {
 			req.flash('success', "subscription added successfully");
 			return res.redirect('/admin/subscription');
 		} catch (error) {
-			console.log(error);
+			//console.log(error);
 			req.flash('error', "Internal server error");
 			return res.redirect('/admin/subscription');
 		}
@@ -74,7 +74,7 @@ module.exports = {
 
 
 		} catch (error) {
-			console.log(error);
+			//console.log(error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/subscription");
 		}
@@ -100,7 +100,7 @@ module.exports = {
 			req.flash("success", "subscription successfully deleted");
 			return res.redirect("/admin/subscription");
 		} catch (error) {
-			console.log(error);
+			//console.log(error);
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/subscription");
 		}
