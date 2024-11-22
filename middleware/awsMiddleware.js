@@ -14,14 +14,13 @@ exports.uploadFile = async (file, bucket, folder) => {
     const filename = `${Date.now()}${extension}`;
     const fileContent = file.data;
     const params = {
-        Bucket: bucket,
-        Key: `${folder}/ + filename`,
+        Bucket: 'test-bucket-jonnas',
+        Key: `${folder}/${filename}`,
         Body: fileContent,
         ContentType: file.mimetype
     }
     const profilePicPath = await s3.upload(params).promise();
-    console.log("profilePicPath in aws", profilePicPath);
-    const s3Url = `https://${bucket}.s3.${process.env.AWS_REGION}.amazonaws.com/ropy/${filename}`;
+    const s3Url = profilePicPath.Location;
     return s3Url;
 }
 
@@ -35,7 +34,7 @@ exports.deleteFile = async (picPath, bucket, folder) => {
     const params = {
         Bucket: bucket,
         Key: fileKey
-    }
+    };
     try {
         const result = await s3.deleteObject(params).promise();
         console.log("File deleted successfully from S3:", result);
@@ -44,4 +43,4 @@ exports.deleteFile = async (picPath, bucket, folder) => {
         console.error("Error deleting file from S3:", error);
         return false;
     }
-}
+};

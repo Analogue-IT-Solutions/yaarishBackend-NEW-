@@ -28,7 +28,7 @@ const UserSchema = new mongoose.Schema({
 
     wallet: { type: Number, required: true, default: 0 },
     address: { type: String, required: false },
-    photo: { type: String, required: false, default : "C:\Users\Dhaks\Downloads\yaarishhh.png" },
+    photo: { type: String, required: false },
     status: { type: String, required: false, default: 'Active' },
     otp: { type: String },
     otp_status: { type: String, required: false },
