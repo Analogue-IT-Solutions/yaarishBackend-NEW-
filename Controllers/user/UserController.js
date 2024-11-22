@@ -91,7 +91,9 @@ module.exports = {
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
 			const otp = await sendOTP(phone);
+			console.log("otp", otp);
 			otpstore.push({ phone, otp ,time: new Date().getTime()});
+			console.log("otpstore", otpstore);
 
 			if (!userExists) {
 				const newUser = await User.create({
@@ -331,51 +333,63 @@ module.exports = {
 		}
 	},
 
-
-
-
-
-
 	verify_otp: async (req, res) => {
 		try {
+			// Validate OTP input
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
-				.isInt({ min: 1000, max: 9999 }).withMessage('OTP must be a 4-digit number')
 				.run(req);
-
+	
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-
+	
+			// Extract and verify token
+			if (!req.headers.authorization) {
+				return res.status(401).json({ error: 'Authorization header missing' });
+			}
+	
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-
+	
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
-
+	
+			// Fetch user and associated phone
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
 			const phone = user.phone;
-			const otp = otpstore.find((otp) => otp.phone === phone);
-			console.log("otp", otp);
+	
+			// Check for OTP in otpstore
+			for(let i=0; i<otpstore.length; i++){
+				if(otpstore[i].phone == phone){
+					var otp = otpstore[i];
+					break;
+				}
+			}
 			if (!otp) {
 				return res.status(400).json({ error: 'OTP not found' });
 			}
-			if (otp.otp !== req.body.otp) {
+	
+			if (otp.otp !== parseInt(req.body.otp, 10)) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
+	
 			const currentTime = new Date().getTime();
-			if (currentTime - otp.time > 600000) {
+			if (currentTime - otp.time > 600000) { // 10 minutes
 				return res.status(400).json({ error: 'OTP Expired' });
 			}
+	
 			user.otp_status = 'Verified';
 			await user.save();
-			otpstore = otpstore.filter((otp) => otp.phone !== phone );
+			otpstore = otpstore.filter((otp) => otp.phone !== phone); // Remove used OTP
+	
+			// Respond success
 			return res.status(200).json({
 				message: "OTP Verified",
 				userName: user.name,
@@ -384,9 +398,6 @@ module.exports = {
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
 	},
-
-
-
 
 
 	resend_otp: async (req, res) => {
