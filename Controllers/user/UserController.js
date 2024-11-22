@@ -90,10 +90,7 @@ module.exports = {
 			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
-			const otp = await sendOTP(phone);
-			console.log("otp", otp);
-			otpstore.push({ phone, otp ,time: new Date().getTime()});
-			console.log("otpstore", otpstore);
+			const otp = '123456' // await sendOTP(phone);
 
 			if (!userExists) {
 				const newUser = await User.create({
@@ -117,7 +114,6 @@ module.exports = {
 					token,
 					userId: newUser._id,
 					activeRole,
-					otp,
 					country_id: newUser.country_id,
 				});
 			} else {
@@ -127,7 +123,6 @@ module.exports = {
 			return res.status(500).json({ message: "Internal Server Error", error: error.message });
 		}
 	},
-
 
 	proof_verification: async (req, res) => {
 		try {
@@ -167,41 +162,29 @@ module.exports = {
 		try {
 			const { phone, role } = req.body;
 			const errors = [];
-
-
 			if (!['user', 'service_provider', 'admin'].includes(role)) {
 				errors.push({ msg: 'Role should be assigned' });
 			}
-
-
 			const phoneRegex = /^[6-9]\d{9}$/;
 			if (!phone || !phoneRegex.test(phone)) {
 				errors.push({ msg: 'Phone Number must be a valid 10-digit Indian number starting with 6-9' });
 			}
-
-
 			if (errors.length > 0) {
 				return res.status(400).json({ errors });
 			}
-
-
 			const userExists = await User.findOne({ phone });
 			if (!userExists) {
 				return res.status(404).json({ message: "User not found" });
 			}
 
-			const otp = '1234';
+			const otp = '123456'; // await sendOTP(phone);
 			userExists.otp = otp;
 			userExists.otp_status = 'Pending';
 			await userExists.save();
 
 
-			const token = generateToken(userExists._id, userExists.role);
-
 			return res.status(200).json({
 				message: "OTP sent successfully",
-				otp,
-				token,
 				userName: userExists.name,
 				userId: userExists._id,
 			});
@@ -210,8 +193,23 @@ module.exports = {
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	},
-
-
+	verify_login_otp: async (req, res) => {
+		try {
+			const { otp, phone } = req.body;
+			const user = await User.find({ phone });
+			if (!user) {
+				return res.status(404).json({ message: "User not found" });
+			}
+			if (user.otp !== otp) {
+				return res.status(400).json({ message: "Invalid OTP" });
+			}
+			const token = generateToken(user._id, user.role);
+			return res.status(200).json({ message: "Login successful", token });
+		} catch (error) {
+			console.error('Error during login:', error.message);
+			return res.status(500).json({ message: "Server error", error: error.message });
+		}
+	},
 
 	create_password: async (req, res) => {
 		try {
@@ -339,56 +337,40 @@ module.exports = {
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
 				.run(req);
-	
+
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-	
+
 			// Extract and verify token
 			if (!req.headers.authorization) {
 				return res.status(401).json({ error: 'Authorization header missing' });
 			}
-	
+
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
-	
+
 			// Fetch user and associated phone
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
-			const phone = user.phone;
-	
-			// Check for OTP in otpstore
-			for(let i=0; i<otpstore.length; i++){
-				if(otpstore[i].phone == phone){
-					var otp = otpstore[i];
-					break;
-				}
-			}
+			const otp = user.otp;
+
 			if (!otp) {
 				return res.status(400).json({ error: 'OTP not found' });
 			}
-	
-			if (otp.otp !== parseInt(req.body.otp, 10)) {
+			if (otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
-	
-			const currentTime = new Date().getTime();
-			if (currentTime - otp.time > 600000) { // 10 minutes
-				return res.status(400).json({ error: 'OTP Expired' });
-			}
-	
 			user.otp_status = 'Verified';
 			await user.save();
-			otpstore = otpstore.filter((otp) => otp.phone !== phone); // Remove used OTP
-	
 			// Respond success
 			return res.status(200).json({
 				message: "OTP Verified",
