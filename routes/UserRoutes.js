@@ -21,6 +21,7 @@ router.post("/register",UserControllers.register);
 
 router.get('/get-country', UserControllers.get_country);                     
 router.post('/login',UserControllers.login);
+router.post('/verify-login',UserControllers.verify_login_otp);
 router.post('/create-password',UserControllers.create_password);
 router.post('/forget-password',UserControllers.forget_password);              
 router.post('/reset-password',UserControllers.reset_password);
