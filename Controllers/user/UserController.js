@@ -394,6 +394,15 @@ module.exports = {
 
 	resend_otp: async (req, res) => {
 		try {
+			const { phone } = req.body;
+			const user = await User.findOne({ phone });
+			if (!user) {
+				return res.status(404).json({ message: "User not found" });
+			}
+			const otp = await sendOTP(phone);
+			user.otp = otp;
+			user.otp_status = 'Sent';
+			await user.save();
 			return res.status(200).json({ message: "OTP Sent" });
 
 		} catch (error) {
@@ -401,6 +410,7 @@ module.exports = {
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
 	},
+
 	profile: async (req, res) => {
 		try {
 
@@ -431,7 +441,6 @@ module.exports = {
 			return res.status(500).json({ message: 'Internal server error' });
 		}
 	},
-
 
 	update_profile: async (req, res) => {
 		try {
