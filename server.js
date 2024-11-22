@@ -151,7 +151,7 @@ hbs.registerHelper('formatDate', function (date, format) {
 });
 
 
-app.get("/", async (req, res) => {
+app.get("/", async (req, res) => {6
   return res.redirect("/auth/login")
 })
 

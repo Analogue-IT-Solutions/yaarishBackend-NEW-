@@ -174,45 +174,53 @@ module.exports = {
     cancelBooking: async (req, res) => {
         try {
             const { bookingId } = req.params;
-
+    
             const booking = await Booking.findById(bookingId).populate('timeId').populate('date');
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
-
+    
             if (booking.status === 'canceled') {
                 return res.status(400).json({ message: 'Booking is already canceled' });
             }
-
+    
             if (!booking.timeId || !booking.timeId.time) {
                 return res.status(400).json({
                     message: 'Booking time is not defined, cannot proceed with cancellation checks.'
                 });
             }
-
+    
             if (!booking.date) {
                 return res.status(400).json({
                     message: 'Booking date is not defined, cannot proceed with cancellation checks.'
                 });
             }
-
+    
             const currentTime = new Date();
-            const cancelThreshold = new Date(currentTime.getTime() + 120 * 60 * 1000);
-
+            console.log('Current Time:', currentTime);
+    
+            // Add 2 hours to the current time to define the cancel threshold
+            const cancelThreshold = new Date(currentTime.getTime() + 120 * 60 * 1000);  // 2 hours later
+            console.log('Cancel Threshold:', cancelThreshold);
+    
             const bookingDateTime = new Date(booking.date.date);
             const [hour, minute] = booking.timeId.time.split(':').map(Number);
+    
             bookingDateTime.setHours(hour);
             bookingDateTime.setMinutes(minute);
-
+            console.log('Booking Date and Time:', bookingDateTime);
+    
+            // Compare booking time with cancel threshold
             if (bookingDateTime <= cancelThreshold) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
                 });
             }
-
+    
+            // Proceed with cancellation
             booking.status = 'canceled';
             await booking.save();
-
+    
             return res.status(200).json({
                 message: 'Booking has been canceled successfully',
                 booking,
@@ -221,7 +229,8 @@ module.exports = {
             console.error('Error canceling booking:', error);
             return res.status(500).json({ message: 'Error canceling booking', error: error.message });
         }
-    },
+    }
+    ,
 
 
     getdeclinedBookings: async (req, res) => {
@@ -634,31 +643,45 @@ module.exports = {
     },
     getBookingHistory: async (req, res) => {
         try {
-
             const bookings = await Booking.find()
-                .populate({ path: 'serviceId', select: 'name description price' })
-                .populate({ path: 'serviceProviderId', select: 'name contact status' });
-
+                .populate({
+                    path: 'serviceId',
+                    select: 'name description price'
+                })
+                .populate({
+                    path: 'serviceProviderId',
+                    select: 'name contact status'
+                })
+                .populate({
+                    path: 'timeId',
+                    select: 'time -_id'  // Only select the 'time' field and exclude '_id'
+                })
+                .populate({
+                    path: 'date',  // Changed from 'BookingDate' to 'date' as per your schema
+                    select: 'date -_id'  // Only select the 'date' field and exclude '_id'
+                });
+    
             if (!bookings || bookings.length === 0) {
                 return res.status(404).json({ message: 'No bookings found' });
             }
-
-
+    
+            // Filter active and canceled bookings
             const activeBookings = bookings.filter(booking => booking.status !== 'canceled');
             const canceledBookings = bookings.filter(booking => booking.status === 'canceled');
-
-
+    
+            // Prepare the booking history response
             const bookingHistory = {
                 activeBookings,
                 canceledBookings,
             };
-
+    
             return res.status(200).json(bookingHistory);
         } catch (error) {
             console.error('Error fetching booking history:', error);
             return res.status(500).json({ message: 'Error fetching booking history', error: error.message });
         }
     },
+    
 
     getBookingById: async (req, res) => {
         try {
