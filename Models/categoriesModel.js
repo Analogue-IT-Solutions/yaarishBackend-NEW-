@@ -23,10 +23,10 @@ const CategoriesSchema = new mongoose.Schema(
 );
 
 
-CategoriesSchema.virtual("icon_path").get(function () {
-    // return `https://ezewin.s3.ap-south-1.amazonaws.com/${this.icon}`;
-    return `https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/${this.icon}`;
-});
+// CategoriesSchema.virtual("icon_path").get(function () {
+//     // return `https://ezewin.s3.ap-south-1.amazonaws.com/${this.icon}`;
+//     return `https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/${this.icon}`;
+// });
 
 
 const Category = mongoose.model('Category', CategoriesSchema);

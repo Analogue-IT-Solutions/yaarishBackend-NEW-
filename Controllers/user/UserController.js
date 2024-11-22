@@ -5,6 +5,7 @@ const { body, validationResult } = require('express-validator');
 const termsAndConditions = require('../../Models/settings');
 const jwt = require("jsonwebtoken");
 const { v4: uuidv4 } = require('uuid');
+const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 
 // const { body } = require('express-validator');
 const mongoose = require('mongoose');
@@ -406,111 +407,73 @@ module.exports = {
 
 	profile: async (req, res) => {
 		try {
-		  const token = req.headers.authorization.split(' ')[1];
-		  const decoded = jwt.verify(token, process.env.JWT_SECRET);
-		  const userId = decoded.id;
-		  
-		  // Fetch user by ID excluding sensitive fields
-		  const user = await User.findById(userId)
-			.select('-otp -password -isAdmin');
-	  
-		  // Handle case if user not found
-		  if (!user) {
-			return res.status(404).json({ message: 'User not found' });
-		  }
-	  
-		  // If the photo exists, include it in the response
-		  if (user.photo_path) {
-			user.photo = user.photo_path; // Add photo_path or URL to the response
-		  } else {
-			user.photo = null; // If there's no photo, return null
-		  }
-	  
-		  // Return the user data, including photo
-		  return res.status(200).json({ user });
-		  
-		} catch (error) {
-		  console.error('Error fetching profile:', error);
-		  return res.status(500).json({ message: 'Internal server error' });
-		}
-	  }
-	  ,
-
-
-
-
-	update_profile: async (req, res) => {
-		try {
 
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
 
 
-			const { name } = req.body;
-			const userPhoto = req.files?.photoFile;
+			const user = await User.findById(userId)
+				.select('-otp -password -isAdmin')
+				.populate('country_id', 'name');
 
+			if (!user) {
+				return res.status(404).json({ message: 'User not found' });
+			}
+			if (user.country_id) {
 
-			if (!userId) {
-				return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
+				user.country = `${user.country_id.name} (ID: ${user.country_id._id})`;
+			} else {
+				user.country = null;
 			}
 
 
+			return res.status(200).json({ user });
+
+		} catch (error) {
+			console.error('Error fetching profile:', error);
+			return res.status(500).json({ message: 'Internal server error' });
+		}
+	},
+
+
+
+
+	update_profile: async (req, res) => {
+		try {
+			const token = req.headers.authorization.split(' ')[1];
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = decoded.id;
+			const { name } = req.body;
+			const photo = req.files ? req.files.photo : null;
+			if (!userId) {
+				return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
+			}
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ status: 'fail', message: 'User not found!' });
 			}
-
-
 			if (name) {
 				user.name = name;
 			}
-
-			let filename = user.photo || 'C:\Users\Dhaks\Downloads\yaarishhh.png';
-
-
-			if (userPhoto) {
-				const extension = userPhoto.name.split('.').pop().toLowerCase();
-				const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
+			if (photo) {
+				// const extension = userPhoto.name.split('.').pop().toLowerCase();
+				// const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
 
 
-				if (!allowedExtensions.includes(extension)) {
-					return res.status(400).json({
-						status: 'fail',
-						message: 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.',
-					});
+				// if (!allowedExtensions.includes(extension)) {
+				// 	return res.status(400).json({
+				// 		status: 'fail',
+				// 		message: 'Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.',
+				// 	});
+				// }
+				if (user.photo) {
+					await deleteFile(user.photo, "test-bucket-jonnas", "profilePictures");
 				}
-
-
-				filename = `${Date.now()}.${extension}`;
-
-
-				const uploadParams = {
-					Bucket: "test-bucket-jonnas",
-					Key: `profile_pics/${filename}`,
-					Body: userPhoto.data,
-					ContentType: userPhoto.mimetype,
-				};
-
-
-				if (user.photo && user.photo !== 'default.jpg') {
-					const deleteParams = {
-						Bucket: "test-bucket-jonnas",
-						Key: `profile_pics/${user.photo}`,
-					};
-					await s3.deleteObject(deleteParams).promise();
-				}
-
-
-				await s3.upload(uploadParams).promise();
+				const picturePicturePath = await uploadFile(photo, "test-bucket-jonnas", "profilePictures");
+				user.photo = picturePicturePath;
 			}
-
-
-			user.photo = filename;
-
-
 			await user.save();
-
 			return res.status(200).json({
 				status: 'success',
 				message: 'Profile updated successfully!',
@@ -590,34 +553,8 @@ module.exports = {
 	},
 	getTermsAndConditions: async (req, res) => {
 		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-			const user = await User.findById(userId);
-			if (!user) {
-				return res.status(404).json({ message: "User not found" });
-			}
 			const terms = await termsAndConditions.findOne();
-			const data = {}
-			if (user.role === 'service_provider') {
-				data.serviceProviderPrivacyPolicy = terms.serviceProviderPrivacyPolicy;
-				data.serviceProviderRefundPolicy = terms.serviceProviderRefundPolicy;
-				data.serviceProviderTermsAndConditions = terms.serviceProviderTermsAndConditions;
-				data.serviceProviderAboutUs = terms.serviceProviderAboutUs;
-				data.phone = terms.phone;
-				data.email = terms.email;
-				data.initialAmount = terms.initialAmount;
-			}
-			if (user.role === 'user') {
-				data.userPrivacyPolicy = terms.userPrivacyPolicy;
-				data.userRefundPolicy = terms.userRefundPolicy;
-				data.userTermsAndConditions = terms.userTermsAndConditions;
-				data.userAboutUs = terms.userAboutUs;
-				data.phone = terms.phone;
-				data.email = terms.email;
-				data.initialAmount = terms.initialAmount;
-			}
-			return res.status(200).json(data);
+			return res.status(200).json(terms);
 		} catch (error) {
 			console.error("Error fetching terms and conditions:", error);
 			return res.status(500).json({ message: "Internal Server Error" });

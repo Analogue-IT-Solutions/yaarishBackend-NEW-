@@ -66,8 +66,8 @@ adminRouter.get('/delete-country/:id',CountryController.delete);
 adminRouter.get('/category', CategoryController.allCatagories);
 // adminRouter.get('/category',CategoryController.by_status);
 adminRouter.post('/store-category',CategoryController.addCategory);
-adminRouter.post('/update-category/:id',CategoryController.update);
-adminRouter.get('/delete-category/:id',CategoryController.delete);
+adminRouter.post('/update-category/:id',CategoryController.updateCategory);
+adminRouter.get('/delete-category/:id',CategoryController.deleteCategory);
 adminRouter.get('/category/:id',CategoryController.oneCategory);
 
 //service
