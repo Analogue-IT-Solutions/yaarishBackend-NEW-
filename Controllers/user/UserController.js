@@ -90,7 +90,7 @@ module.exports = {
 			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
-			const otp = '123456' // await sendOTP(phone);
+			const otp = await sendOTP(phone);
 
 			if (!userExists) {
 				const newUser = await User.create({
@@ -177,7 +177,7 @@ module.exports = {
 				return res.status(404).json({ message: "User not found" });
 			}
 
-			const otp = '123456'; // await sendOTP(phone);
+			const otp = await sendOTP(phone);
 			userExists.otp = otp;
 			userExists.otp_status = 'Pending';
 			await userExists.save();
@@ -196,20 +196,31 @@ module.exports = {
 	verify_login_otp: async (req, res) => {
 		try {
 			const { otp, phone } = req.body;
-			const user = await User.find({ phone });
+			console.log(otp, phone);
+	
+			// Find user by phone number
+			const user = await User.findOne({ phone });
+	
+			// Check if user exists
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
+	
+			// Validate the OTP
 			if (user.otp !== otp) {
 				return res.status(400).json({ message: "Invalid OTP" });
 			}
+	
+			// Generate the token (assuming generateToken is a function you've defined elsewhere)
 			const token = generateToken(user._id, user.role);
+	
+			// Send success response with token
 			return res.status(200).json({ message: "Login successful", token });
 		} catch (error) {
 			console.error('Error during login:', error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
-	},
+	},	
 
 	create_password: async (req, res) => {
 		try {
