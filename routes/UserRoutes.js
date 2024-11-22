@@ -28,7 +28,7 @@ router.post('/reset-password',UserControllers.reset_password);
 router.post('/logout',UserControllers.logout);
 
 router.put('/verify-otp',auth, UserControllers.verify_otp);
-router.get('/resend-otp',auth, UserControllers.resend_otp);  
+router.get('/resend-otp', UserControllers.resend_otp);  
 router.get('/profile', auth, UserControllers.profile);
 router.patch('/update-profile',UserControllers.update_profile)
 router.post('/proof-varification', auth, UserControllers.proof_verification);
