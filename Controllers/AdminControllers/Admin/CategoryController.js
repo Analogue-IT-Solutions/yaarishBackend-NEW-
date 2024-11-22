@@ -1,5 +1,5 @@
 const Category = require("../../../Models/categoriesModel.js");
-// const SubCategory = require("../../../Models/Service.js");
+const SubCategory = require("../../../Models/Service.js");
 const { uploadFile, deleteFile } = require("../../../middleware/awsMiddleware.js");
 const image = require('../../../Models/image.js');
 const AWS = require('aws-sdk');
