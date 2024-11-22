@@ -154,70 +154,71 @@ module.exports = {
     },
 
 
-    checkoutServiceWishlist: async (req, res) => {
+    checkoutWishlist: async (req, res) => {
         try {
-            const { wishlistId, paymentDetails } = req.body;
-    
-            if (!wishlistId) {
+            const { wishlistIds } = req.body;
+            
+            // Validate if wishlistIds is provided and is an array
+            if (!wishlistIds || !Array.isArray(wishlistIds) || wishlistIds.length === 0) {
                 return res.status(400).json({
                     success: false,
-                    message: "'wishlistId' is required."
+                    message: "'wishlistIds' must be a non-empty array."
                 });
             }
     
-            if (!paymentDetails || !paymentDetails.paymentMethod || !paymentDetails.amount) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Payment details are required."
+            let processedWishlists = [];
+    
+            // Iterate over the wishlistIds
+            for (let wishlistId of wishlistIds) {
+                const wishlist = await Wishlist.findById(wishlistId)
+                    // .populate('serviceId')
+                    // .populate('categoryId')
+                    // .populate('addressId')
+                    // .populate('serviceProviderId')
+                    // .populate('timeId')
+                    // .populate('date');
+    
+                if (!wishlist) {
+                    // If the wishlist doesn't exist, add it to the response with a failure message
+                    processedWishlists.push({
+                        wishlistId,
+                        success: false,
+                        message: "Wishlist not found."
+                    });
+                    continue;
+                }
+    
+             
+    
+                await wishlist.save();
+    
+                // Add the successfully processed wishlistId to the result
+                processedWishlists.push({
+                    wishlistId,
+                    success: true,
+                    message: "Checkout completed successfully."
                 });
             }
     
-            const wishlist = await Wishlist.findById(wishlistId)
-                .populate('serviceId')
-                .populate('categoryId')
-                .populate('addressId')
-                .populate('serviceProviderId')
-                .populate('timeId')
-                .populate('date');
-    
-            if (!wishlist) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Wishlist not found."
-                });
-            }
-    
-            const totalAmount = wishlist.TotalAmount;
-            const paidAmount = paymentDetails.amount;
-    
-            if (paidAmount < totalAmount) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Insufficient payment. Please check your payment details."
-                });
-            }
-    
-            //payu integration here for payment
-            wishlist.status = 'paid';
-            wishlist.paymentStatus = 'completed';
-    
-            await wishlist.save();
+            // Return only the list of wishlistIds that were processed successfully
+            const successfulWishlistIds = processedWishlists
+                .filter(item => item.success)
+                .map(item => item.wishlistId);
     
             return res.status(200).json({
                 success: true,
-                message: "Checkout completed successfully.",
-                data: {
-                    wishlist
-                }
+                message: "Checkout process completed for the provided wishlists.",
+                data: successfulWishlistIds
             });
     
         } catch (error) {
-            return res.status(400).json({
+            return res.status(500).json({
                 success: false,
                 message: error.message
             });
         }
-    },
+    }
+    ,
     
 
 

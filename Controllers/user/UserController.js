@@ -406,27 +406,35 @@ module.exports = {
 
 	profile: async (req, res) => {
 		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-			const user = await User.findById(userId)
-				.select('-otp -password -isAdmin')
-
-
-			if (!user) {
-				return res.status(404).json({ message: 'User not found' });
-			}
-
-
-			user.photo = user.photo_path;
-
-
-			return res.status(200).json({ user });
+		  const token = req.headers.authorization.split(' ')[1];
+		  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+		  const userId = decoded.id;
+		  
+		  // Fetch user by ID excluding sensitive fields
+		  const user = await User.findById(userId)
+			.select('-otp -password -isAdmin');
+	  
+		  // Handle case if user not found
+		  if (!user) {
+			return res.status(404).json({ message: 'User not found' });
+		  }
+	  
+		  // If the photo exists, include it in the response
+		  if (user.photo_path) {
+			user.photo = user.photo_path; // Add photo_path or URL to the response
+		  } else {
+			user.photo = null; // If there's no photo, return null
+		  }
+	  
+		  // Return the user data, including photo
+		  return res.status(200).json({ user });
+		  
 		} catch (error) {
-			console.error('Error fetching profile:', error);
-			return res.status(500).json({ message: 'Internal server error' });
+		  console.error('Error fetching profile:', error);
+		  return res.status(500).json({ message: 'Internal server error' });
 		}
-	},
+	  }
+	  ,
 
 
 

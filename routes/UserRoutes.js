@@ -98,7 +98,7 @@ router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
 
 //wishlist
 router.post('/wishlist-add' ,auth, WishlistController.addServiceToWishlist);
-// router.post('/checkout/:wishlistId',auth,WishlistController.checkoutWishlist);
+router.post('/checkout',auth,WishlistController.checkoutWishlist);
 router.get('/wishlist',auth, WishlistController.getWishlist);
 router.post('/wishlist-payment' ,auth, WishlistController.makePayment);
 
