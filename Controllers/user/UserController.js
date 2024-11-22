@@ -22,6 +22,7 @@ AWS.config.update({
 });
 const s3 = new AWS.S3();
 
+let otpstore = [];
 
 module.exports = {
 
@@ -90,6 +91,7 @@ module.exports = {
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
 			const otp = await sendOTP(phone);
+			otpstore.push({ phone, otp ,time: new Date().getTime()});
 
 			if (!userExists) {
 				const newUser = await User.create({
@@ -358,15 +360,22 @@ module.exports = {
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
-
-			if (user.otp !== req.body.otp) {
+			const phone = user.phone;
+			const otp = otpstore.find((otp) => otp.phone === phone);
+			console.log("otp", otp);
+			if (!otp) {
+				return res.status(400).json({ error: 'OTP not found' });
+			}
+			if (otp.otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
-
-			user.otp = '';
+			const currentTime = new Date().getTime();
+			if (currentTime - otp.time > 600000) {
+				return res.status(400).json({ error: 'OTP Expired' });
+			}
 			user.otp_status = 'Verified';
 			await user.save();
-
+			otpstore = otpstore.filter((otp) => otp.phone !== phone );
 			return res.status(200).json({
 				message: "OTP Verified",
 				userName: user.name,
