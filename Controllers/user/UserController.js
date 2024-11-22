@@ -5,7 +5,6 @@ const { body, validationResult } = require('express-validator');
 const termsAndConditions = require('../../Models/settings');
 const jwt = require("jsonwebtoken");
 const { v4: uuidv4 } = require('uuid');
-const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 
 // const { body } = require('express-validator');
 const mongoose = require('mongoose');
@@ -13,6 +12,8 @@ const AWS = require('aws-sdk');
 const { initializeFirebase, createFCMPayload } = require('../../utilis/fcmService');
 // var serviceAccount = require('../fcm2.json');
 const bcrypt = require("bcryptjs");
+
+let otpstore = [];
 
 AWS.config.update({
 	accessKeyId: process.env.AWS_ACCESS_KEY_ID,
@@ -39,8 +40,6 @@ module.exports = {
 			return res.status(500).json({ error: 'Internal Server Error' });
 		}
 	},
-
-
 	register: async (req, res) => {
 		try {
 			// Validation steps
@@ -103,6 +102,9 @@ module.exports = {
 					activeRole,
 					fcm_tokens: fcm_token ? [fcm_token] : [],
 				});
+				const mailSent = await sendotp.sendOTP(phone);
+				otpstore.push({ phone, mailSent, time: new Date().getTime() });
+				console.log("otpstore", otpstore);
 
 				const token = generateToken(newUser._id);
 
@@ -111,7 +113,6 @@ module.exports = {
 					token,
 					userId: newUser._id,
 					activeRole,
-					otp,
 					country_id: newUser.country_id,
 				});
 			} else {
@@ -334,14 +335,21 @@ module.exports = {
 
 	verify_otp: async (req, res) => {
 		try {
+			// Validate input
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
-				.isInt({ min: 1000, max: 9999 }).withMessage('OTP must be a 4-digit number')
 				.run(req);
 
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
+			}
+			if(req.body.otp.length !== 6){
+				return res.status(400).json({ error: 'OTP must be 6 digits' });
+			}
+			// Extract and verify token
+			if (!req.headers.authorization) {
+				return res.status(401).json({ error: 'Authorization header missing' });
 			}
 
 			const token = req.headers.authorization.split(' ')[1];
@@ -352,15 +360,27 @@ module.exports = {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
 
+			// Fetch user
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
 
-			if (user.otp !== req.body.otp) {
+			// Verify OTP
+			const otpRecord = otpstore.find(otp => otp.phone === user.phone);
+			if (!otpRecord) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
 
+			if (otpRecord.mailSent !== req.body.otp) {
+				return res.status(400).json({ error: 'Invalid OTP' });
+			}
+
+			if (new Date().getTime() - otpRecord.time > 600000) { // 10 minutes
+				return res.status(400).json({ error: 'OTP Expired' });
+			}
+
+			// Mark OTP as verified
 			user.otp = '';
 			user.otp_status = 'Verified';
 			await user.save();
@@ -373,11 +393,6 @@ module.exports = {
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
 	},
-
-
-
-
-
 	resend_otp: async (req, res) => {
 		try {
 
@@ -407,34 +422,35 @@ module.exports = {
 
 	profile: async (req, res) => {
 		try {
-
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-
-
-			const user = await User.findById(userId)
-				.select('-otp -password -isAdmin')
-				.populate('country_id', 'name');
-
-			if (!user) {
-				return res.status(404).json({ message: 'User not found' });
-			}
-			if (user.country_id) {
-
-				user.country = `${user.country_id.name} (ID: ${user.country_id._id})`;
-			} else {
-				user.country = null;
-			}
-
-
-			return res.status(200).json({ user });
-
+		  const token = req.headers.authorization.split(' ')[1];
+		  const decoded = jwt.verify(token, process.env.JWT_SECRET);
+		  const userId = decoded.id;
+		  
+		  // Fetch user by ID excluding sensitive fields
+		  const user = await User.findById(userId)
+			.select('-otp -password -isAdmin');
+	  
+		  // Handle case if user not found
+		  if (!user) {
+			return res.status(404).json({ message: 'User not found' });
+		  }
+	  
+		  // If the photo exists, include it in the response
+		  if (user.photo_path) {
+			user.photo = user.photo_path; // Add photo_path or URL to the response
+		  } else {
+			user.photo = null; // If there's no photo, return null
+		  }
+	  
+		  // Return the user data, including photo
+		  return res.status(200).json({ user });
+		  
 		} catch (error) {
 			console.error('Error fetching profile:', error);
 			return res.status(500).json({ message: 'Internal server error' });
 		}
-	},
+	  }
+	  ,
 
 
 
