@@ -210,12 +210,14 @@ module.exports = {
 			if (user.otp !== otp) {
 				return res.status(400).json({ message: "Invalid OTP" });
 			}
+			const userName = user.name
+
 
 			// Generate the token (assuming generateToken is a function you've defined elsewhere)
 			const token = generateToken(user._id, user.role);
 
 			// Send success response with token
-			return res.status(200).json({ message: "Login successful", token });
+			return res.status(200).json({ message: "Login successful", token, userName });
 		} catch (error) {
 			console.error('Error during login:', error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
@@ -247,6 +249,8 @@ module.exports = {
 				return res.status(404).json({ message: 'User not found' });
 			}
 
+			const userName = user.name
+
 			const salt = await bcrypt.genSalt(10);
 			const hashedPassword = await bcrypt.hash(password, salt);
 			user.password = hashedPassword;
@@ -259,7 +263,7 @@ module.exports = {
 			);
 
 			//console.log("user.password", user.password);
-			return res.status(200).json({ message: 'Password created successfully', token });
+			return res.status(200).json({ message: 'Password created successfully', token, userName })
 		} catch (error) {
 			console.error('Error in create_password:', error);
 			return res.status(500).json({ message: 'Server error' });
