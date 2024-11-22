@@ -181,7 +181,4 @@ module.exports = {
 			return res.redirect("/admin/category");
 		}
 	}
-
-
-
 }; 
