@@ -585,13 +585,31 @@ module.exports = {
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-			const user = await User.findById(userId).populate('country_id');
+			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-			//console.log("User", user);
 			const terms = await termsAndConditions.findOne();
-			return res.status(200).json( terms );
+			const data = {}
+			if (user.role === 'service_provider') {
+				data.serviceProviderPrivacyPolicy = terms.serviceProviderPrivacyPolicy;
+				data.serviceProviderRefundPolicy = terms.serviceProviderRefundPolicy;
+				data.serviceProviderTermsAndConditions = terms.serviceProviderTermsAndConditions;
+				data.serviceProviderAboutUs = terms.serviceProviderAboutUs;
+				data.phone = terms.phone;
+				data.email = terms.email;
+				data.initialAmount = terms.initialAmount;
+			}
+			if (user.role === 'user') {
+				data.userPrivacyPolicy = terms.userPrivacyPolicy;
+				data.userRefundPolicy = terms.userRefundPolicy;
+				data.userTermsAndConditions = terms.userTermsAndConditions;
+				data.userAboutUs = terms.userAboutUs;
+				data.phone = terms.phone;
+				data.email = terms.email;
+				data.initialAmount = terms.initialAmount;
+			}
+			return res.status(200).json(data);
 		} catch (error) {
 			console.error("Error fetching terms and conditions:", error);
 			return res.status(500).json({ message: "Internal Server Error" });
