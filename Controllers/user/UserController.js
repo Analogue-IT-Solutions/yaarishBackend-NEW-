@@ -197,30 +197,30 @@ module.exports = {
 		try {
 			const { otp, phone } = req.body;
 			console.log(otp, phone);
-	
+
 			// Find user by phone number
 			const user = await User.findOne({ phone });
-	
+
 			// Check if user exists
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
+
 			// Validate the OTP
 			if (user.otp !== otp) {
 				return res.status(400).json({ message: "Invalid OTP" });
 			}
-	
+
 			// Generate the token (assuming generateToken is a function you've defined elsewhere)
 			const token = generateToken(user._id, user.role);
-	
+
 			// Send success response with token
 			return res.status(200).json({ message: "Login successful", token });
 		} catch (error) {
 			console.error('Error during login:', error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
-	},	
+	},
 
 	create_password: async (req, res) => {
 		try {
@@ -392,34 +392,15 @@ module.exports = {
 		}
 	},
 
-
 	resend_otp: async (req, res) => {
 		try {
+			return res.status(200).json({ message: "OTP Sent" });
 
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-
-			const user = await User.findById(userId);
-			if (!user) {
-				return res.status(404).json({ error: 'User not found' });
-			}
-
-			const otp = 1234;
-			user.otp = otp;
-			user.otp_status = 'Sent';
-			await user.save();
-
-			return res.status(200).json({ message: "OTP Sent", otp });
 		} catch (error) {
 			console.error('Error resending OTP:', error.message);
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
 	},
-
-
-
-
 	profile: async (req, res) => {
 		try {
 
@@ -450,8 +431,6 @@ module.exports = {
 			return res.status(500).json({ message: 'Internal server error' });
 		}
 	},
-
-
 
 
 	update_profile: async (req, res) => {
