@@ -6,6 +6,7 @@ const termsAndConditions = require('../../Models/settings');
 const jwt = require("jsonwebtoken");
 const { v4: uuidv4 } = require('uuid');
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
+const { sendOTP } = require('../../middleware/smsotp.js');
 
 // const { body } = require('express-validator');
 const mongoose = require('mongoose');
@@ -88,8 +89,9 @@ module.exports = {
 			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
+			const otp = await sendOTP(phone);
+
 			if (!userExists) {
-				const otp = 1234;
 				const newUser = await User.create({
 					role,
 					name,
