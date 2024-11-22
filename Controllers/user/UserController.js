@@ -88,8 +88,11 @@ module.exports = {
 			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
+			const mailSent = await sendotp.sendOTP(phone);
+			otpstore.push({ phone, mailSent, time: new Date().getTime() });
+			console.log("otpstore", otpstore);
+
 			if (!userExists) {
-				const otp = 1234;
 				const newUser = await User.create({
 					role,
 					name,
@@ -103,9 +106,7 @@ module.exports = {
 					activeRole,
 					fcm_tokens: fcm_token ? [fcm_token] : [],
 				});
-				const mailSent = await sendotp.sendOTP(phone);
-				otpstore.push({ phone, mailSent, time: new Date().getTime() });
-				console.log("otpstore", otpstore);
+
 
 				const token = generateToken(newUser._id);
 
@@ -345,7 +346,7 @@ module.exports = {
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-			if(req.body.otp.length !== 6){
+			if (req.body.otp.length !== 6) {
 				return res.status(400).json({ error: 'OTP must be 6 digits' });
 			}
 			// Extract and verify token
@@ -368,7 +369,8 @@ module.exports = {
 			}
 
 			// Verify OTP
-			const otpRecord = otpstore.find(otp => otp.phone === user.phone);
+			const otpRecord = otpstore.find(otp => otp.phone == user.phone);
+			console.log("otpRecord", otpRecord);
 			if (!otpRecord) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
