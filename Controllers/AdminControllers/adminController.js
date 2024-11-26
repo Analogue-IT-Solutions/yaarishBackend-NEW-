@@ -401,7 +401,6 @@ module.exports = {
         try {
             const userId = req.params.id;
             const updateData = req.body;
-            console.log(req.body)
             const user = await User.findOneAndUpdate(
                 { _id: userId, role: 'admin' },
                 updateData,
