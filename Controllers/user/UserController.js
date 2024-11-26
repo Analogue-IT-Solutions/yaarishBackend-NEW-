@@ -90,9 +90,9 @@ module.exports = {
 			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
-			const otp = await sendOTP(phone);
 
 			if (!userExists) {
+				const otp = await sendOTP(phone);
 				const newUser = await User.create({
 					role,
 					name,
@@ -144,7 +144,7 @@ module.exports = {
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
 
- 
+
 			const updatedUser = await user.save();
 
 			return res.status(200).json({
