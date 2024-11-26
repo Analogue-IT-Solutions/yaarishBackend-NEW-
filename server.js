@@ -143,8 +143,7 @@ hbs.registerHelper("convertPrice", function (value) {
   }
 });
 
-const moment = require('moment'); // Install this package if not already done
-
+const moment = require('moment'); 
 hbs.registerHelper('formatDate', function (date, format) {
     if (!date) return 'N/A';
     return moment(date).format(format); 

@@ -64,7 +64,8 @@ router.post('/payment/failure', BookingController.handlePaymentFailure);
 
 router.get('/get-service-booking', auth, BookingController.getBookings);
 router.get('/get-booking/:bookingId',auth ,BookingController. getBookingById);
-router.get('/get-serviceProvider-Bookings/:bookingId',auth, BookingController.getBookingofServiceProviderById);
+
+// router.get('/get-serviceProvider-Bookings/:bookingId',auth, BookingController.getBookingofServiceProviderById);
 router.patch('/bookings-cancel/:bookingId',auth, BookingController.cancelBooking); 
 router.get('/getCanceled-bookings',auth, BookingController.getdeclinedBookings);
 router.post('/complete-booking/:bookingId/',auth, BookingController.completeBooking);
@@ -79,6 +80,7 @@ router.patch('/bookings/:bookingId/decline', auth, BookingController.declineBook
 router.get('/service-provider/bookings',auth,BookingController. getServiceProviderBookings); // get bookings from service provider side
 router.get('/getbooking-count', auth, BookingController.getBookingCounts);
 router.get('/getUpcoming', auth, BookingController.getUpcomingBookingsForServiceProvider);
+router.get('/get-booking-details/:bookingId', auth, BookingController.getBookingDetails);
 
 
 //Date&Time

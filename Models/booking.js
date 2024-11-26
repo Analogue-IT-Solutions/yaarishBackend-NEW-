@@ -70,9 +70,9 @@ const BookingSchema = new mongoose.Schema({
     }
 });
 
-BookingSchema.virtual('icon_path').get(function () {
-    return `https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/${this.icon}`;
-});
+// BookingSchema.virtual('icon_path').get(function () {
+//     return `https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/${this.icon}`;
+// });
 
 BookingSchema.set('toJSON', { virtuals: true });
 BookingSchema.set('toObject', { virtuals: true });
