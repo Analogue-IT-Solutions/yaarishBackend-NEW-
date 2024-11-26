@@ -56,6 +56,12 @@ router.post('/select-Services',auth, ServiceController.Select_Services)
 
 //booking
 router.post('/book-service',auth, BookingController.createBooking);
+router.post('/payment/initiate', auth, BookingController.initiatePayment);
+router.post('/payment/success', BookingController.handlePaymentSuccess);
+router.post('/payment/failure', BookingController.handlePaymentFailure);
+
+
+
 router.get('/get-service-booking', auth, BookingController.getBookings);
 router.get('/get-booking/:bookingId',auth ,BookingController. getBookingById);
 router.get('/get-serviceProvider-Bookings/:bookingId',auth, BookingController.getBookingofServiceProviderById);
@@ -71,6 +77,9 @@ router.get('/get-accepted-bookings', auth, BookingController.getAcceptedBookings
 // router.get('/details/:bookingId', auth, BookingController.getServiceProviderDetails);
 router.patch('/bookings/:bookingId/decline', auth, BookingController.declineBooking); // decline booking
 router.get('/service-provider/bookings',auth,BookingController. getServiceProviderBookings); // get bookings from service provider side
+router.get('/getbooking-count', auth, BookingController.getBookingCounts);
+router.get('/getUpcoming', auth, BookingController.getUpcomingBookingsForServiceProvider);
+
 
 //Date&Time
 
@@ -84,24 +93,25 @@ router.get('/time/:id', TimeController.getTimeById);
 // router.put('/update-request',ServiceRequestController.updateRequestStatus);
 // router.get('/service-providers', ApiController.getServiceProviders);
 
-//addresso
+//address
 router.post('/address' ,auth, AddressController.addAddress);
 router.post('/select-location' ,auth, AddressController.select_location);
+router.get('/get-location', auth, AddressController.get_all_locations);
 router.get('/get-address/:addressId',auth,AddressController. getAddress);
 router.get('/get-All-address',AddressController.getAllAddresses);
 // router.patch('/update/:addressId',auth, AddressController.updateAddress);
 router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
 
-
-
-
-
-
 //wishlist
 router.post('/wishlist-add' ,auth, WishlistController.addServiceToWishlist);
 router.post('/checkout',auth,WishlistController.checkoutWishlist);
+router.post('/payment/initiate/wishlist', auth, WishlistController.initiatePayment);
+router.post('/payment/success', WishlistController.handlePaymentSuccess);
+router.post('/payment/failure', WishlistController.handlePaymentFailure);
+
 router.get('/wishlist',auth, WishlistController.getWishlist);
-router.post('/wishlist-payment' ,auth, WishlistController.makePayment);
+
+// router.post('/wishlist-payment' ,auth, WishlistController.makePayment);
 
 
 //currency

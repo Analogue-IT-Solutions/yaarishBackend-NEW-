@@ -144,7 +144,7 @@ module.exports = {
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
 
-
+ 
 			const updatedUser = await user.save();
 
 			return res.status(200).json({

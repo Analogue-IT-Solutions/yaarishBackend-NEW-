@@ -28,33 +28,64 @@ module.exports = {
         error: error.message 
       });
     }
-  }
-  
-  
-  ,
+  },
 
       select_location : async (req, res) => {
+        console.log(req.body);
         const addresses = req.body; 
     
         try {
-            if ( addresses.length === 0) {
-                return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
-            }
-    
-            
-            const savedAddresses = await Address.insertMany(addresses);
-    
-           return res.status(201).json({ 
-                message: 'Addresses added successfully', 
-                addresses: savedAddresses 
-            });
-        } catch (error) {
-          return res.status(500).json({ 
-                message: 'Error adding addresses', 
-                error: error.message 
-            });
-        }
-    },
+          // if (!Array.isArray(addresses) || addresses.length === 0) {
+          //     return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
+          // }
+  
+          
+          const formattedAddresses = addresses.map(addr => ({
+              address: addr.address,
+              latitude: addr.latitude,
+              longitude: addr.longitude,
+          }));
+  
+       
+          const savedAddresses = await Address.insertMany(formattedAddresses);
+  
+          return res.status(201).json({
+              message: 'Addresses added successfully',
+              addresses: savedAddresses
+          });
+      } catch (error) {
+          return res.status(500).json({
+              message: 'Error adding addresses',
+              error: error.message
+          });
+      }
+  },
+
+
+    get_all_locations: async (req, res) => {
+      try {
+          
+          const allAddresses = await Address.find();
+  
+          
+          if (allAddresses.length === 0) {
+              return res.status(404).json({
+                  message: 'No locations found',
+              });
+          }
+  
+          return res.status(200).json({
+              message: 'Locations retrieved successfully',
+              addresses: allAddresses,
+          });
+      } catch (error) {
+          return res.status(500).json({
+              message: 'Error retrieving locations',
+              error: error.message,
+          });
+      }
+  },
+  
 
       getAddress: async (req, res) => {
         const { addressId } = req.params;

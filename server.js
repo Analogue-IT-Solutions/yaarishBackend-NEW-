@@ -147,7 +147,7 @@ const moment = require('moment'); // Install this package if not already done
 
 hbs.registerHelper('formatDate', function (date, format) {
     if (!date) return 'N/A';
-    return moment(date).format(format); // Example: 'YYYY-MM-DD'
+    return moment(date).format(format); 
 });
 
 

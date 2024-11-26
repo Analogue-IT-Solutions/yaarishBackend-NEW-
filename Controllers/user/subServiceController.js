@@ -57,7 +57,6 @@ module.exports = {
 				return res.status(400).json({ message: "Invalid categoryId" });
 			}
 	
-			
 			const services = await Service.find({ category: categoryId })
 				.select('_id name icon_path preference') 
 				.populate('category', 'name icon status'); 
@@ -71,7 +70,7 @@ module.exports = {
 				service_name: service.name,
 				service_icon: service.icon_path,
 				preference: service.preference,
-				full_icon_path: service.full_icon_path 
+				// full_icon_path: service.full_icon_path 
 			}));
 	
 			return res.status(200).json({services : response});

@@ -8,6 +8,8 @@ const Service = require('../../Models/Service');
 const Category = require('../../Models/categoriesModel');
 const User = require('../../Models/userModel');
 const Address = require('../../Models/address');
+const crypto = require('crypto');
+const axios = require('axios');
 
 module.exports = {
 
@@ -158,7 +160,7 @@ module.exports = {
         try {
             const { wishlistIds } = req.body;
             
-            // Validate if wishlistIds is provided and is an array
+      
             if (!wishlistIds || !Array.isArray(wishlistIds) || wishlistIds.length === 0) {
                 return res.status(400).json({
                     success: false,
@@ -168,7 +170,7 @@ module.exports = {
     
             let processedWishlists = [];
     
-            // Iterate over the wishlistIds
+           
             for (let wishlistId of wishlistIds) {
                 const wishlist = await Wishlist.findById(wishlistId)
                     // .populate('serviceId')
@@ -179,7 +181,7 @@ module.exports = {
                     // .populate('date');
     
                 if (!wishlist) {
-                    // If the wishlist doesn't exist, add it to the response with a failure message
+                    
                     processedWishlists.push({
                         wishlistId,
                         success: false,
@@ -192,7 +194,7 @@ module.exports = {
     
                 await wishlist.save();
     
-                // Add the successfully processed wishlistId to the result
+                
                 processedWishlists.push({
                     wishlistId,
                     success: true,
@@ -200,7 +202,7 @@ module.exports = {
                 });
             }
     
-            // Return only the list of wishlistIds that were processed successfully
+            
             const successfulWishlistIds = processedWishlists
                 .filter(item => item.success)
                 .map(item => item.wishlistId);
@@ -217,8 +219,166 @@ module.exports = {
                 message: error.message
             });
         }
-    }
-    ,
+    },
+
+    initiatePayment : async (req, res) => {
+        try {
+            const baseUrl = `${req.protocol}://${req.get('host')}`;
+            const { wishlistIds } = req.body; 
+    
+            if (!Array.isArray(wishlistIds) || wishlistIds.length === 0) {
+                return res.status(400).json({ message: 'Wishlist IDs must be an array and cannot be empty' });
+            }
+    
+       
+            const wishlistData = [];
+    
+            for (const wishlistId of wishlistIds) {
+                const wishlist = await Wishlist.findById(wishlistId)
+                    .populate('serviceId', 'name')
+                    .populate('userId', 'email phone name');
+    
+                if (!wishlist) {
+                    wishlistData.push({ wishlistId, message: 'Wishlist not found' });
+                    continue;
+                }
+    
+                const payUConfig = {
+                    merchantKey: '8386097',
+                    salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
+                    authUrl: 'https://test.payu.in/_payment',
+                };
+    
+                // Safeguard against missing values
+                const bookingIdStr = wishlist._id ? wishlist._id.toString() : 'N/A';
+                const totalAmount = wishlist.TotalAmount || '0';
+                const serviceName = wishlist.serviceId?.map(service => service.name).join(', ') || 'Unknown Service';
+                const userId = wishlist.userId?._id?.toString() || 'N/A';
+                const userEmail = wishlist.userId?.email || 'Unknown Email';
+                const userPhone = wishlist.userId?.phone || 'Unknown Phone';
+                const userName = wishlist.userId?.name || 'Unknown Name';
+    
+                // Construct hashString for PayU
+                const hashString = `${payUConfig.merchantKey}|${wishlistId}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payUConfig.salt}`;
+                const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+    
+                const payUData = {
+                    key: payUConfig.merchantKey,
+                    txnid: bookingIdStr,
+                    amount: totalAmount,
+                    productinfo: `Booking for ${serviceName}`,
+                    firstname: userName,
+                    email: userEmail,
+                    phone: userPhone,
+                    surl: `${baseUrl}/payment/success`,
+                    furl: `${baseUrl}/payment/failure`,
+                    hash: hash,
+                    service_provider: "payu_paisa"
+                };
+    
+                wishlistData.push({
+                    wishlistId,
+                    message: 'Payment initiation data generated.',
+                    paymentURL: payUConfig.authUrl,
+                    payUData
+                });
+            }
+    
+            return res.status(200).json({
+                message: 'Payment initiation data generated for provided wishlists.',
+                wishlists: wishlistData
+            });
+        } catch (error) {
+            console.error('Error initiating payment:', error);
+            return res.status(500).json({ message: 'Error initiating payment', error });
+        }
+    },
+
+    handlePaymentSuccess: async (req, res) => {
+        try {
+            const { status, txnid, amount, hash } = req.body;
+    
+            // Find the booking using transaction ID
+            const wishlist = await Wishlist.findById(txnid);
+            if (!wishlist) {
+                return res.status(404).json({ message: 'Wishlist not found' });
+            }
+    
+            const payUConfig = {
+                merchantKey: '8386097',
+                salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
+            };
+    
+            // Validate the hash
+            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payUConfig.salt}`;
+            const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+            
+            if (generatedHash !== hash) {
+                return res.status(400).json({ message: 'Hash mismatch' });
+            }
+    
+            // Update booking status
+            if (status === 'success') {
+                wishlist.paymentStatus = 'accepted';
+                wishlist.status = 'accepted';
+                await wishlist.save();
+    
+                return res.status(200).json({
+                    message: 'Payment successful',
+                    booking: wishlist,
+                });
+            } else {
+                return res.status(400).json({ message: 'Invalid payment status' });
+            }
+        } catch (error) {
+            console.error('Error in handlePaymentSuccess:', error);
+            return res.status(500).json({ message: 'Internal server error', error });
+        }
+    },
+
+    handlePaymentFailure: async (req, res) => {
+        try {
+            const { status, txnid, amount, hash } = req.body;
+    
+            // Find the booking using transaction ID
+            const wishlist = await Wishlist.findById(txnid);
+            if (!wishlist) {
+                return res.status(404).json({ message: 'Wishlist not found' });
+            }
+    
+            const payUConfig = {
+                merchantKey: '8386097',
+                salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
+            };
+    
+            // Validate the hash
+            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payUConfig.salt}`;
+            const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+            
+            if (generatedHash !== hash) {
+                return res.status(400).json({ message: 'Hash mismatch' });
+            }
+    
+            // Update booking status
+            if (status === 'failure') {
+                wishlist.paymentStatus = 'failed';
+                wishlist.status = 'declined';
+                await wishlist.save();
+    
+                return res.status(200).json({
+                    message: 'Payment failed',
+                    booking: wishlist,
+                });
+            } else {
+                return res.status(400).json({ message: 'Invalid payment status' });
+            }
+        } catch (error) {
+            console.error('Error in handlePaymentFailure:', error);
+            return res.status(500).json({ message: 'Internal server error', error });
+        }
+    },
+
+    
     
 
 
@@ -270,25 +430,7 @@ module.exports = {
             });
         }
     }
-    
-     ,
 
-    makePayment: async (req, res) => {
-        try {
-            const { userId } = req.body;
-            const wishlist = await Wishlist.findOne({ userId }).populate('services.serviceId');
-
-            if (!wishlist || wishlist.services.length === 0) {
-                return res.status(404).json({ message: 'No services in wishlist' });
-            }
-
-            wishlist.services = [];
-            await wishlist.save();
-
-            return res.status(200).json({ message: 'Payment successful', wishlist });
-        } catch (error) {
-            console.error('Error processing payment:', error);
-            return res.status(500).json({ message: 'Error processing payment', error: error.message });
-        }
-    }
 };
+    
+     

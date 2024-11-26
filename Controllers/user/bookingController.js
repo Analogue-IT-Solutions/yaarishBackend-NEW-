@@ -9,6 +9,8 @@ const Category = require('../../Models/categoriesModel');
 const User = require('../../Models/userModel');
 const Address = require('../../Models/address');
 const moment = require('moment');
+const crypto = require('crypto');
+const axios = require('axios');
 
 const mongoose = require('mongoose');
 
@@ -18,24 +20,31 @@ module.exports = {
 
     createBooking: async (req, res) => {
         try {
-
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const userId = decoded.id;
 
-            const { serviceId, categoryId, timeId, status, paymentStatus, addressId, serviceMenCount, date, TotalAmount } = req.body;
-           
+            const {
+                serviceId,
+                categoryId,
+                timeId,
+                status,
+                addressId,
+                serviceMenCount,
+                date,
+                TotalAmount
+            } = req.body;
 
             if (!userId) {
                 return res.status(401).json({ message: 'Unauthorized: userId not found in token.' });
             }
 
-            const parsedServiceIds = Array.isArray(serviceId) ? serviceId : [serviceId];
-
-            const validStatuses = ['pending', 'accepted', 'declined'];
-            if (status && !validStatuses.includes(status)) {
-                return res.status(400).json({ message: 'Invalid status value.' });
+            const userdata = await User.findById(userId).select('email phone name');
+            if (!userdata) {
+                return res.status(404).json({ message: "User not found" });
             }
+
+            const parsedServiceIds = Array.isArray(serviceId) ? serviceId : [serviceId];
 
             if (!Array.isArray(parsedServiceIds) || parsedServiceIds.length === 0) {
                 return res.status(400).json({ message: 'serviceId must be a non-empty array or a single valid ID.' });
@@ -84,143 +93,239 @@ module.exports = {
                 timeId: new mongoose.Types.ObjectId(timeId),
                 addressId: new mongoose.Types.ObjectId(addressId),
                 status: status || 'pending',
-                paymentStatus: paymentStatus || 'pending',
+                paymentStatus: 'pending',
                 serviceMenCount,
                 date: bookingDate._id,
                 TotalAmount
             });
 
-            const populatedBooking = await Booking.findById(booking._id)
-                .populate({
-                    path: 'serviceId',
-                    select: 'name icon'
-                })
-                .populate({
-                    path: 'categoryId',
-                    select: 'name'
-                })
-                .populate({
-                    path: 'timeId',
-                    select: 'time'
-                })
-                .populate({
-                    path: 'addressId',
-                    select: 'street city state zip'
-                })
-                .populate({
-                    path: 'date',
-                    select: 'date'
-                });
-
-            let formattedDate = null;
-            if (populatedBooking.date) {
-                formattedDate = populatedBooking.date.date.toISOString().split('T')[0];
-            }
-
-            await booking.save();
             return res.status(201).json({
-                message: 'Booking created successfully',
-                booking: [
-                    {
-                        userId: userId,
-                        details: {
-                            ...populatedBooking.toObject(),
-                            date: formattedDate,
-                            serviceMenCount,
-                            TotalAmount
-                        }
-                    }
-                ]
+                message: 'Booking created successfully.',
+                booking
             });
-
         } catch (error) {
             console.error('Error creating booking:', error);
-
-            if (error instanceof mongoose.Error.ValidationError) {
-                return res.status(400).json({ message: 'Validation error', error });
-            }
-           return res.status(500).json({ message: 'Error creating booking', error });
+            return res.status(500).json({ message: 'Error creating booking', error });
         }
     },
 
-
-
-
-
-
-
-
-    getBookings: async (req, res) => {
+    initiatePayment: async (req, res) => {
         try {
-            const bookings = await Booking.find()
-                .populate({ path: 'serviceId', select: 'name description price' })
-                .populate({ path: 'serviceProviderId', select: 'name contact status' })
-                .populate({ path: '_id', select: 'date' })
-                .populate({ path: '_id', select: 'time' });
+            const baseUrl = `${req.protocol}://${req.get('host')}`;
+            const { bookingId } = req.body;
 
+            // Fetch booking data
+            const booking = await Booking.findById(bookingId)
+                .populate('serviceId', 'name')
+                .populate('userId', 'email phone name');
 
-            if (!bookings || bookings.length === 0) {
-                return res.status(404).json({ message: 'No bookings found' });
+            if (!booking) {
+                return res.status(404).json({ message: 'Booking not found' });
             }
 
 
-           return res.status(200).json(bookings);
+            // if (!booking.userId) {
+            //     return res.status(400).json({ message: 'Booking is missing required user or service details.' });
+            // }
+
+            const payUConfig = {
+                merchantKey: '8386097',
+                salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
+                authUrl: 'https://test.payu.in/_payment',
+            };
+
+            // Safeguard against missing values
+            const bookingIdStr = booking._id ? booking._id.toString() : 'N/A';
+            const totalAmount = booking.TotalAmount || '0';
+            const serviceName = booking.serviceId?.name || 'Unknown Service';
+            const userId = booking.userId?._id?.toString() || 'N/A';
+            const userEmail = booking.userId?.email || 'Unknown Email';
+            const userPhone = booking.userId?.phone || 'Unknown Phone';
+            const userName = booking.userId?.name || 'Unknown Name';
+
+            // Construct hashString
+            const hashString = `${payUConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payUConfig.salt}`;
+            const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+
+            const payUData = {
+                key: payUConfig.merchantKey,
+                txnid: bookingIdStr,
+                amount: totalAmount,
+                productinfo: `Booking for ${serviceName}`,
+                firstname: userName,
+                email: userEmail,
+                phone: userPhone,
+                surl: `${baseUrl}/payment/success`,
+                furl: `${baseUrl}/payment/failure`,
+                hash: hash,
+                service_provider: "payu_paisa"
+            };
+
+            return res.status(200).json({
+                message: 'Payment initiation data generated.',
+                paymentURL: payUConfig.authUrl,
+                payUData
+            });
         } catch (error) {
-            console.error('Error fetching bookings:', error);
-            res.status(500).json({ message: 'Error fetching bookings', error: error.message });
+            console.error('Error initiating payment:', error);
+            return res.status(500).json({ message: 'Error initiating payment', error });
+        }
+    }
+    ,
+
+
+
+
+    handlePaymentSuccess: async (req, res) => {
+        try {
+            const { status, txnid, amount, hash } = req.body;
+
+            // Find the booking using transaction ID
+            const booking = await Booking.findById(txnid);
+            if (!booking) {
+                return res.status(404).json({ message: 'Booking not found' });
+            }
+
+            // Validate the hash
+            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payUConfig.salt}`;
+            const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+            if (generatedHash !== hash) {
+                return res.status(400).json({ message: 'Hash mismatch' });
+            }
+
+            // Update booking status
+            if (status === 'success') {
+                booking.paymentStatus = 'success';
+                booking.status = 'accepted';
+                await booking.save();
+
+                return res.status(200).json({
+                    message: 'Payment successful',
+                    booking,
+                });
+            } else {
+                return res.status(400).json({ message: 'Invalid payment status' });
+            }
+        } catch (error) {
+            console.error('Error in handlePaymentSuccess:', error);
+            return res.status(500).json({ message: 'Internal server error', error });
         }
     },
+
+    handlePaymentFailure: async (req, res) => {
+        try {
+            const { status, txnid, amount, hash } = req.body;
+
+            // Find the booking using transaction ID
+            const booking = await Booking.findById(txnid);
+            if (!booking) {
+                return res.status(404).json({ message: 'Booking not found' });
+            }
+
+            // Validate the hash
+            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payUConfig.salt}`;
+            const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+            if (generatedHash !== hash) {
+                return res.status(400).json({ message: 'Hash mismatch' });
+            }
+
+            // Update booking status
+            if (status === 'failure') {
+                booking.paymentStatus = 'failed';
+                booking.status = 'declined';
+                await booking.save();
+
+                return res.status(200).json({
+                    message: 'Payment failed',
+                    booking,
+                });
+            } else {
+                return res.status(400).json({ message: 'Invalid payment status' });
+            }
+        } catch (error) {
+            console.error('Error in handlePaymentFailure:', error);
+            return res.status(500).json({ message: 'Internal server error', error });
+        }
+    },
+
+
+
+
+
+
+
+
+    // getBookings: async (req, res) => {
+    //     try {
+    //         const bookings = await Booking.find()
+    //             .populate({ path: 'serviceId', select: 'name description price' })
+    //             .populate({ path: 'serviceProviderId', select: 'name contact status' })
+    //             .populate({ path: '_id', select: 'date' })
+    //             .populate({ path: '_id', select: 'time' });
+
+
+    //         if (!bookings || bookings.length === 0) {
+    //             return res.status(404).json({ message: 'No bookings found' });
+    //         }
+
+
+    //         return res.status(200).json(bookings);
+    //     } catch (error) {
+    //         console.error('Error fetching bookings:', error);
+    //         res.status(500).json({ message: 'Error fetching bookings', error: error.message });
+    //     }
+    // },
 
     cancelBooking: async (req, res) => {
         try {
             const { bookingId } = req.params;
-    
+
             const booking = await Booking.findById(bookingId).populate('timeId').populate('date');
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
-    
+
             if (booking.status === 'canceled') {
                 return res.status(400).json({ message: 'Booking is already canceled' });
             }
-    
+
             if (!booking.timeId || !booking.timeId.time) {
                 return res.status(400).json({
                     message: 'Booking time is not defined, cannot proceed with cancellation checks.'
                 });
             }
-    
+
             if (!booking.date) {
                 return res.status(400).json({
                     message: 'Booking date is not defined, cannot proceed with cancellation checks.'
                 });
             }
-    
+
             const currentTime = new Date();
             console.log('Current Time:', currentTime);
-    
+
             // Add 2 hours to the current time to define the cancel threshold
             const cancelThreshold = new Date(currentTime.getTime() + 120 * 60 * 1000);  // 2 hours later
             console.log('Cancel Threshold:', cancelThreshold);
-    
+
             const bookingDateTime = new Date(booking.date.date);
             const [hour, minute] = booking.timeId.time.split(':').map(Number);
-    
+
             bookingDateTime.setHours(hour);
             bookingDateTime.setMinutes(minute);
             console.log('Booking Date and Time:', bookingDateTime);
-    
+
             // Compare booking time with cancel threshold
             if (bookingDateTime <= cancelThreshold) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
                 });
             }
-    
+
             // Proceed with cancellation
             booking.status = 'canceled';
             await booking.save();
-    
+
             return res.status(200).json({
                 message: 'Booking has been canceled successfully',
                 booking,
@@ -235,6 +340,10 @@ module.exports = {
 
     getdeclinedBookings: async (req, res) => {
         try {
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const serviceProviderId = decoded.id;
+    
             const declinedBookings = await Booking.find({ status: 'declined' })
                 .populate({
                     path: 'timeId',
@@ -249,67 +358,88 @@ module.exports = {
                     select: 'name status'
                 })
                 .populate({
+                    path: 'addressId',
+                    select: 'address latitude longitude'
+                })
+                .populate({
                     path: 'date',
                     select: 'date'
                 })
                 .exec();
-
-            if (!declinedBookings.length) {
+    
+            if (declinedBookings.length === 0) {
                 return res.status(404).json({
                     success: false,
-                    message: 'No declined bookings found'
+                    message: 'No declined bookings found',
                 });
             }
-
+    
+            const formattedBookings = declinedBookings.map(booking => {
+                const formattedAddress = booking.addressId
+                    ? `${booking.addressId.address || 'No Address Provided'}, Lat: ${booking.addressId.latitude || 'Not Provided'}, Long: ${booking.addressId.longitude || 'Not Provided'}`
+                    : 'No Address Available';
+    
+                return {
+                    bookingId: booking._id,
+                    serviceProvider: booking.serviceProviderId
+                        ? {
+                            _id: booking.serviceProviderId._id,
+                            name: booking.serviceProviderId.name,
+                            status: booking.serviceProviderId.status,
+                        }
+                        : null,
+                    service: booking.serviceId
+                        ? {
+                            _id: booking.serviceId._id,
+                            name: booking.serviceId.name,
+                            icon: booking.serviceId.icon,
+                        }
+                        : null,
+                    status: booking.status,
+                    date: moment(booking.date.date).format('YYYY-MM-DD'),
+                    time: booking.timeId ? booking.timeId.time : 'N/A',
+                    address: formattedAddress,
+                    serviceMenCount: booking.serviceMenCount || 0,
+                    icon_path: booking.icon_path || 'N/A',
+                };
+            });
+    
             const response = {
                 success: true,
-                totalDeclinedBookings: declinedBookings.length,
-                declinedBookings: declinedBookings.map(booking => ({
-                    bookingId: booking._id,
-                    userId: booking.userId,
-                    serviceProviderId: booking.serviceProviderId,
-                    serviceId: booking.serviceId,
-                    status: booking.status,
-                    date: moment(booking.date.date).format('DD-MM-YYYY'),
-                    time: booking.timeId ? booking.timeId.time : 'N/A',
-                    icon_path: booking.icon_path,
-                    serviceMenCount: booking.serviceMenCount
-                }))
+                totalDeclinedBookings: formattedBookings.length,
+                declinedBookings: formattedBookings,
             };
-
-           return res.status(200).json(response);
+    
+            return res.status(200).json(response);
         } catch (error) {
             console.error('Error fetching declined bookings:', error);
             return res.status(500).json({
                 success: false,
                 message: 'Error fetching declined bookings',
-                error: error.message
+                error: error.message,
             });
         }
-    },
+    }
+    ,
 
 
 
     getTodaysBookings: async (req, res) => {
         try {
-
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
-
 
             const bookingDates = await BookingDate.find({
                 date: { $gte: today, $lte: endOfDay }
             });
 
             if (bookingDates.length === 0) {
-                return res.status(200).json({
-                    success: true,
+                return res.status(400).json({
+                    success: false,
                     message: "No bookings found for today.",
-                    data: []
                 });
             }
 
-           
             const bookings = await Booking.find({
                 date: { $in: bookingDates.map(bookingDate => bookingDate._id) }
             })
@@ -325,13 +455,31 @@ module.exports = {
                     path: 'serviceProviderId',
                     select: 'name status'
                 })
+                .populate({
+                    path: 'addressId',
+                    select: 'address latitude longitude'
+                })
                 .exec();
+
+
+            const formattedBookings = bookings.map(booking => {
+
+                const formattedAddress = booking.addressId
+                    ? `${booking.addressId.address || 'No Address Provided'}, Lat: ${booking.addressId.latitude || 'Not Provided'}, Long: ${booking.addressId.longitude || 'Not Provided'}`
+                    : 'No Address Available';
+
+                return {
+                    ...booking.toObject(),
+                    date: moment(booking.date).format('YYYY-MM-DD'),
+                    address: formattedAddress,
+                };
+            });
 
             const response = {
                 success: true,
                 date: moment().format('DD-MM-YYYY'),
-                totalBookings: bookings.length,
-                bookings: bookings
+                totalBookings: formattedBookings.length,
+                bookings: formattedBookings
             };
 
             return res.status(200).json(response);
@@ -482,35 +630,35 @@ module.exports = {
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const loggedInUserId = decoded.id;
-    
-            
+
+
             const acceptedBookings = await Booking.find({
                 status: 'accepted',
                 serviceProviderId: loggedInUserId
-            }).populate('serviceProviderId', 'name phone'); 
-    
-            
+            }).populate('serviceProviderId', 'name phone');
+
+
             if (acceptedBookings.length === 0) {
                 return res.status(404).json({
                     message: 'No accepted bookings found for this service provider.',
                     data: []
                 });
             }
-    
-            
+
+
             const response = acceptedBookings.map(booking => ({
                 bookingId: booking._id,
-                serviceDetails: booking.serviceDetails, 
+                serviceDetails: booking.serviceDetails,
                 date: booking.date,
-                time: booking.time, 
-                customerName: booking.customerName, 
+                time: booking.time,
+                customerName: booking.customerName,
                 serviceProvider: {
                     name: booking.serviceProviderId.name,
                     phone: booking.serviceProviderId.phone
                 },
                 status: booking.status
             }));
-    
+
             return res.status(200).json({
                 message: 'Accepted bookings fetched successfully.',
                 data: response
@@ -523,7 +671,7 @@ module.exports = {
             });
         }
     },
-    
+
 
     // getServiceProviderDetails: async (req, res) => {
     //     try {
@@ -531,7 +679,7 @@ module.exports = {
     //         const token = req.headers.authorization.split(' ')[1];
     //         const decoded = jwt.verify(token, process.env.JWT_SECRET);
     //         const userId = decoded.id; // Extract userId from the token
-    
+
     //         // Query the Booking model to get all bookings for the user
     //         const userBookings = await Booking.find({ userId })
     //             .populate('serviceProviderId', 'name phone') // Populate service provider details
@@ -539,12 +687,12 @@ module.exports = {
     //             .populate('categoryId', 'name') 
     //             .populate('addressId', 'address') 
     //             .lean(); 
-    
+
     //         if (!userBookings || userBookings.length === 0) {
     //             return res.status(404).json({ message: 'No bookings found for this user.' });
     //         }
-    
-            
+
+
     //         const formattedBookings = userBookings.map(booking => ({
     //             bookingId: booking._id,
     //             status: booking.status,
@@ -562,8 +710,8 @@ module.exports = {
     //             date: booking.date,
     //             time: booking.time,
     //         }));
-    
-            
+
+
     //         return res.status(200).json({
     //             message: 'Bookings retrieved successfully.',
     //             bookings: formattedBookings,
@@ -573,9 +721,9 @@ module.exports = {
     //         return res.status(500).json({ message: 'Server error', error: error.message });
     //     }
     // }
-    
+
     // ,
-    
+
 
 
 
@@ -654,45 +802,45 @@ module.exports = {
                 })
                 .populate({
                     path: 'timeId',
-                    select: 'time -_id'  // Only select the 'time' field and exclude '_id'
+                    select: 'time -_id'
                 })
                 .populate({
-                    path: 'date',  // Changed from 'BookingDate' to 'date' as per your schema
-                    select: 'date -_id'  // Only select the 'date' field and exclude '_id'
+                    path: 'date',
+                    select: 'date -_id'
                 });
-    
+
             if (!bookings || bookings.length === 0) {
                 return res.status(404).json({ message: 'No bookings found' });
             }
-    
-            // Filter active and canceled bookings
+
+
             const activeBookings = bookings.filter(booking => booking.status !== 'canceled');
             const canceledBookings = bookings.filter(booking => booking.status === 'canceled');
-    
-            // Prepare the booking history response
+
+
             const bookingHistory = {
                 activeBookings,
                 canceledBookings,
             };
-    
+
             return res.status(200).json(bookingHistory);
         } catch (error) {
             console.error('Error fetching booking history:', error);
             return res.status(500).json({ message: 'Error fetching booking history', error: error.message });
         }
     },
-    
+
 
     getBookingById: async (req, res) => {
         try {
             const { bookingId } = req.params;
-    
-            
+
+
             if (!mongoose.Types.ObjectId.isValid(bookingId)) {
                 return res.status(400).json({ message: 'Invalid booking ID.' });
             }
-    
-            
+
+
             const booking = await Booking.findById(bookingId)
                 .populate({
                     path: 'serviceId',
@@ -718,35 +866,35 @@ module.exports = {
                     path: 'serviceProviderId',
                     select: 'name email phone photo'
                 });
-    
+
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
-    
-          
+
+
             let formattedDate = null;
             if (booking.date) {
                 formattedDate = booking.date.date.toISOString().split('T')[0];
             }
-    
-            
-            let serviceProvider = [];
-        if (booking.serviceProviderId) {
-            serviceProvider = [{
-                ...booking.serviceProviderId.toObject(),
-                phone: booking.serviceProviderId.phone.toString()
-            }];
-        }
 
-        return res.status(200).json({
-            message: 'Booking retrieved successfully',
-            booking: {
-                ...booking.toObject(),
-                date: formattedDate,
-                serviceProviderId: serviceProvider 
+
+            let serviceProvider = [];
+            if (booking.serviceProviderId) {
+                serviceProvider = [{
+                    ...booking.serviceProviderId.toObject(),
+                    phone: booking.serviceProviderId.phone.toString()
+                }];
             }
-        });
-    
+
+            return res.status(200).json({
+                message: 'Booking retrieved successfully',
+                booking: {
+                    ...booking.toObject(),
+                    date: formattedDate,
+                    serviceProviderId: serviceProvider
+                }
+            });
+
         } catch (error) {
             console.error('Error retrieving booking:', error);
             return res.status(500).json({ message: 'Error retrieving booking', error });
@@ -756,8 +904,12 @@ module.exports = {
 
     getBookingofServiceProviderById: async (req, res) => {
         try {
+
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const userId = decoded.id;
             const { bookingId } = req.params;
-            const userId = req.user._id;
+
 
             if (!mongoose.Types.ObjectId.isValid(bookingId)) {
                 return res.status(400).json({ message: 'Invalid booking ID.' });
@@ -788,9 +940,9 @@ module.exports = {
                     select: 'date'
                 });
 
-            if (!booking) {
-                return res.status(404).json({ message: 'Booking not found or not accessible by this service provider.' });
-            }
+            // if (!booking) {
+            //     return res.status(404).json({ message: 'Booking not found or not accessible by this service provider.' });
+            // }
 
             let formattedDate = null;
             if (booking.date) {
@@ -817,10 +969,11 @@ module.exports = {
                 .populate('userId')
                 .populate('serviceId', 'name icon')
                 .populate('categoryId', 'name')
-                .populate('addressId', 'street city state zip')
+                .populate('addressId', 'address latitude longitude')
                 .populate('serviceProviderId', 'name')
-                .populate('time', 'time')
-                .populate('date', 'date');
+                .populate('timeId', 'time')
+                .populate('date')
+                .sort({ createdAt: -1 });
 
             if (!bookings || bookings.length === 0) {
                 return res.status(404).json({ message: 'No bookings found' });
@@ -894,20 +1047,228 @@ module.exports = {
                 .populate('categoryId', 'name')
                 .populate('addressId', 'street city state zip')
                 .populate('date', 'date');
-
+    
             if (completedBookings.length === 0) {
-                return res.status(404).json({ message: 'No completed bookings found.' });
+                return res.status(404).json({
+                    success: false,
+                    message: 'No completed bookings found',
+                });
             }
-
+    
+            const formattedBookings = completedBookings.map(booking => ({
+                bookingId: booking._id,
+                serviceProvider: booking.serviceProviderId
+                    ? {
+                        _id: booking.serviceProviderId._id,
+                        name: booking.serviceProviderId.name,
+                        email: booking.serviceProviderId.email,
+                    }
+                    : null,
+                user: booking.userId
+                    ? {
+                        _id: booking.userId._id,
+                        name: booking.userId.name,
+                        email: booking.userId.email,
+                    }
+                    : null,
+                service: booking.serviceId
+                    ? {
+                        _id: booking.serviceId._id,
+                        name: booking.serviceId.name,
+                    }
+                    : null,
+                category: booking.categoryId
+                    ? {
+                        _id: booking.categoryId._id,
+                        name: booking.categoryId.name,
+                    }
+                    : null,
+                address: booking.addressId
+                    ? `${booking.addressId.street}, ${booking.addressId.city}, ${booking.addressId.state} - ${booking.addressId.zip}`
+                    : 'No Address Available',
+                date: moment(booking.date.date).format('YYYY-MM-DD'),
+                status: booking.status,
+            }));
+    
             return res.status(200).json({
-                message: 'Completed bookings fetched successfully.',
-                bookings: completedBookings
+                success: true,
+                message: 'Completed bookings fetched successfully',
+                totalBookings: formattedBookings.length,
+                bookings: formattedBookings,
             });
         } catch (error) {
             console.error('Error in getAllCompletedBookings:', error);
-            return res.status(500).json({ message: 'Server error', error: error.message });
+            return res.status(500).json({
+                success: false,
+                message: 'Server error',
+                error: error.message,
+            });
         }
     }
+    ,
+
+    getBookingCounts: async (req, res) => {
+        try {
+            const today = moment().startOf('day').toDate();
+            const endOfDay = moment().endOf('day').toDate();
+            const now = moment().toDate();
+
+            const completedCount = await Booking.countDocuments({ status: 'completed' });
+
+            const todaysBookingDates = await BookingDate.find({
+                date: { $gte: today, $lte: endOfDay }
+            });
+            const todaysCount = await Booking.countDocuments({
+                date: { $in: todaysBookingDates.map(date => date._id) }
+            });
+
+            const declinedCount = await Booking.countDocuments({ status: 'declined' });
+
+            const upcomingCount = await Booking.countDocuments({
+                $or: [
+                    {
+                        $expr: {
+                            $gte: [
+                                { $ifNull: [{ $dateFromString: { dateString: "$date.date" } }, new Date()] },
+                                now
+                            ]
+                        }
+                    },
+                    {
+                        timeId: { $ne: null },
+                        $expr: {
+                            $gte: [
+                                { $ifNull: [{ $dateFromString: { dateString: "$timeId.time" } }, new Date()] },
+                                now
+                            ]
+                        }
+                    }
+                ]
+            });
+
+            // Construct the response with counts as strings
+            const response = {
+                success: true,
+                counts: {
+                    completed: completedCount.toString(),
+                    today: todaysCount.toString(),
+                    declined: declinedCount.toString(),
+                    upcoming: upcomingCount.toString()
+                }
+            };
+
+            return res.status(200).json(response);
+        } catch (error) {
+            console.error("Error fetching booking counts:", error);
+            return res.status(500).json({ success: false, message: 'Internal Server Error', error: error.message });
+        }
+    },
+
+
+    getUpcomingBookingsForServiceProvider: async (req, res) => {
+        try {
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const serviceProviderId = decoded.id;
+            const now = moment();
+
+            // Fetch bookings with conditions for upcoming dates and times
+            const bookings = await Booking.find({
+                serviceProviderId,
+                $or: [
+                    {
+                        $expr: {
+                            $gte: [
+                                { $ifNull: [{ $dateFromString: { dateString: "$date" } }, new Date()] },
+                                now.toDate()
+                            ]
+                        }
+                    },
+                    {
+                        timeId: { $ne: null },
+                        $expr: {
+                            $gte: [
+                                { $ifNull: [{ $dateFromString: { dateString: "$timeId.time" } }, new Date()] },
+                                now.toDate()
+                            ]
+                        }
+                    }
+                ]
+            })
+                .populate('timeId', 'time')
+                .populate('serviceId', 'name')
+                .populate('userId', 'phone',)
+                .populate('addressId', 'address latitude longitude')
+                .exec();
+
+            // If no bookings are found, respond with a suitable message
+            if (bookings.length === 0) {
+                return res.status(200).json({
+                    success: true,
+                    // totalBookings: 0,
+                    bookings: []
+                });
+            }
+
+            // Format the response
+            const formattedBookings = bookings.map(booking => ({
+                _id: booking._id,
+                timeId: booking.timeId ? {
+                    _id: booking.timeId._id,
+                    time: booking.timeId.time,
+                    id: booking.timeId._id
+                } : null,
+                userId: booking.userId ? {
+                    _id: booking.userId._id,
+                    phone: booking.userId.phone,
+                    name: booking.userId.name
+                } : null,
+                serviceId: booking.serviceId.map(service => ({
+                    _id: service._id,
+                    name: service.name
+                })),
+                categoryId: booking.categoryId ? booking.categoryId.toString() : null,
+                addressId: booking.addressId ? {
+                    _id: booking.addressId._id,
+                    address: booking.addressId.address,
+                    latitude: booking.addressId.latitude,
+                    longitude: booking.addressId.longitude,
+                    id: booking.addressId._id
+                } : null,
+                status: booking.status,
+                date: moment(booking.date).format('YYYY-MM-DD'),
+                paymentStatus: booking.paymentStatus || 'pending',
+                TotalAmount: booking.TotalAmount || null,
+                serviceProviderId: booking.serviceProviderId ? {
+                    _id: booking.serviceProviderId._id,
+                    name: booking.serviceProviderId.name,
+                    status: booking.serviceProviderId.status
+                } : null,
+                icon_path: booking.icon_path || null,
+                id: booking._id,
+                address: booking.addressId
+                    ? `${booking.addressId.address}, Lat: ${booking.addressId.latitude}, Long: ${booking.addressId.longitude}`
+                    : null
+            }));
+
+            // Construct the response
+            const response = {
+                success: true,
+                // totalBookings: formattedBookings.length,
+                bookings: formattedBookings
+            };
+
+            return res.status(200).json(response);
+
+        } catch (error) {
+            console.error("Error fetching upcoming bookings for service provider:", error);
+            return res.status(500).json({ success: false, message: 'Internal Server Error' });
+        }
+    }
+
+
+
+
 
 
 

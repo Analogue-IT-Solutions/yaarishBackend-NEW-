@@ -164,6 +164,7 @@ module.exports = {
 			const user = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = user.id;
 
+
 			// Fetch user data and map currency
 			const userdata = await User.findById(userId).populate('country_id');
 			if (!userdata) {
