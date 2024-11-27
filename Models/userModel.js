@@ -36,12 +36,6 @@ const UserSchema = new mongoose.Schema({
     long: { type: String, required: false },
     aadhar_no: { type: String, required: false, default: "" },
     passport_no: { type: String, required: false, default: "" },
-    pin_1: { type: Number, required: false },
-    pin_2: { type: Number, required: false },
-    pin_3: { type: Number, required: false },
-    pin_3: { type: Number, required: false },
-    pin_4: { type: Number, required: false },
-    pin_5: { type: Number, required: false },
     categories: [{ type: String }],
     pin_codes: [{ type: String, required: false }],
     drivers_license_no: { type: String, required: false, default: "" },
@@ -54,7 +48,9 @@ const UserSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Service'
     }],
-    fcm_tokens: [{ type: String }],
+    fcm_tokens: [{ type: String,
+        required : false
+     }],
 
 }, {
     timestamps: true

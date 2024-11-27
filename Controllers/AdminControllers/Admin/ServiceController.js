@@ -1,6 +1,7 @@
 const Service = require("../../../Models/Service.js");
 const Category = require("../../../Models/categoriesModel.js");
 const AWS = require('aws-sdk');
+const { uploadFile, deleteFile } = require("../../../middleware/awsMiddleware.js");
 const { UniqueString } = require('unique-string-generator');
 
 AWS.config.update({
@@ -31,40 +32,39 @@ module.exports = {
 	// },
 
 
-	
+
 	addService: async (req, res) => {
 		try {
-			const { name, category, preference } = req.body;
-			const servicePicture = req.files ? req.files.servicePicture : null;
 
+			const { name, category, preference } = req.body;
+			const servicePicture = req.files ? req.files.servicePicture : null
 			const categoryExists = await Category.findById(category);
-        if (!categoryExists) {
-            req.flash("error", "Invalid category provided");
-            return res.redirect("/admin/service");
-        }
-	
+			if (!categoryExists) {
+				req.flash("error", "Invalid category provided");
+				return res.redirect(`/admin/category/${category}`);
+			}
 			if (!servicePicture) {
 				req.flash("error", "Pic is required");
-				return res.redirect("/admin/service");
+				return res.redirect(`/admin/category/${category}`);
 			}
-	
+
 			const picturePicturePath = await uploadFile(servicePicture, "test-bucket-jonnas", "service");
 			if (!picturePicturePath) {
 				req.flash("error", "Invalid picture while uploading");
-				return res.redirect("/admin/service");
+				return res.redirect(`/admin/category/${category}`);
 			}
-	
-			
+
+
 			await Service.create({
 				name: name,
-				category: category,  
-				preference: preference || false,  
+				category: category,
+				preference: preference || false,
 				icon_path: picturePicturePath,
 				status: 'Active'
 			});
-	
+
 			req.flash("success", "Service and image uploaded successfully");
-			return res.redirect("/admin/service");
+			return res.redirect(`/admin/category/${category}`);
 		} catch (error) {
 			console.log(error);
 			req.flash("error", "Internal server error");
@@ -72,93 +72,99 @@ module.exports = {
 		}
 	},
 
+	getServices: async (req, res) => {
+		try {
+			const services = await Service.find();
+			return res.status(200).json({ services });
+		} catch (error) {
+			console.log(error);
+			return res.status(500).json({ message: "Internal server error" });
+		}
+	},
+
 	update: async (req, res) => {
 		try {
 			const serviceId = req.params.id;
-			const { name } = req.body;  
-			const serviceIcon = req.files ? req.files.iconFile : null;
-	
+			const { name, category } = req.body;
+			const serviceIcon = req.files ? req.files.servicePicture : null;
+			const categoryExists = await Category.findById(category);
+			if (!categoryExists) {
+				req.flash("error", "Invalid category provided");
+				return res.redirect(`/admin/category/${category}`);
+			}
 			if (!serviceId) {
 				req.flash('error', "Invalid service Id");
-				return res.redirect('/admin/service');
+				return res.redirect(`/admin/category/${category}`);
 			}
-	
+
 			const service = await Service.findById(serviceId);
-	
+
 			if (!service) {
 				req.flash('error', "Service not found");
-				return res.redirect('/admin/service');
+				return res.redirect(`/admin/category/${category}`);
 			}
-	
-			
+
+
 			if (name) {
 				service.name = name;
 			}
-	
-			
+
+
 			if (serviceIcon) {
-				const extension = serviceIcon.name.split('.').pop();
-				const timestamp = Date.now();
-				const filename = `Services/${timestamp}_${serviceIcon.name.replace(/[^a-zA-Z0-9]/g, '_')}.${extension}`;
-				const fileContent = serviceIcon.data;
-	
-				
-				if (service.icon_path) {
-					const oldIconKey = service.icon_path.split('/').pop(); 
-					const deleteParams = {
-						Bucket: 'test-bucket-jonnas',
-						Key: oldIconKey
-					};
-					await s3.deleteObject(deleteParams).promise();
-				}
-	
-			
-				const uploadParams = {
-					Bucket: 'test-bucket-jonnas',
-					Key: filename,
-					Body: fileContent,
-					ContentType: serviceIcon.mimetype,
-				};
-				const uploadResponse = await s3.upload(uploadParams).promise();
-	
-				
-				service.icon_path = uploadResponse.Location; 
+				await deleteFile(service.icon, "test-bucket-jonnas", "service");
+				const picturePicturePath = await uploadFile(serviceIcon, "test-bucket-jonnas", "category");
+				service.icon = picturePicturePath;
 			}
-	
-			
+
 			await service.save();
-	
+
+
+
 			req.flash('success', "Service updated successfully");
-			return res.redirect('/admin/service');
-	
+			return res.redirect(`/admin/category/${category}`);
+
 		} catch (error) {
 			console.log("Error in update service:", error);
 			req.flash("error", "Internal server error");
-			return res.redirect("/admin/service");
+			return res.redirect(`/admin/category/${category}`);
 		}
 	},
 
 	delete: async (req, res) => {
 		try {
-			const id = req.params.id;
-			const service = await Service.findById(id);
-			if (!service) {
-				req.flash("error", "service not found");
-				return res.redirect("/admin/service");
+			const serviceId = req.params.id;
+			
+
+			if (!serviceId) {
+				req.flash("error", "Invalid Service ID");
+				return res.redirect('admin/service');
 			}
-			const deleteParams = {
-				Bucket: "test-bucket-jonnas",
-				Key: service.icon_path
-			};
-			await s3.deleteObject(deleteParams).promise();
-			await Service.findByIdAndDelete(id);
+
+			const service = await Service.findById(serviceId);
+
+			if (!service) {
+				req.flash("error", "Category not found");
+				return res.redirect('admin/service');
+			}
+
+			if (service.icon) {
+				const deleteParams = {
+					Bucket: "test-bucket-jonnas",
+					Key: service.icon.split('/').pop()
+				};
+
+				await s3.deleteObject(deleteParams).promise();
+			}
+
+			await Service.findByIdAndDelete(serviceId);
+
 			req.flash("success", "service successfully deleted");
-			return res.redirect("/admin/service");
+			return res.redirect('admin/service');
 
 		} catch (error) {
 			//console.log(error);
 			req.flash("error", "Internal server error");
-			return res.redirect("/admin/service");
+			return res.redirect('admin/service');
 		}
 	}
 

@@ -2,6 +2,17 @@
 <title>Booking Details</title>
 {{!-- <div class="alert-success">{{success}}</div>
 <div class="alert-danger">{{error}}</div> --}}
+<style>
+    .email-text {
+        word-wrap: break-word;
+        /* Break long email into multiple lines */
+        white-space: normal;
+        /* Allow text to break and wrap as needed */
+        margin-top: 5px;
+        /* Add a small margin to separate from the label */
+        overflow-wrap: break-word;
+    }
+</style>
 <section class="content">
     <div class="container-fluid">
         <div class="row pb-2 pr-2 pl-2">
@@ -12,14 +23,9 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
-                        <div class="text-center">
-                            {{!-- <img class="profile-Booking-img img-fluid img-box" src="{{Booking.image}}"
-                                alt="Booking image">
-                            --}}
-                        </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
                                 <b>Service Provider Name</b>
@@ -29,7 +35,7 @@
                             </li>
                             <li class="list-group-item">
                                 <b>Service Provider Email</b>
-                                <p class="float-right">
+                                <p class="email-text">
                                     {{ServiceProvider.email}}
                                 </p>
                             </li>
@@ -86,7 +92,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-6">
+            <div class="col-md-8">
                 <div class="card">
                     <div class="card-header p-6">
                     </div><!-- /.card-header -->
@@ -98,7 +104,7 @@
                                 <thead>
                                     <tr>
                                         <th>S No.</th>
-                                        <th>Service Name</th>
+                                        <th>Services</th>
                                     </tr>
                                 </thead>
                                 <tbody>

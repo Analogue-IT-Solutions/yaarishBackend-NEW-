@@ -304,8 +304,8 @@ module.exports = {
             const currentTime = new Date();
             console.log('Current Time:', currentTime);
 
-            // Add 2 hours to the current time to define the cancel threshold
-            const cancelThreshold = new Date(currentTime.getTime() + 120 * 60 * 1000);  // 2 hours later
+            
+            const cancelThreshold = new Date(currentTime.getTime() + 120 * 60 * 1000); 
             console.log('Cancel Threshold:', cancelThreshold);
 
             const bookingDateTime = new Date(booking.date.date);
@@ -315,14 +315,14 @@ module.exports = {
             bookingDateTime.setMinutes(minute);
             console.log('Booking Date and Time:', bookingDateTime);
 
-            // Compare booking time with cancel threshold
+           
             if (bookingDateTime <= cancelThreshold) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
                 });
             }
 
-            // Proceed with cancellation
+           
             booking.status = 'canceled';
             await booking.save();
 

@@ -1,5 +1,6 @@
 // const Setting = require("../../Models/Se");
 const Country = require("../../Models/Country.js");
+const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const AWS = require('aws-sdk');
 const { UniqueString } = require('unique-string-generator');
 
@@ -28,124 +29,85 @@ module.exports = {
     },
 
 
-   
+
     addCountry: async (req, res) => {
         try {
             const { name, code } = req.body;
-            const iconFile = req.files?.iconFile;
-            if (!iconFile) {
-                req.flash("error", "No icon file provided.");
+
+            const countryPicture = req.files ? req.files.countryPicture : null;
+            console.log(req.files)
+            if (!countryPicture) {
+                req.flash("error", "pic is required");
                 return res.redirect('/admin/country');
             }
-    
-            const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-            const originalExtension = iconFile.name.split('.').pop().toLowerCase();
-    
-            if (!allowedExtensions.includes(originalExtension)) {
-                req.flash("error", "Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.");
-                return res.redirect('/admin/country');
+            const picturePicturePath = await uploadFile(countryPicture, "test-bucket-jonnas", "country");
+            if (!picturePicturePath) {
+                req.flash("error", "Invalid picture while uploading");
+                return res.redirect("/admin/country");
             }
-    
-            const timestamp = Date.now();
-            const safeFileName = iconFile.name.replace(/[^a-zA-Z0-9]/g, '_');
-            const filename = `countries/${timestamp}_${safeFileName}.${originalExtension}`;
-    
-            const uploadParams = {
-                Bucket: "test-bucket-jonnas",
-                Key: filename,
-                Body: iconFile.data,
-                ContentType: iconFile.mimetype,
-            };
-    
-            const s3Response = await s3.upload(uploadParams).promise();
-            //console.log("S3 Upload Response:", s3Response);
-    
-            const country = await Country.create({
-                name,
-                code,
-                icon: s3Response.Location, 
-                classification: code === "+91" ? "A" : "B"
-            });
-    
-            if (!country) {
-                req.flash("error", "Error while creating country");
-                return res.redirect('/admin/country');
-            }
-    
-            req.flash("success", "Country added successfully");
-            return res.redirect('/admin/country');
-        } catch (error) {
-            //console.log("Error in addCountry:", error);
-            req.flash("error", "Internal server error");
+
+            await Country.create({ name: name, code, icon: picturePicturePath, status: 'Active' });
+            req.flash("success", "country and image uploaded successfully");
             return res.redirect("/admin/country");
+
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
         }
     },
-    
-    
-    
 
-    
+    getcountries: async (req, res) => {
+        try {
+            const countries = await Country.find();
+            return res.status(200).json({ countries });
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+    },
+
+
+
+
 
     update: async (req, res) => {
         try {
             const countryId = req.params.id;
             const { name, code } = req.body;
-            const countryIcon = req.files ? req.files.iconFile : null;
-    
+            const countryPicture = req.files ? req.files.countryPicture : null;
+
             if (!countryId) {
                 req.flash("error", "Invalid country Id");
                 return res.redirect("/admin/country");
             }
-    
+
             const country = await Country.findById(countryId);
             if (!country) {
                 req.flash("error", "Country not found");
                 return res.redirect('/admin/country');
             }
-    
+
             country.name = name || country.name;
             country.code = code || country.code;
-    
-            let filename = country.icon;
-    
-            if (countryIcon) {
-                const allowedExtensions = ['jpg', 'jpeg', 'png', 'gif'];
-                const originalExtension = countryIcon.name.split('.').pop().toLowerCase();
-    
-                if (!allowedExtensions.includes(originalExtension)) {
-                    req.flash("error", "Invalid file type. Only JPG, JPEG, PNG, and GIF are allowed.");
-                    return res.redirect('/admin/country');
-                }
-    
-                const timestamp = Date.now();
-                const safeFileName = countryIcon.name.replace(/[^a-zA-Z0-9]/g, '_');
-                filename = `countries/${timestamp}_${safeFileName}.${originalExtension}`;
-    
-                if (country.icon) {
-                    const deleteParams = {
-                        Bucket: "test-bucket-jonnas",
-                        Key: country.icon,
-                    };
-                    await s3.deleteObject(deleteParams).promise();
-                }
-    
-                const uploadParams = {
-                    Bucket: "test-bucket-jonnas",
-                    Key: filename,
-                    Body: countryIcon.data,
-                    ContentType: countryIcon.mimetype,
-                };
-    
-                await s3.upload(uploadParams).promise();
-            }
-    
-            country.icon = filename;
+
+
+            if (countryPicture) {
+				await deleteFile(country.icon, "test-bucket-jonnas", "country");
+				const picturePicturePath = await uploadFile(countryPicture, "test-bucket-jonnas", "country");
+				country.icon = picturePicturePath;
+			}
+
+
+               
+
+        
             await country.save();
-    
+
             req.flash("success", "Country updated successfully");
             return res.redirect('/admin/country');
         } catch (error) {
-            //console.log("Error in updateCountry:", error);
+            console.log("Error in updateCountry:", error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/country");
         }
@@ -154,57 +116,33 @@ module.exports = {
 
     delete: async (req, res) => {
         try {
-            const id = req.params.id;
+            const countryId = req.params.id;
 
 
-            const country = await Country.findById(id);
-
+            if (!countryId) {
+				req.flash("error", "Invalid country ID");
+				return res.redirect("/admin/country");
+			}
+            
+            const country = await Country.findById(countryId);
+            
             if (!country) {
                 req.flash("error", "Country not found");
                 return res.redirect("/admin/country");
             }
 
-            let filename = country.icon;
+            
+            if (country.icon) {
+				const deleteParams = {
+					Bucket: "test-bucket-jonnas",
+					Key: country.icon.split('/').pop()
+				};
+				await s3.deleteObject(deleteParams).promise();
+			}
 
+            await Country.findByIdAndDelete(countryId);
 
-            if (req.files && req.files.iconFile) {
-                const iconFile = req.files.iconFile;
-                const extension = iconFile.name.split('.').pop();
-                filename = `${Date.now()}.${extension}`;
-                const fileContent = iconFile.data;
-
-
-                const deleteParams = {
-                    Bucket: "test-bucket-jonnas",
-                    Key: country.icon
-                };
-                await s3.deleteObject(deleteParams).promise();
-
-
-                const uploadParams = {
-                    Bucket: "test-bucket-jonnas",
-                    Key: filename,
-                    Body: fileContent,
-                    ContentType: iconFile.mimetype
-                };
-                await s3.upload(uploadParams).promise();
-
-
-                country.icon = filename;
-                await country.save();
-            }
-
-
-            await Country.findByIdAndDelete(id);
-
-
-            if (!req.files || !req.files.iconFile) {
-                const deleteParams = {
-                    Bucket: "test-bucket-jonnas",
-                    Key: country.icon
-                };
-                await s3.deleteObject(deleteParams).promise();
-            }
+		
 
             req.flash("success", "Country successfully deleted");
             return res.redirect("/admin/country");

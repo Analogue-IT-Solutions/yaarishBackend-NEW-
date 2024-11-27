@@ -14,7 +14,11 @@ const AddressSchema = new mongoose.Schema({
     longitude : {
         type : String,
         required : false
-    }
+    },
+
+    
+
+
 });
 
 // AddressSchema.virtual('user', {

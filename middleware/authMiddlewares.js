@@ -3,42 +3,49 @@ const User = require('../Models/userModel');
 
 
 const auth = async (req, res, next) => {
-  try {
-      const authHeader = req.headers.authorization;
+    try {
+        const authHeader = req.headers.authorization;
 
-     
-      if (!authHeader || !authHeader.startsWith("Bearer ")) {
-          return res.status(400).json({ message: "Bearer token required" });
-      }
 
-      const token = authHeader.split(' ')[1];
+        if (!authHeader || !authHeader.startsWith("Bearer ")) {
+            return res.status(400).json({ message: "Bearer token required" });
+        }
 
-      if (!token) {
-          return res.status(400).json({ message: "Token not found" });
-      }
+        const token = authHeader.split(' ')[1];
 
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        if (!token) {
+            return res.status(400).json({ message: "Token not found" });
+        }
 
-      if (!decoded) {
-          return res.status(403).json({ message: "Invalid Token" });
-      }
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
-      const decodedId = decoded.id;
+        if (!decoded) {
+            return res.status(403).json({ message: "Invalid Token" });
+        }
 
-      const userExists = await User.findById(decodedId);
-      if (!userExists) {
-          return res.status(401).json({ message: "User not found" });
-      }
+        const decodedId = decoded.id;
 
-      
-      req.session.user = userExists;
+        const userExists = await User.findById(decodedId);
+        if (!userExists) {
+            return res.status(401).json({ message: "User not found" });
+        }
+        if (!userExists.authToken) {
+            return res.status(401).json({ message: "Please Login" });
+        }
+        if (userExists.authToken !== token) {
+            userExists.authToken = null;
+            await userExists.save();
+            return res.status(401).json({ message: "You are logged in another device" });
+        }
 
-      next();
-  } catch (error) {
-      
-      console.error("Authentication error:", error.message);
-      return res.status(500).json({ message: "Invalid Token" });
-  }
+        req.session.user = userExists;
+
+        next();
+    } catch (error) {
+
+        console.error("Authentication error:", error.message);
+        return res.status(500).json({ message: "Invalid Token" });
+    }
 }
 
 

@@ -11,7 +11,7 @@ const { sendOTP } = require('../../middleware/smsotp.js');
 // const { body } = require('express-validator');
 const mongoose = require('mongoose');
 const AWS = require('aws-sdk');
-const { initializeFirebase, createFCMPayload } = require('../../utilis/fcmService');
+
 // var serviceAccount = require('../fcm2.json');
 const bcrypt = require("bcryptjs");
 
@@ -87,7 +87,7 @@ module.exports = {
 				return res.status(400).json({ errors: errors.array() });
 			}
 
-			const { role, name, email, phone, country_id, fcm_token, icon, activeRole } = req.body;
+			const { role, name, email, phone, country_id, fcm_tokens, icon, activeRole } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
 
@@ -104,10 +104,13 @@ module.exports = {
 					status: 'Pending',
 					otp_status: 'Sent',
 					activeRole,
-					fcm_tokens: fcm_token ? [fcm_token] : [],
+					fcm_tokens,
 				});
+				await newUser.save
 
 				const token = generateToken(newUser._id);
+				newUser.authToken = token;
+
 
 				return res.status(200).json({
 					message: "Registration Successful",
@@ -115,7 +118,10 @@ module.exports = {
 					userId: newUser._id,
 					activeRole,
 					country_id: newUser.country_id,
+					fcm_tokens
 				});
+
+
 			} else {
 				return res.status(400).json({ message: "User already registered" });
 			}
@@ -198,25 +204,24 @@ module.exports = {
 			const { otp, phone } = req.body;
 			console.log(otp, phone);
 
-			// Find user by phone number
+			
 			const user = await User.findOne({ phone });
 
-			// Check if user exists
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
 
-			// Validate the OTP
 			if (user.otp !== otp) {
 				return res.status(400).json({ message: "Invalid OTP" });
 			}
 			const userName = user.name
 
 
-			// Generate the token (assuming generateToken is a function you've defined elsewhere)
+			
 			const token = generateToken(user._id, user.role);
+			user.authToken = token;
 
-			// Send success response with token
+			
 			return res.status(200).json({ message: "Login successful", token, userName });
 		} catch (error) {
 			console.error('Error during login:', error.message);
@@ -348,7 +353,7 @@ module.exports = {
 
 	verify_otp: async (req, res) => {
 		try {
-			// Validate OTP input
+			
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
 				.run(req);
@@ -358,7 +363,7 @@ module.exports = {
 				return res.status(400).json({ errors: errors.array() });
 			}
 
-			// Extract and verify token
+			
 			if (!req.headers.authorization) {
 				return res.status(401).json({ error: 'Authorization header missing' });
 			}
@@ -371,7 +376,7 @@ module.exports = {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
 
-			// Fetch user and associated phone
+			
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
@@ -386,7 +391,7 @@ module.exports = {
 			}
 			user.otp_status = 'Verified';
 			await user.save();
-			// Respond success
+			
 			return res.status(200).json({
 				message: "OTP Verified",
 				userName: user.name,
@@ -554,10 +559,24 @@ module.exports = {
 		}
 	},
 
-	logout: async (req, res) => {
-
-		return res.send(200, 'Log out from your local by deleting token');
-	},
+	logout:  async (req, res) => {
+        try {
+            const userId = req.session.user._id;
+            if (!userId) {
+                return res.status(400).json({ message: "Invalid user Id" });
+            }
+            const userExists = await User.findById(userId);
+            if (!userExists) {
+                return res.status(400).json({ message: "Invalid user details" });
+            }
+            userExists.authToken = null;
+            await userExists.save();
+            return res.status(200).json({ message: "Logout successfully" });
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+    },
 	getTermsAndConditions: async (req, res) => {
 		try {
 			const terms = await termsAndConditions.findOne();

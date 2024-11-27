@@ -321,11 +321,12 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
-    oneUser: async (req, res) => {
+    oneUser: async (req, res) => { 
         try {
             const userId = req.params.id;
             const user = await User.findById(userId);
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
+            
             //console.log(bookings);
             if (!user) {
                 req.flash("error", "User not found");
@@ -343,10 +344,12 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
+
+    
     service_provider: async (req, res) => {
         try {
             const service_provider = await User.find({ role: 'service_provider' });
-            // //console.log(users)
+             //console.log(users)
 
             return res.render("serviceProvider", {
                 allUser: service_provider,

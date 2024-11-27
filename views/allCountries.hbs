@@ -37,7 +37,7 @@
                                     <tr class="odd">
                                         <td>{{inc @index}}</td>
                                          <td>{{this.name}}</td>
-                                         <td><img width="20%" height="20%" src="{{this.icon}}" alt=""></td>
+                                         <td><img width="50" height="50" src="{{this.icon}}" alt=""></td>
                                         <td>{{this.code}}</td>
                                         <td>{{this.status}}</td>
                                         <td>
@@ -95,7 +95,8 @@
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
-                    <input type="file" class="form-control" name="iconFile" placeholder="file" required>
+                    <input type="file" class="form-control" name="countryPicture" placeholder="file" required>
+                      <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                     <div>
                         <label for="">Status</label>
                         <select name="Status" class="form-control">
@@ -132,7 +133,7 @@
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
-                    <input type="file" class="form-control" name="iconFile" placeholder="Country code">
+                    <input type="file" class="form-control" name="countryPicture" placeholder="Country code">
                 </div>
                 <div class="modal-body">
                     <label for="status">Status</label>
@@ -144,7 +145,9 @@
                 <div class="modal-body">
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success">Update</button>
+                   <button type="submit" class="btn btn-success"
+                        style="background-color: rgb(0, 0, 0); color:white">Update Country
+                    </button>
                 </div>
             </form>
         </div>
