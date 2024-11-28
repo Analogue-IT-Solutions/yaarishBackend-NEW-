@@ -18,7 +18,6 @@ const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 
 const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
 
-// Connection to the Database
 connectDatabase();
 
 const app = express();
