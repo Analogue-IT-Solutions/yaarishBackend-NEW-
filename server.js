@@ -15,7 +15,6 @@ const UserRoutes = require('./routes/UserRoutes.js');
 const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter.js");
 const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 
-// const PaymentRoutes = require('./routes/paymentRoutes/paymentRoutes.js');
 
 const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
 // const isAuthenticated = require("./middleware/authMiddleware.js");
