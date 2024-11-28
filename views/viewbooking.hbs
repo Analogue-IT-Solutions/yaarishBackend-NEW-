@@ -3,14 +3,29 @@
 {{!-- <div class="alert-success">{{success}}</div>
 <div class="alert-danger">{{error}}</div> --}}
 <style>
+    .email-container {
+        display: flex;
+        justify-content: flex-end;
+        /* Align content to the right */
+        flex-wrap: wrap;
+        /* Allow content to wrap to the next line */
+    }
+
     .email-text {
         word-wrap: break-word;
-        /* Break long email into multiple lines */
         white-space: normal;
-        /* Allow text to break and wrap as needed */
         margin-top: 5px;
-        /* Add a small margin to separate from the label */
         overflow-wrap: break-word;
+        /* Ensure it breaks anywhere in long text */
+        font-size: 14px;
+        text-align: right;
+        /* Align text within the container to the right */
+    }
+
+    /* Optional styling for better readability */
+    .email-container b {
+        margin-right: auto;
+        /* Keep the label on the left */
     }
 </style>
 <section class="content">
@@ -28,68 +43,64 @@
                     <div class="card-body box-profile">
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
-                                <b>Service Provider Name</b>
-                                <p class="float-right">
-                                    {{#if ServiceProvider.name}}{{ServiceProvider.name}}{{else}}-{{/if}}
-                                </p>
-                            </li>
-
-
-                            <li class="list-group-item">
                                 <b>Service Provider Email</b>
-                                <p class="email-text">
-                                    {{ServiceProvider.email}}
-                                </p>
+                                <div class="email-container">
+                                    <p class="email-text">
+                                        {{#if ServiceProvider.email}}{{ServiceProvider.email}}{{else}}--------{{/if}}
+                                    </p>
+                                </div>
                             </li>
+
                             <li class="list-group-item">
                                 <b>Service Provider Phone</b>
                                 <p class="float-right">
-                                    {{ServiceProvider.phone}}
+                                    {{#if ServiceProvider.phone}}{{ServiceProvider.phone}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                             <li class="list-group-item">
                                 <b>User Name</b>
                                 <p class="float-right">
-                                    {{User.name}}
+                                    {{#if User.name}}{{User.name}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                             <li class="list-group-item">
                                 <b>User Email</b>
                                 <p class="float-right">
-                                    {{User.email}}
+                                    {{#if User.email}}{{User.email}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                             <li class="list-group-item">
                                 <b>User Phone</b>
                                 <p class="float-right">
-                                    {{User.phone}}
+                                    {{#if User.phone}}{{User.phone}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                             <li class="list-group-item">
                                 <b>Category</b>
                                 <p class="float-right">
-                                    {{Category.name}}
+                                    {{#if Category.name}}{{Category.name}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                             <li class="list-group-item">
                                 <b>Service Date</b>
                                 <p class="float-right">
-                                    {{formatDate Date.date "YYYY-MM-DD"}}
+                                    {{#if Date.date}}{{formatDate Date.date "YYYY-MM-DD"}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                             <li class="list-group-item">
                                 <b>Status</b>
                                 <p class="float-right">
-                                    {{Status}}
+                                    {{#if Status}}{{Status}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                             <li class="list-group-item">
                                 <b>Payment Status</b>
                                 <p class="float-right">
-                                    {{PaymentStatus}}
+                                    {{#if PaymentStatus}}{{PaymentStatus}}{{else}}--------{{/if}}
                                 </p>
                             </li>
                         </ul>
+
 
                     </div>
                 </div>
@@ -134,17 +145,16 @@
     function subCategory() {
         var category = document.getElementById('category').value;
 
-        // Clear previous subcategory options
         var subcategoryDropdown = document.getElementById('subcategory');
         subcategoryDropdown.innerHTML = '<option value="" disabled selected>Select Booking Sub-Category</option>';
 
         var baseUrl = window.location.origin;
 
-        // Make an API call to fetch subcategories based on the selected category
+
         fetch(`${baseUrl}/api/city/subcategories/${category}`)
             .then(response => response.json())
             .then(data => {
-                // Populate the subcategory dropdown with the fetched subcategories
+
                 data1 = data
                 data.forEach(subcategory => {
                     var option = document.createElement('option');

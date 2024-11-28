@@ -360,7 +360,7 @@ module.exports = {
             const user = await User.findById(userId).populate('country_id');
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 
-            //console.log(bookings);
+            // console.log(user);
             if (!user) {
                 req.flash("error", "User not found");
                 return res.redirect("/admin/User");

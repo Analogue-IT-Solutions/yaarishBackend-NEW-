@@ -96,7 +96,7 @@
                                         <div class="form-group">
                                             <label class="col-form-label">Phone</label>
                                             <input type="text" class="form-control" name="name" readonly
-                                                value="{{User.country_id}} {{User.phone}}" placeholder="Phone Number">
+                                                value="{{User.country_id.code}} - {{User.phone}}" placeholder="Phone Number">
                                         </div>
                                     </div>
                                     <div class="col-md-4">
@@ -106,20 +106,13 @@
                                                 value="{{User.role}}" placeholder="role">
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Categories</label>
-                                            <input type="categories" class="form-control" name="name" readonly
-                                                value="{{User.aadhar_no}}" placeholder="categories">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="form-group">
                                         <label class="col-form-label">Country</label>
                                         <input type="country" class="form-control" name="name" readonly
-                                            value="{{User.country_id}}" placeholder="country">
+                                            value="{{User.country_id.name}}" placeholder="country">
                                     </div>
+                                </div>
                                 </div>
 
                             </div>

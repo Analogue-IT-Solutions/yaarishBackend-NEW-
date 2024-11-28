@@ -52,16 +52,16 @@
                                     {{#each allBooking}}
                                     <tr class="odd" data-status="{{this.status}}">
                                         <td>{{inc @index}}</td>
-                                        <td>{{#if this.categoryId.name}}{{this.categoryId.name}}{{else}}-{{/if}}</td>
+                                        <td>{{#if this.categoryId.name}}{{this.categoryId.name}}{{else}}----------{{/if}}</td>
                                         <td>{{this.status}}</td>
                                         <td>{{#if this.date.date}}{{formatDate this.date.date
-                                            "YYYY-MM-DD"}}{{else}}-{{/if}}</td>
+                                            "YYYY-MM-DD"}}{{else}}----------{{/if}}</td>
                                         <td>{{this.paymentStatus}}</td>
                                         <td>{{#if
-                                            this.serviceProviderId.name}}{{this.serviceProviderId.name}}{{else}}-{{/if}}
+                                            this.serviceProviderId.name}}{{this.serviceProviderId.name}}{{else}}----------{{/if}}
                                         </td>
                                         <td>{{#if
-                                            this.serviceProviderId.phone}}{{this.serviceProviderId.phone}}{{else}}-{{/if}}
+                                            this.serviceProviderId.phone}}{{this.serviceProviderId.phone}}{{else}}----------{{/if}}
                                         </td>
 
                                         <td>

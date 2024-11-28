@@ -1,4 +1,8 @@
 {{>header}}
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@17.0.13/build/css/intlTelInput.min.css">
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@17.0.13/build/js/intlTelInput.min.js"></script>
+
 <title>Admins</title>
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
@@ -72,20 +76,40 @@
       <form action="/admin/store-Admin" method="post" enctype="multipart/form-data">
         <div class="modal-body">
           <label for="">Name</label>
-          <input type="text" class="form-control" name="name" placeholder="First Name" required>
+          <input type="text" class="form-control" name="name" placeholder="First Name" required maxlength="30"
+            minlength="3">
         </div>
         <div class="modal-body">
           <label for="">Email</label>
-          <input type="text" class="form-control" name="email" placeholder="Email" required>
+          <input type="text" class="form-control" name="email" placeholder="Email" required maxlength="50">
         </div>
         <div class="modal-body">
-          <label for="">Mobile</label>
-          <input type="text" class="form-control" name="phone" placeholder="Mobile Number" required>
+          <label for="phone">Mobile</label>
+          <div class="input-group">
+            <!-- Country Code Dropdown -->
+            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
+              value="{{User.phone}}" required>
+          </div>
         </div>
+
+        <script>
+
+          var input = document.querySelector("#phone");
+          var iti = window.intlTelInput(input, {
+            initialCountry: "auto",
+            separateDialCode: true,
+            preferredCountries: ['us', 'gb', 'ca'],
+          });
+        </script>
+
         <div class="modal-body">
           <label for="">Password</label>
-          <input type="password" class="form-control" name="password" placeholder="Enter Paasword here" required>
+          <input type="password" class="form-control" name="password" placeholder="Enter Password here" required
+            minlength="8" maxlength="10"
+            pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,10}$"
+            title="Password must be 8-10 characters long, include at least one uppercase letter, one lowercase letter, one number, and one special character.">
         </div>
+
 
         <div class="modal-body">
           <label for="">Confirm Password</label>
