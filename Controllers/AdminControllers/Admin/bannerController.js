@@ -47,6 +47,7 @@ module.exports = {
 
 
     uploadImageToS3: async (req, res) => {
+        console.log(req.body)
         try {
             const bannerFile = req.files?.bannerPicture;
             if (!bannerFile) {

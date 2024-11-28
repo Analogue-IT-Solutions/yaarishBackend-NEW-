@@ -28,6 +28,10 @@ module.exports = {
                 req.flash("error", "You dont have admin access");
                 return res.redirect(("/auth/login"));
             }
+            if (adminExists.status === "Inactive") {
+                req.flash("error", "Your account is freezed");
+                return res.redirect(("/auth/login"));
+            }
             const matchedPassword = await bcrypt.compare(password, adminExists.password);
             if (!matchedPassword) {
                 req.flash("error", "Password is wrong");

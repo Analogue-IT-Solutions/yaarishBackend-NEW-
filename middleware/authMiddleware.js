@@ -1,6 +1,11 @@
 const User = require("../Models/userModel");
 const jwt = require("jsonwebtoken");
 
+
+
+
+
+
 exports.bindUserWithRequest = () => {
     return async (req, res, next) => {
         if (!req.session.isLoggedIn) {
@@ -25,9 +30,9 @@ exports.isAuthenticated = async (req, res, next) => {
     if (!req.session.isLoggedIn) {
         return res.redirect('/auth/login')
     }
-    const user = await User.findOne({_id:req.session.user._id,isAdmin:false});
-    if(!user){
-    return res.redirect('/admin/dashboard');
+    const user = await User.findOne({ _id: req.session.user._id, isAdmin: false });
+    if (!user) {
+        return res.redirect('/admin/dashboard');
     }
     next();
 }
@@ -40,10 +45,13 @@ exports.isAdmin = async (req, res, next) => {
     if (!admin) {
         req.flash("error", "Unauthorized user...");
         return res.redirect("/auth/login");
-    } else {
-        req.session.admin = admin;
-        next();
     }
+    if (admin.status === "Inactive") {
+        req.flash("error", "Your account is freezed");
+        return res.redirect(("/auth/login"));
+    }
+    req.session.admin = admin;
+    next();
 }
 
 exports.isUnAuthenticated = async (req, res, next) => {
@@ -61,15 +69,17 @@ exports.isUnAuthenticated = async (req, res, next) => {
 exports.generateToken = (user) => {
     const secretKey = process.env.JWT_SECRET;
     //console.log(secretKey);
-    
+
     if (!secretKey) {
         throw new Error('JWT secret key is not defined');
     }
-    
+
     return jwt.sign(
-        { id: user._id,
-         email: user.email,
-         activeRole: user.activeRole },
+        {
+            id: user._id,
+            email: user.email,
+            activeRole: user.activeRole
+        },
         secretKey,
         { expiresIn: '60d' }
     );

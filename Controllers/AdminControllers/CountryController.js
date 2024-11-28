@@ -32,6 +32,24 @@ module.exports = {
 
     addCountry: async (req, res) => {
         try {
+            await body('name')
+            .notEmpty().withMessage('Country name is required')
+            .isLength({ min: 2 }).withMessage('Country name must be at least 2 characters long')
+            .run(req);
+
+            await body('code')
+            .notEmpty().withMessage('Country code is required')
+            .isLength({ min: 2, max: 3 }).withMessage('Country code must be 2-3 characters long')
+            .matches(/^[A-Za-z]+$/).withMessage('Country code must contain only alphabetic characters')
+            .run(req);
+        
+
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            req.flash("error", errors.array().map(err => err.msg).join(', '));
+            return res.redirect('/admin/country');
+        }
+
             const { name, code } = req.body;
 
             const countryPicture = req.files ? req.files.countryPicture : null;

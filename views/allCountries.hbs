@@ -1,9 +1,29 @@
 {{>header}}
+  <style>
+    /* For Webkit browsers (Chrome, Safari, Edge) */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    /* For Firefox */
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+
+
+
+
+
+
+
 <title>Countries</title>
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
-             {{!-- <div class="alert-success">{{success}}</div>
+            {{!-- <div class="alert-success">{{success}}</div>
             <div class="alert-danger">{{error}}</div> --}}
             <div class="card-header" style="background-color:white; color:#2c9686;">
                 <h4><b>COUNTIRES</b></h4>
@@ -27,7 +47,7 @@
                                         <th class="sorting" tabindex="0" aria-controls="example1">Icon</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Mobile Code</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">status</th>
-                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">code</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">code</th> --}}
                                     </tr>
@@ -36,8 +56,8 @@
                                     {{#each allCountries}}
                                     <tr class="odd">
                                         <td>{{inc @index}}</td>
-                                         <td>{{this.name}}</td>
-                                         <td><img width="50" height="50" src="{{this.icon}}" alt=""></td>
+                                        <td>{{this.name}}</td>
+                                        <td><img width="50" height="50" src="{{this.icon}}" alt=""></td>
                                         <td>{{this.code}}</td>
                                         <td>{{this.status}}</td>
                                         <td>
@@ -88,15 +108,12 @@
                 </div>
                 <div class="modal-body">
                     <label for="">Mobile code</label>
-                    <input type="text" class="form-control" name="code" placeholder="Country code" required>
-                    {{!-- <textarea name="description" required class="form-control" maxlength="250"
-                        placeholder="Country code +" id="description"></textarea> --}}
-
+                    <input type="number" class="form-control" name="code" placeholder="Country code" required>
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
                     <input type="file" class="form-control" name="countryPicture" placeholder="file" required>
-                      <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                     <div>
                         <label for="">Status</label>
                         <select name="Status" class="form-control">
@@ -129,7 +146,7 @@
                 </div>
                 <div class="modal-body">
                     <label for="">Mobile code</label>
-                    <input type="text" class="form-control code" name="code" placeholder="Country code">
+                    <input type="number" class="form-control code" name="code" placeholder="Country code">
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
@@ -145,7 +162,7 @@
                 <div class="modal-body">
                 </div>
                 <div class="modal-footer">
-                   <button type="submit" class="btn btn-success"
+                    <button type="submit" class="btn btn-success"
                         style="background-color: rgb(0, 0, 0); color:white">Update Country
                     </button>
                 </div>
@@ -241,7 +258,7 @@
 
     textarea.addEventListener('input', () => {
         const remaining = 250 - textarea.value.length;
-        charCount.textContent = ${remaining} characters remaining;
+        charCount.textContent = ${ remaining } characters remaining;
     });
 </script>
 <!-- Control Sidebar -->

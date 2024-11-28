@@ -25,8 +25,9 @@
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">Name</th> --}}
                                         <th class="sorting" tabindex="0" aria-controls="example1">Banner</th>
-                                        {{!-- <th class="sorting" tabindex="0" aria-controls="example1">Code</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">status</th> --}}
+                                        {{!-- <th class="sorting" tabindex="0" aria-controls="example1">Code</th>--}}
+
+                                        <th class="sorting" tabindex="0" aria-controls="example1">status</th> 
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">code</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">code</th> --}}
@@ -38,7 +39,9 @@
                                         <td>{{inc @index}}</td>
                                         <td><img src="{{this.bannerPicture}}" alt="Banner"
                                                 style="max-width: 200px; height: auto;"></td>
+                                                <td>{{this.status}}</td>
                                         <td>
+
                                             <div class="eye d-flex justify-content-center">
                                                 <a href="javascript:void(0);" data-bs-toggle="modal"
                                                     data-bs-target="#updateModal" class="btn btn-md btn-warning m-1"
@@ -76,13 +79,7 @@
             <form action="/admin/add-banner" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="bannerPicture">Banner</label>
-                    <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image">
-
-                    <label for="status">Status</label>
-                    <select name="status" class="form-control">
-                        <option value="Active">Active</option>
-                        <option value="In-Active">Inactive</option>
-                    </select>
+                    <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image"  accept=".jpg, .jpeg, .png">
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success">Add</button>

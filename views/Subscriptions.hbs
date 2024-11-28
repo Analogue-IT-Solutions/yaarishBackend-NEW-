@@ -3,7 +3,7 @@
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
-             {{!-- <div class="alert-success">{{success}}</div>
+            {{!-- <div class="alert-success">{{success}}</div>
             <div class="alert-danger">{{error}}</div> --}}
             <div class="card-header" style="background-color:white; color:2c9686;">
                 <h4><b>SUBSCRIPTIONS</b></h4>
@@ -44,28 +44,35 @@
                                         <td>{{this.discount}}</td>
                                         <td>{{this.status}}</td>
                                         <td>
-                                            <div class="eye d-flex justify-content-center">
-                                                {{!-- <div class="eye">
-                                                    <a href="/admin/store-country/{{this._id}}"
-                                                        class="btn btn-md btn-info m-1">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                </div> --}}
+                                            <div class="d-flex justify-content-center">
+                                                <!-- View Button -->
+                                                <a href="/admin/ServiceProvider/{{this._id}}"
+                                                    class="btn btn-md btn-info m-1">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+
+                                                <!-- Edit Button -->
                                                 <a href="javascript:void(0);" data-bs-toggle="modal"
                                                     data-bs-target="#updateModal" class="btn btn-md btn-warning m-1"
                                                     data-id="{{this._id}}" data-name="{{this.name}}"
                                                     data-days="{{this.days}}" data-price="{{this.price}}"
-                                                    data-discount="{{this.discount}}" data-status="{{this.status}}" {{!--
-                                                    data-planpicture="{{this.planPicture}}" --}}>
+                                                    data-discount="{{this.discount}}" data-status="{{this.status}}">
                                                     <i class="fa-solid fa-edit"></i>
                                                 </a>
-                                                {{!-- <a href="javascript:void(0);" data-bs-toggle="modal"
-                                                    data-id="{{this._id}}" data-bs-target="#deleteModal"
-                                                    class="btn btn-md btn-danger m-1">
-                                                    <i class="fa-solid fa-trash"></i>
-                                                </a> --}}
+
+                                                <!-- Uncomment this section if you need a delete button -->
+                                                <!--
+        <a href="javascript:void(0);" 
+           data-bs-toggle="modal" 
+           data-bs-target="#deleteModal" 
+           class="btn btn-md btn-danger m-1"
+           data-id="{{this._id}}">
+           <i class="fa-solid fa-trash"></i>
+        </a>
+        -->
                                             </div>
                                         </td>
+
                                     </tr>
                                     {{/each}}
                                 </tbody>
@@ -143,7 +150,8 @@
                 </div>
                 <div class="modal-body">
                     <label for="">Subscription Discount</label>
-                    <input type="text" class="form-control discount" name="discount" placeholder="Subscription Discount">
+                    <input type="text" class="form-control discount" name="discount"
+                        placeholder="Subscription Discount">
                 </div>
                 <div class="modal-body">
                     <label for="status">Status</label>

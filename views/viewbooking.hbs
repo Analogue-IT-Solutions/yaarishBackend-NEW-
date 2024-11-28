@@ -30,9 +30,11 @@
                             <li class="list-group-item">
                                 <b>Service Provider Name</b>
                                 <p class="float-right">
-                                    {{ServiceProvider.name}}
+                                    {{#if ServiceProvider.name}}{{ServiceProvider.name}}{{else}}-{{/if}}
                                 </p>
                             </li>
+
+
                             <li class="list-group-item">
                                 <b>Service Provider Email</b>
                                 <p class="email-text">

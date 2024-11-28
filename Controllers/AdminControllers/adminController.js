@@ -1,6 +1,6 @@
 const path = require("path");
 const bcrypt = require('bcrypt');
-
+const { body, validationResult } = require('express-validator');
 const User = require("../../Models/userModel.js");
 const Country = require('../../Models/Country.js');
 const Booking = require("../../Models/booking.js");
@@ -132,7 +132,6 @@ module.exports = {
         try {
             const bookingId = req.params.id;
 
-            // Fetch the booking and populate the necessary fields
             const booking = await Booking.findById(bookingId)
                 .populate('userId', 'name email phone')
                 .populate('serviceProviderId', 'name email phone')
@@ -144,11 +143,11 @@ module.exports = {
                 req.flash("error", "Booking not found");
                 return res.redirect("/admin/booking");
             }
-            // //console.log(booking);
-
-            // Render the booking view with the data
+            
+            const serviceProviderName = booking.serviceProviderId.name || '-';
+            
             return res.render("viewBooking", {
-                ServiceProvider: booking.serviceProviderId,
+                ServiceProvider: serviceProviderName,
                 User: booking.userId,
                 Category: booking.categoryId,
                 Date: booking.date,
@@ -167,17 +166,17 @@ module.exports = {
     update_profile: async (req, res) => {
         try {
             const userId = req.params.id;
-            const { name, email, phone } = req.body; // Adjusted field names
+            const { name, email, phone } = req.body; 
             const profilePicture = req.files ? req.files.profilePicture : null;
 
-            // Fetch the user from the database
+            
             const user = await User.findById(userId);
             if (!user) {
                 req.flash("error", "Invalid user details");
                 return res.redirect("/admin/profile");
             }
 
-            // Check if the email is changed and validate
+           
             if (user.email !== email) {
                 const emailExists = await User.findOne({ email });
                 if (emailExists) {
@@ -187,7 +186,6 @@ module.exports = {
                 user.email = email;
             }
 
-            // Check if the phone number is changed and validate
             if (user.phone != phone) {
                 const phoneExists = await User.findOne({ phone });
                 if (phoneExists) {
@@ -197,7 +195,7 @@ module.exports = {
                 user.phone = phone;
             }
 
-            // Handle profile picture upload
+            
             if (profilePicture) {
                 const allowedExtensions = ["jpg", "jpeg", "png", "gif"];
                 const originalExtension = profilePicture.name.split(".").pop().toLowerCase();
@@ -207,37 +205,37 @@ module.exports = {
                     return res.redirect("/admin/profile");
                 }
 
-                // Delete the old profile picture from S3 if it exists
+            
                 if (user.photo) {
-                    const oldKey = user.photo.split("/").slice(-2).join("/"); // Extract the file path from the S3 URL
+                    const oldKey = user.photo.split("/").slice(-2).join("/");
                     const deleteParams = {
-                        Bucket: "test-bucket-jonnas", // Replace with your bucket name
+                        Bucket: "test-bucket-jonnas", 
                         Key: oldKey,
                     };
                     await s3.deleteObject(deleteParams).promise();
                 }
 
-                // Generate a unique filename and upload to S3
+              
                 const timestamp = Date.now();
                 const safeFileName = profilePicture.name.replace(/[^a-zA-Z0-9]/g, "_");
                 const filename = `profilePictures/${timestamp}_${safeFileName}`;
 
                 const uploadParams = {
-                    Bucket: "test-bucket-jonnas", // Replace with your bucket name
+                    Bucket: "test-bucket-jonnas", 
                     Key: filename,
                     Body: profilePicture.data,
                     ContentType: profilePicture.mimetype,
                 };
 
                 const s3Response = await s3.upload(uploadParams).promise();
-                user.photo = s3Response.Location; // Save the S3 URL to the user's profile
+                user.photo = s3Response.Location; 
             }
 
-            // Update other fields
+           
             if (name) user.name = name;
 
-            // Save the updated user details
-            user.updatedAt = new Date(); // Update the `updatedAt` field manually
+            
+            user.updatedAt = new Date(); 
             await user.save();
 
             req.flash("success", "User details updated successfully");
@@ -250,7 +248,8 @@ module.exports = {
     },
     Admin: async (req, res) => {
         try {
-            const users = await User.find({ role: 'admin' });
+            const sessionEmail = req.session.admin.email;
+            const users = await User.find({ role: 'admin', email: { $ne: sessionEmail } });
             // //console.log(users)
 
             return res.render("Admin", {
@@ -267,35 +266,65 @@ module.exports = {
 
     storeAdmin: async (req, res) => {
         try {
-            const { name, email, phone, password } = req.body;
+            await body('name')
+            .notEmpty().withMessage('Name is required')
+            .isLength({ min: 3 }).withMessage('Name must be at least 4 characters long')
+            .run(req);
+
+        await body('email')
+            .notEmpty().withMessage('Email is required')
+            .isEmail().withMessage('Valid email is required')
+            .run(req);
+
+        await body('phone')
+            .notEmpty().withMessage('Phone Number is required')
+            .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
+            .run(req);
+
+        await body('password')
+            .notEmpty().withMessage('Password is required')
+            .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long')
+            .matches(/[A-Z]/).withMessage('Password must include at least one uppercase letter')
+            .matches(/[0-9]/).withMessage('Password must include at least one number')
+            .matches(/[@$!%*?&#]/).withMessage('Password must include at least one special character')
+            .run(req);
+
     
-           
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            req.flash('error', errors.array().map(err => err.msg).join(', '));
+            return res.redirect('/admin/Admin');
+        }
+
+            const { name, email, phone, password } = req.body;
+
+
             if (!name || !email || !phone || !password) {
                 req.flash('error', 'All fields are required');
-                return res.redirect('/admin');
+                return res.redirect('/admin/Admin');
             }
-    
-            
+
+
             const existingUser = await User.findOne({ email });
             if (existingUser) {
                 req.flash('error', 'Admin with this email already exists');
-                return res.redirect('/admin');
+                return res.redirect('/admin/Admin');
             }
-    
-            const hashedPassword = await bcrypt.hash(password, 10);  
-    
-    
+
+            const hashedPassword = await bcrypt.hash(password, 10);
+
+
             const newAdmin = new User({
                 name,
                 email,
                 phone,
-                password: hashedPassword,  
+                password: hashedPassword,
                 role: 'admin',
             });
-    
-           
+
+
             await newAdmin.save();
-    
+
             req.flash('success', 'New admin added successfully');
             return res.redirect('/admin/Admin');
         } catch (error) {
@@ -321,12 +350,12 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
-    oneUser: async (req, res) => { 
+    oneUser: async (req, res) => {
         try {
             const userId = req.params.id;
             const user = await User.findById(userId);
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
-            
+
             //console.log(bookings);
             if (!user) {
                 req.flash("error", "User not found");
@@ -345,11 +374,11 @@ module.exports = {
         }
     },
 
-    
+
     service_provider: async (req, res) => {
         try {
             const service_provider = await User.find({ role: 'service_provider' });
-             //console.log(users)
+            //console.log(users)
 
             return res.render("serviceProvider", {
                 allUser: service_provider,

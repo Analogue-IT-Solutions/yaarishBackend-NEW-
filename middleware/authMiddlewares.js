@@ -29,16 +29,16 @@ const auth = async (req, res, next) => {
         if (!userExists) {
             return res.status(401).json({ message: "User not found" });
         }
-        if (!userExists.authToken) {
-            return res.status(401).json({ message: "Please Login" });
-        }
-        if (userExists.authToken !== token) {
-            userExists.authToken = null;
-            await userExists.save();
-            return res.status(401).json({ message: "You are logged in another device" });
-        }
+        // if (!userExists.authToken) {
+        //     return res.status(401).json({ message: "Please Login" });
+        // }
+        // if (userExists.authToken !== token) {
+        //     userExists.authToken = null;
+        //     await userExists.save();
+        //     return res.status(401).json({ message: "You are logged in another device" });
+        // }
 
-        req.session.user = userExists;
+        // req.session.user = userExists;
 
         next();
     } catch (error) {
