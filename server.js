@@ -22,7 +22,6 @@ connectDatabase();
 
 const app = express();
 
-//storing sessions  
 const store = new mongoDBSession({
   uri: process.env.MONGO_URI,
   collection: "userSessions",
