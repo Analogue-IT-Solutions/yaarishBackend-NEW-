@@ -1,17 +1,17 @@
 {{>header}}
-  <style>
+<style>
     /* For Webkit browsers (Chrome, Safari, Edge) */
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
+        -webkit-appearance: none;
+        margin: 0;
     }
 
     /* For Firefox */
     input[type="number"] {
-      -moz-appearance: textfield;
+        -moz-appearance: textfield;
     }
-  </style>
+</style>
 
 
 
@@ -142,11 +142,11 @@
             <form action="/admin/updateplan/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="Country Name">Country Name</label><br>
-                    <input type="text" class="form-control" name="name">
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Country Name">
                 </div>
                 <div class="modal-body">
                     <label for="">Country Code</label>
-                    <input type="number" class="form-control code" name="code" placeholder="Country code">
+                    <input type="text" class="form-control code" name="code">
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
@@ -198,17 +198,22 @@
     $(document).ready(function () {
         $('#updateModal').on('show.bs.modal', function (event) {
             var button = $(event.relatedTarget);
+            console.log('Button data:', button.data());
+
             var modal = $(this);
             var countryId = button.data('id');
             var name = button.data('name');
             var code = button.data('code');
             var status = button.data('status');
+
+
             modal.find('form').attr('action', '/admin/update-country/' + countryId);
             modal.find('input[name="name"]').val(name);
-            $('.code').val(code)
-            $('.status').val(status)
+            $('.code').val(code);
+            $('.status').val(status);
         });
     });
+
 </script>
 
 <script>
