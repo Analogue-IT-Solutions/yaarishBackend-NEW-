@@ -1,8 +1,9 @@
 const Subscription = require("../../../Models/Subscription");
+const User = require('../../../Models/userModel');
 
 module.exports = {
 
-	allSubscription : async (req, res) => {
+	allSubscription: async (req, res) => {
 		const Subscriptions = await Subscription.find();
 		return res.render('Subscriptions', {
 			allSubscriptions: Subscriptions,
@@ -11,9 +12,35 @@ module.exports = {
 		});
 	},
 
-	addSubscription : async (req, res) => {
-		try{
-			const {name,price,discount,status, days} = req.body;
+	oneSubscription: async (req, res) => {
+		try {
+			const subscriptionId = req.params.subscriptionId;
+			const subscription = await Subscription.findById(subscriptionId);
+			
+			
+			if (!subscription) {
+				req.flash("error", "Subscription not found");
+				return res.redirect('/admin/subscriptions');
+
+			}
+
+			const users = await User.find({ subscriptionId: subscriptionId }).select('name email phone');
+
+			return res.render("viewSubscription", {
+				Subscription: subscription,
+				Users: users, 
+			});
+		}
+		catch (error) {
+			console.log(error);
+			req.flash("error", "Internal server error");
+			return res.redirect("/admin/dashboard");
+		}
+	},
+
+	addSubscription: async (req, res) => {
+		try {
+			const { name, price, discount, status, days } = req.body;
 			// const iconFile = req.files.iconFile;
 			// const extension = iconFile.name.split('.').pop();
 			// const filename = `${Date.now()}.${extension}`;
@@ -27,7 +54,7 @@ module.exports = {
 			// };
 
 			// await s3.upload(params).promise();
-			const subscription = await Subscription.create({ name,price,discount,status, days});
+			const subscription = await Subscription.create({ name, price, discount, status, days });
 			if (!subscription) {
 				req.flash('error', "error while creating subscription");
 				return res.redriect('/admin/subscription');
@@ -40,14 +67,14 @@ module.exports = {
 			return res.redirect('/admin/subscription');
 		}
 	},
-		
-       
-		
 
-	update : async (req, res) => {
-		try{
+
+
+
+	update: async (req, res) => {
+		try {
 			const subscriptionId = req.params.id;
-			const {name,price,discount,status} = req.body;
+			const { name, price, discount, status } = req.body;
 
 			if (!subscriptionId) {
 				req.flash('error', "Invalid subscription Id");
@@ -80,15 +107,15 @@ module.exports = {
 		}
 
 
-		},
-	   
-		
+	},
 
-	delete : async (req, res) => {
-		try{
+
+
+	delete: async (req, res) => {
+		try {
 			const id = req.params.id;
 
-           
+
 			const subscription = await Subscription.findById(id);
 
 			if (!subscription) {

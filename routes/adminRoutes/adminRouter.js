@@ -13,7 +13,7 @@ adminRouter.get("/update-profile", adminController.update_profile);
 
 adminRouter.get("/profile", adminController.Profile);
 adminRouter.get("/booking", adminController.Booking);
-adminRouter.get("/booking/:id", adminController.oneBooking);
+adminRouter.get("/bookings/:bookingId", adminController.oneBooking);
 
 adminRouter.get("/Admin", adminController.Admin);
 adminRouter.post('/store-Admin', adminController.storeAdmin);
@@ -80,6 +80,7 @@ adminRouter.get('/delete-service/:id',ServiceController.delete);
 adminRouter.get('/subscription',SubscriptionController.allSubscription);
 // adminRouter.get('/service/:status',ServiceController.by_status);
 adminRouter.post('/store-subscription',SubscriptionController.addSubscription);
+adminRouter.get('/subscriptions/:subscriptionId', SubscriptionController.oneSubscription)
 adminRouter.post('/update-subscription/:id',SubscriptionController.update);
 adminRouter.get('/delete-subscription/:id',SubscriptionController.delete);
 

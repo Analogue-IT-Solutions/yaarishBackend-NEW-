@@ -130,7 +130,7 @@ module.exports = {
     },
     oneBooking: async (req, res) => {
         try {
-            const bookingId = req.params.id;
+            const bookingId = req.params.bookingId;
 
             const booking = await Booking.findById(bookingId)
                 .populate('userId', 'name email phone')
@@ -141,16 +141,20 @@ module.exports = {
 
             if (!booking) {
                 req.flash("error", "Booking not found");
-                return res.redirect("/admin/booking");
+                return res.redirect("/admin/bookings");
             }
-            
-            const serviceProviderName = booking.serviceProviderId.name || '-';
-            
+
+            const serviceProviderName = booking.serviceProviderId?.name || '-';
+            const userName = booking.userId?.name || '-';
+            const categoryName = booking.categoryId?.name || '-';
+            const bookingDate = booking.date?.date || '-';
+
+
             return res.render("viewBooking", {
                 ServiceProvider: serviceProviderName,
-                User: booking.userId,
-                Category: booking.categoryId,
-                Date: booking.date,
+                User: userName,
+                Category: categoryName,
+                Date: bookingDate,
                 TotalAmount: booking.TotalAmount,
                 Status: booking.status,
                 PaymentStatus: booking.paymentStatus,
@@ -166,17 +170,17 @@ module.exports = {
     update_profile: async (req, res) => {
         try {
             const userId = req.params.id;
-            const { name, email, phone } = req.body; 
+            const { name, email, phone } = req.body;
             const profilePicture = req.files ? req.files.profilePicture : null;
 
-            
+
             const user = await User.findById(userId);
             if (!user) {
                 req.flash("error", "Invalid user details");
                 return res.redirect("/admin/profile");
             }
 
-           
+
             if (user.email !== email) {
                 const emailExists = await User.findOne({ email });
                 if (emailExists) {
@@ -195,7 +199,7 @@ module.exports = {
                 user.phone = phone;
             }
 
-            
+
             if (profilePicture) {
                 const allowedExtensions = ["jpg", "jpeg", "png", "gif"];
                 const originalExtension = profilePicture.name.split(".").pop().toLowerCase();
@@ -205,37 +209,37 @@ module.exports = {
                     return res.redirect("/admin/profile");
                 }
 
-            
+
                 if (user.photo) {
                     const oldKey = user.photo.split("/").slice(-2).join("/");
                     const deleteParams = {
-                        Bucket: "test-bucket-jonnas", 
+                        Bucket: "test-bucket-jonnas",
                         Key: oldKey,
                     };
                     await s3.deleteObject(deleteParams).promise();
                 }
 
-              
+
                 const timestamp = Date.now();
                 const safeFileName = profilePicture.name.replace(/[^a-zA-Z0-9]/g, "_");
                 const filename = `profilePictures/${timestamp}_${safeFileName}`;
 
                 const uploadParams = {
-                    Bucket: "test-bucket-jonnas", 
+                    Bucket: "test-bucket-jonnas",
                     Key: filename,
                     Body: profilePicture.data,
                     ContentType: profilePicture.mimetype,
                 };
 
                 const s3Response = await s3.upload(uploadParams).promise();
-                user.photo = s3Response.Location; 
+                user.photo = s3Response.Location;
             }
 
-           
+
             if (name) user.name = name;
 
-            
-            user.updatedAt = new Date(); 
+
+            user.updatedAt = new Date();
             await user.save();
 
             req.flash("success", "User details updated successfully");
@@ -267,34 +271,34 @@ module.exports = {
     storeAdmin: async (req, res) => {
         try {
             await body('name')
-            .notEmpty().withMessage('Name is required')
-            .isLength({ min: 3 }).withMessage('Name must be at least 4 characters long')
-            .run(req);
+                .notEmpty().withMessage('Name is required')
+                .isLength({ min: 3 }).withMessage('Name must be at least 4 characters long')
+                .run(req);
 
-        await body('email')
-            .notEmpty().withMessage('Email is required')
-            .isEmail().withMessage('Valid email is required')
-            .run(req);
+            await body('email')
+                .notEmpty().withMessage('Email is required')
+                .isEmail().withMessage('Valid email is required')
+                .run(req);
 
-        await body('phone')
-            .notEmpty().withMessage('Phone Number is required')
-            .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
-            .run(req);
+            await body('phone')
+                .notEmpty().withMessage('Phone Number is required')
+                .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
+                .run(req);
 
-        await body('password')
-            .notEmpty().withMessage('Password is required')
-            .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long')
-            .matches(/[A-Z]/).withMessage('Password must include at least one uppercase letter')
-            .matches(/[0-9]/).withMessage('Password must include at least one number')
-            .matches(/[@$!%*?&#]/).withMessage('Password must include at least one special character')
-            .run(req);
+            await body('password')
+                .notEmpty().withMessage('Password is required')
+                .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long')
+                .matches(/[A-Z]/).withMessage('Password must include at least one uppercase letter')
+                .matches(/[0-9]/).withMessage('Password must include at least one number')
+                .matches(/[@$!%*?&#]/).withMessage('Password must include at least one special character')
+                .run(req);
 
-    
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            req.flash('error', errors.array().map(err => err.msg).join(', '));
-            return res.redirect('/admin/Admin');
-        }
+
+            const errors = validationResult(req);
+            if (!errors.isEmpty()) {
+                req.flash('error', errors.array().map(err => err.msg).join(', '));
+                return res.redirect('/admin/Admin');
+            }
 
             const { name, email, phone, password } = req.body;
 
@@ -353,7 +357,7 @@ module.exports = {
     oneUser: async (req, res) => {
         try {
             const userId = req.params.id;
-            const user = await User.findById(userId);
+            const user = await User.findById(userId).populate('country_id');
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 
             //console.log(bookings);

@@ -1,14 +1,13 @@
 {{>header}}
 <title>Bookings</title>
 <style>
-    #statusFilter{
+    #statusFilter {
         width: 200px;
         height: 30px;
         border-radius: 5px;
         border: 1px solid #2c9686;
         background-color: white;
     }
-    
 </style>
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
@@ -53,16 +52,21 @@
                                     {{#each allBooking}}
                                     <tr class="odd" data-status="{{this.status}}">
                                         <td>{{inc @index}}</td>
-                                        <td>{{this.categoryId.name}}</td>
+                                        <td>{{#if this.categoryId.name}}{{this.categoryId.name}}{{else}}-{{/if}}</td>
                                         <td>{{this.status}}</td>
-                                        <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
+                                        <td>{{#if this.date.date}}{{formatDate this.date.date
+                                            "YYYY-MM-DD"}}{{else}}-{{/if}}</td>
                                         <td>{{this.paymentStatus}}</td>
-                                        <td>{{this.serviceProviderId.name}}</td>
-                                        <td>{{this.serviceProviderId.phone}}</td>
+                                        <td>{{#if
+                                            this.serviceProviderId.name}}{{this.serviceProviderId.name}}{{else}}-{{/if}}
+                                        </td>
+                                        <td>{{#if
+                                            this.serviceProviderId.phone}}{{this.serviceProviderId.phone}}{{else}}-{{/if}}
+                                        </td>
 
                                         <td>
                                             <div class="eye d-flex justify-content-center">
-                                                <a href="/admin/booking/{{this._id}}" class="btn btn-md btn-info m-1">
+                                                <a href="/admin/bookings/{{this._id}}" class="btn btn-md btn-info m-1">
                                                     <i class="fa-solid fa-eye"></i>
                                                 </a>
                                             </div>

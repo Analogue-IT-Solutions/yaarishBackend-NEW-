@@ -1,0 +1,195 @@
+{{>header}}
+<title>User Details</title>
+{{!-- <div class="alert-success">{{success}}</div>
+<div class="alert-danger">{{error}}</div> --}}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row pb-2 pr-2 pl-2">
+            <div class="col-md-12">
+                <div class="card card-primary card-outline mt-3">
+                    <div class="card-header" style="background-color: white; color:rgb(0, 0, 0);">
+                        <h4><b>Subscription details</b></h4>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card card-primary card-outline" style="border-left: 2px solid black;">
+                    <div class="card-body box-profile">
+                        <div class="text-center">
+                            {{!-- <img class="profile-user-img img-fluid img-box" src="{{User.image}}" alt="User image">
+                            --}}
+                        </div><br>
+                        <ul class="list-group list-group-unbordered mb-3">
+                            <li class="list-group-item">
+                                <b>Name</b>
+                                <p class="float-right">
+                                    {{User.name}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Email</b>
+                                <p class="float-right">
+                                    {{User.email}}
+                                </p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Phone</b>
+                                <p class="float-right">
+                                    {{User.phone}}
+                                </p>
+                            </li>
+                            {{!-- <li class="list-group-item">
+                                <b>Address</b>
+                                <p class="float-right">
+                                    {{User.address}}
+                                </p>
+                            </li> --}}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-9">
+                <div class="card">
+                    <div class="card-header p-8">
+                        <ul class="nav nav-pills">
+                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Subscription Details</a>
+                            </li>
+                            {{!-- <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
+                                    Booked services</a>
+                            </li> --}}
+
+                            {{!-- <li class="nav-item"><a class="nav-link" href="#joinedUsers"
+                                    data-toggle="tab">Referred
+                                    Users Digital Arts</a></li> --}}
+                        </ul>
+                    </div><!-- /.card-header -->
+                    {{!-- <div class="alert-success">{{success}}</div>
+                    <div class="alert-danger">{{error}}</div> --}}
+                    <div class="card-body">
+                        <div class="tab-content">
+                            <div class="tab-pane active" id="details">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Name</label>
+                                            <input type="text" class="form-control" name="name" readonly
+                                                value="{{User.name}}" placeholder="Name">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Email</label>
+                                            <input type="email" class="form-control" name="name" readonly
+                                                value="{{User.email}}" placeholder="Email">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Phone</label>
+                                            <input type="text" class="form-control" name="name" readonly
+                                                value="{{User.country_id}} {{User.phone}}" placeholder="Phone Number">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Role</label>
+                                            <input type="role" class="form-control" name="name" readonly
+                                                value="{{User.role}}" placeholder="role">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Categories</label>
+                                            <input type="categories" class="form-control" name="name" readonly
+                                                value="{{User.aadhar_no}}" placeholder="categories">
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+                            {{!-- <div class="tab-pane" id="idProofs">
+                                <table id="example1" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Status</th>
+                                            <th>Provider Name</th>
+                                            <th>Provider Phone</th>
+                                            <th>Booking Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each bookings}}
+                                        <tr>
+                                            <td>{{this.categoryId.name}}</td>
+                                            <td>{{this.status}}</td>
+                                            <td>{{this.serviceProviderId.name}}</td>
+                                            <td>{{this.serviceProviderId.phone}}</td>
+                                            <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </div> --}}
+
+                        </div>
+                    </div>
+                    <!-- /.tab-content -->
+                </div><!-- /.card-body -->
+            </div>
+        </div>
+    </div>
+    </div>
+</section>
+{{>footer}}
+
+<script>
+    let data1
+    function subCategory() {
+        var category = document.getElementById('category').value;
+
+        
+        var subcategoryDropdown = document.getElementById('subcategory');
+        subcategoryDropdown.innerHTML = '<option value="" disabled selected>Select User Sub-Category</option>';
+
+        var baseUrl = window.location.origin;
+
+        fetch(`${baseUrl}/api/city/subcategories/${category}`)
+            .then(response => response.json())
+            .then(data => {
+                s
+                data1 = data
+                data.forEach(subcategory => {
+                    var option = document.createElement('option');
+                    option.value = subcategory.name;
+                    option.textContent = subcategory.name;
+                    subcategoryDropdown.appendChild(option);
+                });
+            })
+            .catch(error => {
+                console.error('Error fetching subcategories:', error);
+            });
+    }
+
+    function categories() {
+        var subcategory = document.getElementById('subcategory').value;
+
+        
+        var selectedSubcategory = data1.find(item => item.name === subcategory);
+
+
+        var flavorDropdown = document.getElementById('flavor');
+
+       
+        if (selectedSubcategory && selectedSubcategory.flavor === 'false') {
+            flavorDropdown.setAttribute('disabled', 'disabled');
+        } else {
+            
+            flavorDropdown.removeAttribute('disabled');
+        }
+    }
+
+
+</script>
