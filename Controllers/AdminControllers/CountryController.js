@@ -2,6 +2,7 @@
 const Country = require("../../Models/Country.js");
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const AWS = require('aws-sdk');
+const User = require('../../Models/userModel.js');
 const { UniqueString } = require('unique-string-generator');
 
 // Configure AWS S3 once
@@ -28,27 +29,56 @@ module.exports = {
         });
     },
 
+    oneCountry: async (req, res) => {
+        try {
+            const countryId = req.params.countryId;
+            const country = await Country.findById(countryId);
+
+
+            if (!country) {
+                req.flash("error", "Subscription not found");
+                return res.redirect('/admin/country');
+
+            }
+
+            const users = await User.find({ countryId: countryId }).select('name email phone');
+
+            return res.render("viewCountry", {
+                countrys: country,
+                Users: users,
+
+            });
+
+
+        }
+        catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
+
 
 
     addCountry: async (req, res) => {
         try {
             await body('name')
-            .notEmpty().withMessage('Country name is required')
-            .isLength({ min: 2 }).withMessage('Country name must be at least 2 characters long')
-            .run(req);
+                .notEmpty().withMessage('Country name is required')
+                .isLength({ min: 2 }).withMessage('Country name must be at least 2 characters long')
+                .run(req);
 
             await body('code')
-            .notEmpty().withMessage('Country code is required')
-            .isLength({ min: 2, max: 3 }).withMessage('Country code must be 2-3 characters long')
-            .matches(/^[A-Za-z]+$/).withMessage('Country code must contain only alphabetic characters')
-            .run(req);
-        
+                .notEmpty().withMessage('Country code is required')
+                .isLength({ min: 2, max: 3 }).withMessage('Country code must be 2-3 characters long')
+                .matches(/^[A-Za-z]+$/).withMessage('Country code must contain only alphabetic characters')
+                .run(req);
 
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            req.flash("error", errors.array().map(err => err.msg).join(', '));
-            return res.redirect('/admin/country');
-        }
+
+            const errors = validationResult(req);
+            if (!errors.isEmpty()) {
+                req.flash("error", errors.array().map(err => err.msg).join(', '));
+                return res.redirect('/admin/country');
+            }
 
             const { name, code } = req.body;
 
@@ -111,15 +141,15 @@ module.exports = {
 
 
             if (countryPicture) {
-				await deleteFile(country.icon, "test-bucket-jonnas", "country");
-				const picturePicturePath = await uploadFile(countryPicture, "test-bucket-jonnas", "country");
-				country.icon = picturePicturePath;
-			}
+                await deleteFile(country.icon, "test-bucket-jonnas", "country");
+                const picturePicturePath = await uploadFile(countryPicture, "test-bucket-jonnas", "country");
+                country.icon = picturePicturePath;
+            }
 
 
-               
 
-        
+
+
             await country.save();
 
             req.flash("success", "Country updated successfully");
@@ -138,29 +168,29 @@ module.exports = {
 
 
             if (!countryId) {
-				req.flash("error", "Invalid country ID");
-				return res.redirect("/admin/country");
-			}
-            
+                req.flash("error", "Invalid country ID");
+                return res.redirect("/admin/country");
+            }
+
             const country = await Country.findById(countryId);
-            
+
             if (!country) {
                 req.flash("error", "Country not found");
                 return res.redirect("/admin/country");
             }
 
-            
+
             if (country.icon) {
-				const deleteParams = {
-					Bucket: "test-bucket-jonnas",
-					Key: country.icon.split('/').pop()
-				};
-				await s3.deleteObject(deleteParams).promise();
-			}
+                const deleteParams = {
+                    Bucket: "test-bucket-jonnas",
+                    Key: country.icon.split('/').pop()
+                };
+                await s3.deleteObject(deleteParams).promise();
+            }
 
             await Country.findByIdAndDelete(countryId);
 
-		
+
 
             req.flash("success", "Country successfully deleted");
             return res.redirect("/admin/country");

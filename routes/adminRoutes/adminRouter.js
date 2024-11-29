@@ -56,6 +56,7 @@ adminRouter.get("/delete-banner/:id", BannerController.deleteBanner);
 
 //countries
 adminRouter.get('/country',CountryController.allCountries);
+adminRouter.get('/view-country/:countryId', CountryController.oneCountry);
 // adminRouter.get('/country/:status',CountryController.by_status);
 adminRouter.post('/store-country',CountryController.addCountry);
 adminRouter.post('/update-country/:id',CountryController.update);
