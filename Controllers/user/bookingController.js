@@ -279,63 +279,73 @@ module.exports = {
     cancelBooking: async (req, res) => {
         try {
             const { bookingId } = req.params;
-
+    
+            // Find booking and populate related data
             const booking = await Booking.findById(bookingId).populate('timeId').populate('date');
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
-
+    
+            // Check if booking is already canceled
             if (booking.status === 'canceled') {
                 return res.status(400).json({ message: 'Booking is already canceled' });
             }
-
+    
+            // Validate timeId and date fields
             if (!booking.timeId || !booking.timeId.time) {
                 return res.status(400).json({
-                    message: 'Booking time is not defined, cannot proceed with cancellation checks.'
+                    message: 'Booking time is not defined, cannot proceed with cancellation checks.',
                 });
             }
-
+    
             if (!booking.date) {
                 return res.status(400).json({
-                    message: 'Booking date is not defined, cannot proceed with cancellation checks.'
+                    message: 'Booking date is not defined, cannot proceed with cancellation checks.',
                 });
             }
-
+    
+            // Current time
             const currentTime = new Date();
-            console.log('Current Time:', currentTime);
-
-            
-            const cancelThreshold = new Date(currentTime.getTime() + 120 * 60 * 1000); 
-            console.log('Cancel Threshold:', cancelThreshold);
-
+            // console.log('Current Time:', currentTime);
+    
+            // Calculate booking date and time
             const bookingDateTime = new Date(booking.date.date);
             const [hour, minute] = booking.timeId.time.split(':').map(Number);
-
             bookingDateTime.setHours(hour);
             bookingDateTime.setMinutes(minute);
-            console.log('Booking Date and Time:', bookingDateTime);
-
-           
-            if (bookingDateTime <= cancelThreshold) {
+            // console.log('Booking Date and Time:', bookingDateTime);
+    
+            // Ensure the booking time is in the future
+            if (bookingDateTime <= currentTime) {
+                return res.status(400).json({
+                    message: 'Cannot cancel a booking that has already passed.',
+                });
+            }
+    
+            // Calculate the threshold time (2 hours before the booking time)
+            const cancelThreshold = new Date(bookingDateTime.getTime() - 2 * 60 * 60 * 1000); // 2 hours before booking time
+            // console.log('Cancel Threshold:', cancelThreshold);
+    
+            // Check if current time is beyond the cancel threshold
+            if (currentTime > cancelThreshold) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
                 });
             }
-
-           
+    
+            // Update booking status to 'canceled'
             booking.status = 'canceled';
             await booking.save();
-
+    
             return res.status(200).json({
-                message: 'Booking has been canceled successfully',
+                message: 'Booking has been canceled successfully.',
                 booking,
             });
         } catch (error) {
             console.error('Error canceling booking:', error);
             return res.status(500).json({ message: 'Error canceling booking', error: error.message });
         }
-    }
-    ,
+    },
 
 
     getdeclinedBookings: async (req, res) => {
