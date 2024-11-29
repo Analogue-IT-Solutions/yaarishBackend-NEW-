@@ -87,7 +87,8 @@ module.exports = {
 		try {
 			const serviceId = req.params.id;
 			const { name, category, status } = req.body;
-			const serviceIcon = req.files ? req.files.servicePicture : null;
+			const servicePicture = req.files ? req.files.servicePicture : null;
+			console.log(servicePicture)
 			
 			const categoryExists = await Category.findById(category);
 			if (!categoryExists) {
@@ -116,10 +117,10 @@ module.exports = {
 				service.status = service.status || 'Active';
 			}
 	
-			if (serviceIcon) {
-				await deleteFile(service.icon, "test-bucket-jonnas", "service");
-				const picturePicturePath = await uploadFile(serviceIcon, "test-bucket-jonnas", "category");
-				service.icon = picturePicturePath;
+			if (servicePicture) {
+				await deleteFile(service.icon_path, "test-bucket-jonnas", "service");
+				const picturePicturePath = await uploadFile(servicePicture, "test-bucket-jonnas", "category");
+				service.icon_path = picturePicturePath;
 			}
 	
 			await service.save();
