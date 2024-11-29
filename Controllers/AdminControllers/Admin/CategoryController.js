@@ -74,37 +74,39 @@ module.exports = {
 	updateCategory: async (req, res) => {
 		try {
 			const categoryId = req.params.id;
-			const { name } = req.body;
+			const { name, status } = req.body;
 			const categoryIcon = req.files ? req.files.categoryPicture : null;
-
+	
 			if (!categoryId) {
 				req.flash('error', "Invalid category Id");
 				return res.redirect('/admin/category');
 			}
-
+	
 			const category = await Category.findById(categoryId);
-
+	
 			if (!category) {
 				req.flash('error', "Category not found");
 				return res.redirect('/admin/category');
 			}
-
+	
 			if (name) {
-				// if (!isValidCategoryName(name)) {
-				// 	req.flash('error', "Category name must contain only letters and be between 3 to 30 characters.");
-				// 	return res.redirect('/admin/category');
-				// }
 				category.name = name;
 			}
-
+	
+			if (status) {
+				category.status = status;
+			} else {
+				category.status = category.status || 'Active';
+			}
+	
 			if (categoryIcon) {
 				await deleteFile(category.icon, "test-bucket-jonnas", "category");
 				const picturePicturePath = await uploadFile(categoryIcon, "test-bucket-jonnas", "category");
 				category.icon = picturePicturePath;
 			}
-
+	
 			await category.save();
-
+	
 			req.flash('success', "Category updated successfully");
 			return res.redirect('/admin/category');
 		} catch (error) {
@@ -112,7 +114,8 @@ module.exports = {
 			req.flash("error", "Internal server error");
 			return res.redirect("/admin/category");
 		}
-	},
+	}
+	,
 
 	deleteCategory: async (req, res) => {
 		try {

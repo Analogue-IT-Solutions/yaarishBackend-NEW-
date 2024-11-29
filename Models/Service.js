@@ -9,6 +9,13 @@ const ServiceSchema = new Schema({
         type: String,
         required: true
     },
+
+    status: {
+        type: String,
+        default: 'Active',
+        required: true
+
+    },
     category: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Category',

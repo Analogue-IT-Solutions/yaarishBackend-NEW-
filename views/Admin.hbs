@@ -94,18 +94,18 @@
 
         <script>
           function validateEmail(input) {
-       
+
             input.value = input.value.toLowerCase();
 
-         
+
             const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
             const errorElement = document.getElementById('emailError');
 
-         
+
             if (!emailRegex.test(input.value)) {
-              errorElement.style.display = 'block'; 
+              errorElement.style.display = 'block';
             } else {
-              errorElement.style.display = 'none'; 
+              errorElement.style.display = 'none';
             }
           }
         </script>
@@ -197,18 +197,60 @@
       <form action="/admin/update-admin/{{this._id}}" method="post" enctype="multipart/form-data">
         <div class="modal-body">
           <label for="">Name</label>
-          <input type="text" class="form-control" name="name" id="update-name" placeholder="Name" required>
+          <input type="text" class="form-control" name="name" id="update-name" placeholder="Name" required
+            maxlength="30" minlength="3">
         </div>
 
         <div class="modal-body">
           <label for="">Email</label>
-          <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required>
+          <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
+            maxlength="50" oninput="validateEmail(this)">
+          <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
+            example@domain.com).</small>
         </div>
 
+        <script>
+          function validateEmail(input) {
+
+            input.value = input.value.toLowerCase();
+
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+            const errorElement = document.getElementById('emailError');
+
+
+            if (!emailRegex.test(input.value)) {
+              errorElement.style.display = 'block';
+            } else {
+              errorElement.style.display = 'none';
+            }
+          }
+        </script>
+
         <div class="modal-body">
-          <label for="">Mobile</label>
-          <input type="text" class="form-control" name="phone" id="update-phone" placeholder="Phone Number" required>
+          <label for="update-phone">Mobile</label>
+          <div class="input-group">
+
+            <input type="tel" class="form-control" id="update-phone" name="phone" placeholder="Phone Number"
+              value="{{User.phone}}" required>
+          </div>
         </div>
+
+        <script>
+
+          var input = document.querySelector("#update-phone");
+          var iti = window.intlTelInput(input, {
+            initialCountry: "auto",
+            separateDialCode: true,
+            preferredCountries: ['us', 'gb', 'ca'],
+          });
+
+
+          input.addEventListener("input", function () {
+
+          });
+        </script>
+
         {{!-- <div class="modal-body">
           <label for="">Password</label>
           <input type="password" class="form-control" name="password" placeholder="Enter Paasword here" required>

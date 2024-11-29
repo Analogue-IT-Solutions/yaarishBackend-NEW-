@@ -85,50 +85,54 @@ module.exports = {
 	update: async (req, res) => {
 		try {
 			const serviceId = req.params.id;
-			const { name, category } = req.body;
+			const { name, category, status } = req.body;
 			const serviceIcon = req.files ? req.files.servicePicture : null;
+			
 			const categoryExists = await Category.findById(category);
 			if (!categoryExists) {
 				req.flash("error", "Invalid category provided");
 				return res.redirect(`/admin/category/${category}`);
 			}
+	
 			if (!serviceId) {
 				req.flash('error', "Invalid service Id");
 				return res.redirect(`/admin/category/${category}`);
 			}
-
+	
 			const service = await Service.findById(serviceId);
-
 			if (!service) {
 				req.flash('error', "Service not found");
 				return res.redirect(`/admin/category/${category}`);
 			}
-
-
+	
 			if (name) {
 				service.name = name;
 			}
-
-
+	
+			if (status) {
+				service.status = status;
+			} else {
+				service.status = service.status || 'Active';
+			}
+	
 			if (serviceIcon) {
 				await deleteFile(service.icon, "test-bucket-jonnas", "service");
 				const picturePicturePath = await uploadFile(serviceIcon, "test-bucket-jonnas", "category");
 				service.icon = picturePicturePath;
 			}
-
+	
 			await service.save();
-
-
-
+	
 			req.flash('success', "Service updated successfully");
 			return res.redirect(`/admin/category/${category}`);
-
+	
 		} catch (error) {
 			console.log("Error in update service:", error);
 			req.flash("error", "Internal server error");
 			return res.redirect(`/admin/category/${category}`);
 		}
 	},
+	
 
 	delete: async (req, res) => {
 		try {
