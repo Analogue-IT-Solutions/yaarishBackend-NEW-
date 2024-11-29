@@ -406,26 +406,42 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
-    oneServiceProvider: async (req, res) => {
+     oneServiceProvider : async (req, res) => {
         try {
-            const userId = req.params.id;
-            const user = await User.findById(userId);
-            const bookings = await Booking.find({ serviceProviderId: userId }).populate('userId').populate('date').populate('time').populate('categoryId')
-            // //console.log(bookings);
-            if (!user) {
-                req.flash("error", "User not found");
-                return res.redirect("/admin/User");
-            }
-            return res.render("viewServiceProvider", {
-                ServiceProvider: user,
-                bookings: bookings,
+          const userId = req.params.id;
+          const user = await User.findById(userId)
+          .populate('aadhar_no')
+          .populate('drivers_license_no')
+          .populate('passport_no')
+          .populate({
+              path: 'address',
+              select: 'address latitude longitude',
             });
+           
+            
+            console.log(user)
+          if (!user) {
+            req.flash("error", "User not found");
+            return res.redirect("/admin/User");
+          }
+      
+          const bookings = await Booking.find({ serviceProviderId: userId })
+            .populate('userId')
+            .populate('date')
+            .populate('time')
+            .populate('categoryId');
+      
+          return res.render("viewServiceProvider", {
+            ServiceProvider: user,
+            bookings: bookings,
+          });
         } catch (error) {
-            //console.log(error);
-            req.flash("error", "Internal server error");
-            return res.redirect("/admin/dashboard");
+            console.log(error)
+          req.flash("error", "Internal server error");
+          return res.redirect("/admin/dashboard");
         }
-    },
+      }
+      ,
     movie_theater: async (req, res) => {
         try {
             const users = await User.find({ role: 'movie_theater' });

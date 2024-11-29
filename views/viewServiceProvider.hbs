@@ -39,6 +39,36 @@
                                     {{ServiceProvider.phone}}
                                 </p>
                             </li>
+
+                            <li class="list-group-item">
+                                <b>Address</b>
+                                <p class="float-right">
+                                    {{ServiceProvider.address.address}}
+                                </p>
+                            </li>
+
+                            <li class="list-group-item">
+                                <b>Adhar No</b>
+                                <p class="float-right">
+                                    {{ServiceProvider.aadhar_no}}
+                                </p>
+                            </li>
+
+                            <li class="list-group-item">
+                                <b>Passport No</b>
+                                <p class="float-right">
+                                    {{#if ServiceProvider.passport_no}}{{ServiceProvider.passport_no}}{{else}}--------{{/if}}
+                                </p>
+                            </li>
+
+                            <li class="list-group-item">
+                                <b>Driving License No</b>
+                                <p class="float-right">
+                                    {{#if ServiceProvider.drivers_license_no}}{{ServiceProvider.drivers_license_no}}{{else}}--------{{/if}}
+                                </p>
+                            </li>
+
+
                             {{!-- <li class="list-group-item">
                                 <b>Address</b>
                                 <p class="float-right">
@@ -91,6 +121,47 @@
                                                     value="{{ServiceProvider.phone}}" placeholder="Phone Number">
                                             </div>
                                         </div>
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Address <span
+                                                        class="text-danger"></span></label>
+                                                <input type="text" class="form-control" name="name" readonly
+                                                    value="{{ServiceProvider.address.address}}" placeholder="Address">
+                                            </div>
+
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Aadhar No.<span
+                                                        class="text-danger"></span></label>
+                                                <!-- Directly use ServiceProvider.aadhar_no since it's a string value -->
+                                                <input type="text" class="form-control" name="name" readonly
+                                                    value="{{ServiceProvider.aadhar_no}}" placeholder="Aadhar">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Passport No.<span
+                                                        class="text-danger"></span></label>
+                                                <!-- Directly use ServiceProvider.aadhar_no since it's a string value -->
+                                                <input type="text" class="form-control" name="name" readonly
+                                                    value="{{#if ServiceProvider.passport_no}}{{ServiceProvider.passport_no}}{{else}}--------{{/if}}" placeholder="Passport">
+                                            </div>
+                                        </div>
+
+                                        <div class="col-md-12">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Drivng License No.<span
+                                                        class="text-danger"></span></label>
+                                                <!-- Directly use ServiceProvider.aadhar_no since it's a string value -->
+                                                <input type="text" class="form-control" name="name" readonly
+                                                    value="{{#if ServiceProvider.drivers_license_no}}{{ServiceProvider.drivers_license_no}}{{else}}--------{{/if}}" placeholder="Drivng License">
+                                            </div>
+                                        </div>
+
+
                                         <div class="col-md-12">
                                             <div class="form-group">
                                                 <label class="col-form-label">Email<span
