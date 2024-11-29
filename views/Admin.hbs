@@ -3,7 +3,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@17.0.13/build/css/intlTelInput.min.css">
 <script src="https://cdn.jsdelivr.net/npm/intl-tel-input@17.0.13/build/js/intlTelInput.min.js"></script>
 <style>
-  #phone{
+  #phone {
     padding-left: 50px;
     width: 470px;
   }
@@ -85,9 +85,31 @@
             minlength="3">
         </div>
         <div class="modal-body">
-          <label for="">Email</label>
-          <input type="text" class="form-control" name="email" placeholder="Email" required maxlength="50">
+          <label for="email">Email</label>
+          <input type="text" class="form-control" name="email" id="email" placeholder="Email" required maxlength="50"
+            oninput="validateEmail(this)">
+          <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
+            example@domain.com).</small>
         </div>
+
+        <script>
+          function validateEmail(input) {
+       
+            input.value = input.value.toLowerCase();
+
+         
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+            const errorElement = document.getElementById('emailError');
+
+         
+            if (!emailRegex.test(input.value)) {
+              errorElement.style.display = 'block'; 
+            } else {
+              errorElement.style.display = 'none'; 
+            }
+          }
+        </script>
+
         <div class="modal-body">
           <label for="phone">Mobile</label>
           <div class="input-group">
@@ -134,13 +156,13 @@
           </div>
         </div>
 
-        
+
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
         <script>
           function togglePasswordVisibility(fieldId, button) {
             const field = document.getElementById(fieldId);
-            const icon = button.querySelector('i'); 
+            const icon = button.querySelector('i');
 
             if (field.type === 'password') {
               field.type = 'text';

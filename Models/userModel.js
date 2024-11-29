@@ -27,7 +27,11 @@ const UserSchema = new mongoose.Schema({
     country_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Country', required: false },
 
     wallet: { type: Number, required: true, default: 0 },
-    address: { type: String, required: false },
+    address: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Address',
+        required: false
+    },
     photo: { type: String, required: false },
     status: { type: String, required: false, default: 'Active' },
     otp: { type: String },
