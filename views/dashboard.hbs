@@ -357,10 +357,10 @@
         const myPieChart2 = new Chart(ctx2, {
             type: 'doughnut', // Chart type
             data: {
-                labels: ['Admin', 'User', 'Service Provider', 'Movie Theater'],
+                labels: ['Service Provider', 'User', 'Movie Theater', 'Admin'],
                 datasets: [{
                     label: 'Vote Distribution',
-                    data: [12, 5, 5, 8], // Replace with dynamic or static data
+                    data: [{{data2}}], // Replace with dynamic or static data
                     backgroundColor: [
                         'rgba(255, 99, 132, 0.6)',
                         'rgba(54, 162, 235, 0.6)',

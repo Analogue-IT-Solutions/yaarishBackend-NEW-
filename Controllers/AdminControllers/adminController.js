@@ -37,12 +37,11 @@ module.exports = {
                     },
                 },
             ]);
-            const date2 = await User.countDocuments({ role: 'service_provider' });
-            const date3 = await User.countDocuments({ role: 'user' });
-            const date4 = await User.countDocuments({ role: 'movie_theater' });
-            const date5 = await User.countDocuments({ role: 'admin' });
-            let outdata2 = [date2, date3, date4, date5];
-
+            const service_provider = await User.countDocuments({ role: 'service_provider' });
+            const user = await User.countDocuments({ role: 'user' });
+            const movie_theater = await User.countDocuments({ role: 'movie_theater' });
+            const admin = await User.countDocuments({ role: 'admin' });
+            let outdata2 = [service_provider, user, movie_theater, admin];
             for (let i = 0; i < data.length; i++) {
                 if (data[i]._id === 'completed') {
                     completed = data[i].count;
@@ -59,6 +58,7 @@ module.exports = {
             const outdata = [pending, accepted, declined, completed, cancelled];
             return res.render("dashboard", {
                 data: outdata,
+                data2: outdata2,
                 success: req.flash("success"),
                 error: req.flash("error"),
             });
