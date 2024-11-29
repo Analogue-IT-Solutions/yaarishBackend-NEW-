@@ -93,6 +93,11 @@
             width: 80%;
             margin: auto;
         }
+
+        #chartContainer1 {
+            width: 80%;
+            margin: auto;
+        }
     </style>
 </head>
 
@@ -288,9 +293,15 @@
             </div>
 
             <div class="card">
-                <h3>Pie Chart </h3>
+                <h3><b>Bookings</b></h3>
                 <div id="chartContainer">
                     <canvas id="myPieChart"></canvas>
+                </div>
+            </div>
+            <div class="card">
+                <h3><b>User</b></h3>
+                <div id="chartContainer1">
+                    <canvas id="myPieChart1"></canvas>
                 </div>
             </div>
         </div>
@@ -300,24 +311,22 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script>
-        // Get the canvas element
-        const ctx = document.getElementById('myPieChart').getContext('2d');
+        // First Pie Chart
+        const ctx1 = document.getElementById('myPieChart').getContext('2d');
 
-        // Chart configuration
-        const myPieChart = new Chart(ctx, {
+        const myPieChart1 = new Chart(ctx1, {
             type: 'pie', // Chart type
             data: {
-                labels: ['Red', 'Blue', 'Yellow', 'Green', 'Purple', 'Orange'], // Pie slice labels
+                labels: ['Pending', 'Approved', 'Rejected', 'Completed', 'Cancelled'],
                 datasets: [{
                     label: 'Vote Distribution',
-                    data: [12, 19, 3, 5, 2, 10], // Data for each slice
+                    data: [10, 15, 5, 8, 2], // Replace with dynamic or static data
                     backgroundColor: [
                         'rgba(255, 99, 132, 0.6)',
                         'rgba(54, 162, 235, 0.6)',
                         'rgba(255, 206, 86, 0.6)',
                         'rgba(75, 192, 192, 0.6)',
                         'rgba(153, 102, 255, 0.6)',
-                        'rgba(255, 159, 64, 0.6)'
                     ],
                     borderColor: [
                         'rgba(255, 99, 132, 1)',
@@ -325,7 +334,44 @@
                         'rgba(255, 206, 86, 1)',
                         'rgba(75, 192, 192, 1)',
                         'rgba(153, 102, 255, 1)',
-                        'rgba(255, 159, 64, 1)'
+                    ],
+                    borderWidth: 1 // Border width for slices
+                }]
+            },
+            options: {
+                plugins: {
+                    legend: {
+                        position: 'top' // Legend position
+                    },
+                    tooltip: {
+                        enabled: true // Enable tooltips
+                    }
+                },
+                responsive: true
+            }
+        });
+
+        // Second Pie Chart
+        const ctx2 = document.getElementById('myPieChart1').getContext('2d');
+
+        const myPieChart2 = new Chart(ctx2, {
+            type: 'doughnut', // Chart type
+            data: {
+                labels: ['Admin', 'User', 'Service Provider', 'Movie Theater'],
+                datasets: [{
+                    label: 'Vote Distribution',
+                    data: [12, 5, 5, 8], // Replace with dynamic or static data
+                    backgroundColor: [
+                        'rgba(255, 99, 132, 0.6)',
+                        'rgba(54, 162, 235, 0.6)',
+                        'rgba(255, 206, 86, 0.6)',
+                        'rgba(75, 192, 192, 0.6)',
+                    ],
+                    borderColor: [
+                        'rgba(255, 99, 132, 1)',
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(255, 206, 86, 1)',
+                        'rgba(75, 192, 192, 1)',
                     ],
                     borderWidth: 1 // Border width for slices
                 }]
@@ -343,7 +389,6 @@
             }
         });
     </script>
-
 
     <!-- JS -->
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
