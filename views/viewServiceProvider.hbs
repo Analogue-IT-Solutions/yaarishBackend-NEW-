@@ -12,7 +12,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-3">
+            <div class="col-md-4">
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
@@ -57,14 +57,16 @@
                             <li class="list-group-item">
                                 <b>Passport No</b>
                                 <p class="float-right">
-                                    {{#if ServiceProvider.passport_no}}{{ServiceProvider.passport_no}}{{else}}--------{{/if}}
+                                    {{#if
+                                    ServiceProvider.passport_no}}{{ServiceProvider.passport_no}}{{else}}--------{{/if}}
                                 </p>
                             </li>
 
                             <li class="list-group-item">
                                 <b>Driving License No</b>
                                 <p class="float-right">
-                                    {{#if ServiceProvider.drivers_license_no}}{{ServiceProvider.drivers_license_no}}{{else}}--------{{/if}}
+                                    {{#if
+                                    ServiceProvider.drivers_license_no}}{{ServiceProvider.drivers_license_no}}{{else}}--------{{/if}}
                                 </p>
                             </li>
 
@@ -79,7 +81,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-md-9">
+            <div class="col-md-8">
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
@@ -105,7 +107,7 @@
                                     action="/superadmin/Service Providers/update/{{ServiceProvider._id}}"
                                     enctype="multipart/form-data">
                                     <div class="row">
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="col-form-label">Name<span
                                                         class="text-danger"></span></label>
@@ -113,7 +115,7 @@
                                                     value="{{ServiceProvider.name}}" placeholder="Name">
                                             </div>
                                         </div>
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="col-form-label">Phone<span
                                                         class="text-danger"></span></label>
@@ -131,7 +133,7 @@
 
                                         </div>
 
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="col-form-label">Aadhar No.<span
                                                         class="text-danger"></span></label>
@@ -141,28 +143,30 @@
                                             </div>
                                         </div>
 
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="col-form-label">Passport No.<span
                                                         class="text-danger"></span></label>
                                                 <!-- Directly use ServiceProvider.aadhar_no since it's a string value -->
                                                 <input type="text" class="form-control" name="name" readonly
-                                                    value="{{#if ServiceProvider.passport_no}}{{ServiceProvider.passport_no}}{{else}}--------{{/if}}" placeholder="Passport">
+                                                    value="{{#if ServiceProvider.passport_no}}{{ServiceProvider.passport_no}}{{else}}--------{{/if}}"
+                                                    placeholder="Passport">
                                             </div>
                                         </div>
 
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="col-form-label">Drivng License No.<span
                                                         class="text-danger"></span></label>
                                                 <!-- Directly use ServiceProvider.aadhar_no since it's a string value -->
                                                 <input type="text" class="form-control" name="name" readonly
-                                                    value="{{#if ServiceProvider.drivers_license_no}}{{ServiceProvider.drivers_license_no}}{{else}}--------{{/if}}" placeholder="Drivng License">
+                                                    value="{{#if ServiceProvider.drivers_license_no}}{{ServiceProvider.drivers_license_no}}{{else}}--------{{/if}}"
+                                                    placeholder="Drivng License">
                                             </div>
                                         </div>
 
 
-                                        <div class="col-md-12">
+                                        <div class="col-md-6">
                                             <div class="form-group">
                                                 <label class="col-form-label">Email<span
                                                         class="text-danger"></span></label>
@@ -187,6 +191,7 @@
                                             <th>Service Status</th>
                                             <th>Booking Date</th>
                                             <th>Customer Phone</th>
+                                            <th>Actions</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -196,6 +201,11 @@
                                             <td>{{this.status}}</td>
                                             <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
                                             <td>{{this.userId.phone}}</td>
+                                            <td>
+                                                <a href="/admin/bookings/{{this._id}}" class="btn btn-md btn-info m-1">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+                                            </td>
                                         </tr>
                                         {{/each}}
                                     </tbody>
