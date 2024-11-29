@@ -38,12 +38,12 @@
                                     <tr>
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Service Name</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Status</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Serviceprovider Name
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Serviceprovider Phone
+                                        </th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Booking Date</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Payment Status</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Serviceprovider Name
-                                        </th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Serviceprovider Phone
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Status</th>
                                         </th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                     </tr>
@@ -53,16 +53,16 @@
                                     <tr class="odd" data-status="{{this.status}}">
                                         <td>{{inc @index}}</td>
                                         <td>{{#if this.categoryId.name}}{{this.categoryId.name}}{{else}}----------{{/if}}</td>
-                                        <td>{{this.status}}</td>
-                                        <td>{{#if this.date.date}}{{formatDate this.date.date
-                                            "YYYY-MM-DD"}}{{else}}----------{{/if}}</td>
-                                        <td>{{this.paymentStatus}}</td>
                                         <td>{{#if
                                             this.serviceProviderId.name}}{{this.serviceProviderId.name}}{{else}}----------{{/if}}
-                                        </td>
                                         <td>{{#if
                                             this.serviceProviderId.phone}}{{this.serviceProviderId.phone}}{{else}}----------{{/if}}
                                         </td>
+                                        </td>
+                                        <td>{{#if this.date.date}}{{formatDate this.date.date
+                                            "YYYY-MM-DD"}}{{else}}----------{{/if}}</td>
+                                        <td>{{this.paymentStatus}}</td>
+                                        <td>{{this.status}}</td>
 
                                         <td>
                                             <div class="eye d-flex justify-content-center">
