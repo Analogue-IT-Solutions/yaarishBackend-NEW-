@@ -154,22 +154,20 @@ module.exports = {
                 req.flash("error", "Booking not found");
                 return res.redirect("/admin/bookings");
             }
+            console.log(booking);
 
-            const serviceProviderName = booking.serviceProviderId?.name || '-';
-            const userName = booking.userId?.name || '-';
-            const categoryName = booking.categoryId?.name || '-';
-            const bookingDate = booking.date?.date || '-';
+           
 
 
             return res.render("viewBooking", {
-                ServiceProvider: serviceProviderName,
-                User: userName,
-                Category: categoryName,
-                Date: bookingDate,
-                TotalAmount: booking.TotalAmount,
+                User: booking.userId,
+                Booking: booking,
+                ServiceProvider: booking.serviceProviderId,
+                Date: booking.date,
+                Time: booking.time,
+                Category: booking.categoryId,
                 Status: booking.status,
                 PaymentStatus: booking.paymentStatus,
-                Booking: booking,
             });
         } catch (error) {
             console.error("Error fetching booking details:", error.message);

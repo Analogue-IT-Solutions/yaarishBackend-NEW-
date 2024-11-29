@@ -306,32 +306,23 @@ module.exports = {
     
             // Current time
             const currentTime = new Date();
-            // console.log('Current Time:', currentTime);
     
             // Calculate booking date and time
             const bookingDateTime = new Date(booking.date.date);
             const [hour, minute] = booking.timeId.time.split(':').map(Number);
             bookingDateTime.setHours(hour);
             bookingDateTime.setMinutes(minute);
-            // console.log('Booking Date and Time:', bookingDateTime);
-    
-            // Ensure the booking time is in the future
-            if (bookingDateTime <= currentTime) {
-                return res.status(400).json({
-                    message: 'Cannot cancel a booking that has already passed.',
-                });
-            }
     
             // Calculate the threshold time (2 hours before the booking time)
-            const cancelThreshold = new Date(bookingDateTime.getTime() - 2 * 60 * 60 * 1000); // 2 hours before booking time
-            // console.log('Cancel Threshold:', cancelThreshold);
+            const cancelThreshold = new Date(bookingDateTime.getTime() - 2 * 60 * 60 * 1000);
     
-            // Check if current time is beyond the cancel threshold
-            if (currentTime > cancelThreshold) {
+            // Check if booking is too late to cancel
+            if (currentTime > cancelThreshold && currentTime <= bookingDateTime) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
                 });
             }
+    
     
             // Update booking status to 'canceled'
             booking.status = 'canceled';
@@ -345,7 +336,8 @@ module.exports = {
             console.error('Error canceling booking:', error);
             return res.status(500).json({ message: 'Error canceling booking', error: error.message });
         }
-    },
+    }
+    ,
 
 
     getdeclinedBookings: async (req, res) => {
