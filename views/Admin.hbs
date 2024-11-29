@@ -83,13 +83,10 @@
           <label for="">Email</label>
           <input type="text" class="form-control" name="email" placeholder="Email" required maxlength="50">
         </div>
-        <div class="modal-body">
-          <label for="phone">Mobile</label>
-          <div class="input-group">
-            <!-- Country Code Dropdown -->
-            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
-              value="{{User.phone}}" required>
-          </div>
+        <div class="col-md-6">
+          <label for="phone">Phone Number</label>
+          <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
+            value="{{User.phone}}" required>
         </div>
 
         <script>
@@ -129,13 +126,13 @@
           </div>
         </div>
 
-        
+
         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
         <script>
           function togglePasswordVisibility(fieldId, button) {
             const field = document.getElementById(fieldId);
-            const icon = button.querySelector('i'); 
+            const icon = button.querySelector('i');
 
             if (field.type === 'password') {
               field.type = 'text';
