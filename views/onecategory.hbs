@@ -155,13 +155,12 @@
 
                 <div class="modal-body">
                     <label for="name" class="col-form-label">Service:</label>
-                    <select name="category" id="category" class="form-control" disabled>
-                        <option value="{{category._id}}">{{category.name}}</option>
-                    </select>
+                    <input type="text" class="form-control" placeholder="{{category.name}}" value="{{category.name}}" disabled required>
+                    <input type="hidden" class="form-control" name="category" value="{{category._id}}" required>
                 </div>
                 <div class="modal-body">
                     <label for="icon"></label><br>
-                    <input type="file" class="modal-file" name="icon" id="icon_path" accept=".jpg,.jpeg,.png"><br>
+                    <input type="file" class="modal-file" name="servicePicture" id="icon_path" accept=".jpg,.jpeg,.png"><br>
                     <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                 </div>
 

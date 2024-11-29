@@ -35,8 +35,9 @@ module.exports = {
 
 	addService: async (req, res) => {
 		try {
+			console.log(req.body)
 
-			const { name, category, preference } = req.body;
+			const { name, category } = req.body;
 			const servicePicture = req.files ? req.files.servicePicture : null
 			const categoryExists = await Category.findById(category);
 			if (!categoryExists) {
