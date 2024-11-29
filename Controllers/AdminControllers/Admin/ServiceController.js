@@ -85,9 +85,7 @@ module.exports = {
 	update: async (req, res) => {
 		try {
 			const serviceId = req.params.id;
-			console.log(req.body)
 			const { name, category, status } = req.body;
-			console.log(name, category, status);
 			const serviceIcon = req.files ? req.files.servicePicture : null;
 			
 			const categoryExists = await Category.findById(category);

@@ -155,10 +155,9 @@
 
                 <div class="modal-body">
                     <label for="name" class="col-form-label">Service:</label>
-                    <input type="text" disabled name="category" class="form-control" placeholder="Title" required value="{{category.name}}">
-                    {{!-- <select  id="category">
-                        <option value="{{category._id}}"></option>
-                    </select> --}}
+                    <select name="category" id="category" class="form-control" disabled>
+                        <option value="{{category._id}}">{{category.name}}</option>
+                    </select>
                 </div>
                 <div class="modal-body">
                     <label for="icon"></label><br>
@@ -168,7 +167,7 @@
 
                 <div class="modal-body">
                     <label for="status">Status</label>
-                    <select name="Status" id="categoryStatus" class="form-control">
+                    <select name="status" id="categoryStatus" class="form-control">
                         <option value="Active">Active</option>
                         <option value="Inactive">Inactive</option>
                     </select>
