@@ -23,34 +23,45 @@ const s3 = new AWS.S3({
 module.exports = {
     dashBoard: async (req, res) => {
         try {
-            const Admin = await User.find().countDocuments();
-            const Users = await User.find({ status: "Active" }).countDocuments();
-            const ServiceProviders = await User.find({ status: "Active" }).countDocuments();
-            const MovieTheater = await User.find({ status: "Active" }).countDocuments();
-            const ActiveCountries = await Country.find().countDocuments();
-            const InactiveCountries = await Country.find().countDocuments();
-            const Subscriptions = await Subscription.find().countDocuments();
-            // const CGST = await Setting.find().countDocuments();
-            // const SGST = await Setting.findOne().countDocuments();
-            // const AdminCharge = await Setting.find().countDocuments();
-            // const CallSupport = await Setting.find().countDocuments();
-            // const WhatsAppNumber = await Setting.find().countDocuments();
+            let completed = 0;
+            let pending = 0;
+            let cancelled = 0;
+            let declined = 0;
+            let accepted = 0;
+
+            const data = await Booking.aggregate([
+                {
+                    $group: {
+                        _id: "$status", // Group by the 'status' field
+                        count: { $sum: 1 }, // Count the number of documents for each status
+                    },
+                },
+            ]);
+            const date2 = await User.countDocuments({ role: 'service_provider' });
+            const date3 = await User.countDocuments({ role: 'user' });
+            const date4 = await User.countDocuments({ role: 'movie_theater' });
+            const date5 = await User.countDocuments({ role: 'admin' });
+            let outdata2 = [date2, date3, date4, date5];
+
+            for (let i = 0; i < data.length; i++) {
+                if (data[i]._id === 'completed') {
+                    completed = data[i].count;
+                } else if (data[i]._id === 'pending') {
+                    pending = data[i].count;
+                } else if (data[i]._id === 'cancelled') {
+                    cancelled = data[i].count;
+                } else if (data[i]._id === 'declined') {
+                    declined = data[i].count;
+                } else if (data[i]._id === 'accepted') {
+                    accepted = data[i].count;
+                }
+            }
+            const outdata = [pending, accepted, declined, completed, cancelled];
             return res.render("dashboard", {
-                Admin: Admin,
-                Users: Users,
-                ServiceProviders: ServiceProviders,
-                MovieTheater: MovieTheater,
-                ActiveCountries: ActiveCountries,
-                InactiveCountries: InactiveCountries,
-                Subscriptions: Subscriptions,
-                // CGST: CGST,
-                // SGST: SGST,
-                // AdminCharge: AdminCharge,
-                // CallSupport:CallSupport,
-                // WhatsAppNumber:WhatsAppNumber,
+                data: outdata,
                 success: req.flash("success"),
                 error: req.flash("error"),
-            })
+            });
         } catch (error) {
             //console.log(error);
             req.flash("error", "Internal server error");
