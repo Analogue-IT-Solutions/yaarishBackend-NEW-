@@ -14,10 +14,10 @@ const ServiceSchema = new Schema({
         ref: 'Category',
         required: true
     },
-    preference: {
-        type: Boolean,
-        default: false 
-    }
+    // preference: {
+    //     type: Boolean,
+    //     default: false 
+    // }
 }, {
     timestamps: true,
     toJSON: { virtuals: true }

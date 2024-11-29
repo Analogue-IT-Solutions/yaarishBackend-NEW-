@@ -58,7 +58,7 @@ module.exports = {
 			await Service.create({
 				name: name,
 				category: category,
-				preference: preference || false,
+				// preference: preference || false,
 				icon_path: picturePicturePath,
 				status: 'Active'
 			});
