@@ -85,7 +85,9 @@ module.exports = {
 	update: async (req, res) => {
 		try {
 			const serviceId = req.params.id;
+			console.log(req.body)
 			const { name, category, status } = req.body;
+			console.log(name, category, status);
 			const serviceIcon = req.files ? req.files.servicePicture : null;
 			
 			const categoryExists = await Category.findById(category);
@@ -129,7 +131,7 @@ module.exports = {
 		} catch (error) {
 			console.log("Error in update service:", error);
 			req.flash("error", "Internal server error");
-			return res.redirect(`/admin/category/${category}`);
+			return res.redirect(`/admin/dashboard`);
 		}
 	},
 	

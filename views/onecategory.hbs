@@ -7,7 +7,7 @@
         <div class="row pb-2 pr-2 pl-2">
             <div class="col-md-12">
                 <div class="card card-primary card-outline mt-3">
-                    <div class="card-header" style="background-color: #FFEAF3; color:rgb(0, 0, 0);">
+                    <div class="card-header" style="background-color: white; color:rgb(0, 0, 0);">
                         <h4><b>Services Details</b></h4>
                     </div>
                 </div>
@@ -58,7 +58,7 @@
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">Service</th>
                                         --}}
                                         <th class="sorting" tabindex="0" aria-controls="example1">icon</th>
-                                        {{!-- <th class="sorting" tabindex="0" aria-controls="example1">status</th> --}}
+                                        <th class="sorting" tabindex="0" aria-controls="example1">status</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                     </tr>
                                 </thead>
@@ -69,7 +69,7 @@
                                         <td>{{this.name}}</td>
                                         {{!-- <td>{{this.category.name}}</td> --}}
                                         <td><img width="25%" height="25%" src="{{this.icon_path}}" alt=""></td>
-                                        {{!-- <td>{{this.status}}</td> --}}
+                                        <td>{{this.status}}</td>
                                         <td>
                                             <div class="eye d-flex justify-content-center">
                                                 <a href="javascript:void(0);" data-bs-toggle="modal"
@@ -155,9 +155,10 @@
 
                 <div class="modal-body">
                     <label for="name" class="col-form-label">Service:</label>
-                    <select disabled name="category" class="form-control" id="category">
-                        <option value="{{category._id}}">{{category.name}}</option>
-                    </select>
+                    <input type="text" disabled name="category" class="form-control" placeholder="Title" required value="{{category.name}}">
+                    {{!-- <select  id="category">
+                        <option value="{{category._id}}"></option>
+                    </select> --}}
                 </div>
                 <div class="modal-body">
                     <label for="icon"></label><br>
@@ -166,12 +167,20 @@
                 </div>
 
                 <div class="modal-body">
+                    <label for="status">Status</label>
+                    <select name="Status" id="categoryStatus" class="form-control">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+                {{!-- <div class="modal-body">
                     <label for="preference" class="form-check-label" style="font-weight: bold;">Preference</label>
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" name="preference" value="true"
                             style="width: 20px; height: 20px;" {{#if this.preference}}checked{{/if}}>
                     </div>
-                </div>
+                </div> --}}
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success">Update</button>
                 </div>
@@ -258,9 +267,12 @@
             var modal = $(this);
             var serviceId = button.data('id');
             var serviceTitle = button.data('servicetitle');
+            var categoryId = button.data('category');
+            var Status = button.data('Status');
             modal.find('form').attr('action', '/admin/update-service/' + serviceId);
             modal.find('input[name="name"]').val(serviceTitle);
-            modal.find('input[name="name"]').val(serviceTitle);
+            modal.find('input[name="categoryId"]').val(categoryId);
+            modal.find('input[name="Status"]').val(Status);
         });
     });
 </script>

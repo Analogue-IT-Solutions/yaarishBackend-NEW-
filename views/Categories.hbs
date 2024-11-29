@@ -3,7 +3,7 @@
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
-             {{!-- <div class="alert-success">{{success}}</div>
+            {{!-- <div class="alert-success">{{success}}</div>
             <div class="alert-danger">{{error}}</div> --}}
             <div class="card-header" style="background-color:white; color:2c9686;">
                 <h4><b>All Services</b></h4>
@@ -25,7 +25,7 @@
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Serivce</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">icon</th>
-                                        {{!-- <th class="sorting" tabindex="0" aria-controls="example1">status</th> --}}
+                                        <th class="sorting" tabindex="0" aria-controls="example1">status</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                     </tr>
                                 </thead>
@@ -35,11 +35,13 @@
                                         <td>{{inc @index}}</td>
                                         <td>{{this.name}}</td>
                                         <td><img width="10%" height="10%" src="{{this.icon}}" alt=""></td>
-                                        {{!-- <td>{{this.status}}</td> --}}
+                                        <td>{{this.status}}</td>
                                         <td>
                                             <div class="eye d-flex justify-content-center">
-                                                <a href="/admin/category/{{this._id}}" class="btn btn-md btn-primary m-1">
+                                                <a href="/admin/category/{{this._id}}"
+                                                    class="btn btn-md btn-primary m-1">
                                                     <i class="fa-solid fa-eye" style="color: black;"></i>
+                                                </a>
                                                 <a href="javascript:void(0);" data-bs-toggle="modal"
                                                     data-bs-target="#updateModal" class="btn btn-md btn-info m-1"
                                                     data-id="{{this._id}}" data-categoryTitle="{{this.name}}"
@@ -78,7 +80,7 @@
                 </div>
                 <div class="modal-body">
                     <label for="Category Picture">Icon</label><br>
-                    <input type="file" class="modal-file" name="categoryPicture" required id="categoryPicture" 
+                    <input type="file" class="modal-file" name="categoryPicture" required id="categoryPicture"
                         accept=".jpg,.jpeg,.png"><br>
                     <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                 </div>
@@ -106,6 +108,17 @@
                     <input type="file" class="modal-file" name="categoryPicture" id="icon" accept=".jpg,.jpeg,.png"><br>
                     <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                 </div>
+
+                <div class="modal-body">
+                    <label for="status">Status</label>
+                    <select name="Status" id="categoryStatus" class="form-control">
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                    </select>
+                </div>
+
+
+
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success">Update</button>
                 </div>
@@ -138,21 +151,24 @@
 </script>
 
 <script>
-    $(document).ready(function () {
-        $('#updateModal').on('show.bs.modal', function (event) {
-            var button = $(event.relatedTarget);
-            var modal = $(this);
-            var categoryId = button.data('id');
-            var categoryTitle = button.data('categorytitle');
-            modal.find('form').attr('action', '/admin/update-category/' + categoryId);
-            modal.find('input[name="name"]').val(categoryTitle);
-            modal.find('input[name="name"]').val(categoryTitle);
-        });
+ $(document).ready(function () {
+    $('#updateModal').on('show.bs.modal', function (event) {
+        var button = $(event.relatedTarget); 
+        var modal = $(this);      
+        var categoryId = button.data('id');
+        var categoryTitle = button.data('categorytitle');
+        var categoryStatus = button.data('categorystatus');         
+        modal.find('form').attr('action', '/admin/update-category/' + categoryId);       
+        modal.find('input[name="name"]').val(categoryTitle);
+        modal.find('select[name="Status"]').val(categoryStatus);
     });
+});
+
 </script>
 
-{{!-- <script>
-    $(document).ready(function () { 
+{{!--
+<script>
+    $(document).ready(function () {
         $('#deleteModal').on('show.bs.modal', function (event) {
             var button = $(event.relatedTarget);
             var categoryId = button.data('id');

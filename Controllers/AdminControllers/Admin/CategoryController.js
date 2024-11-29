@@ -73,8 +73,9 @@ module.exports = {
 
 	updateCategory: async (req, res) => {
 		try {
+			console.log(req.body)
 			const categoryId = req.params.id;
-			const { name, status } = req.body;
+			const { name, Status } = req.body;
 			const categoryIcon = req.files ? req.files.categoryPicture : null;
 	
 			if (!categoryId) {
@@ -93,10 +94,8 @@ module.exports = {
 				category.name = name;
 			}
 	
-			if (status) {
-				category.status = status;
-			} else {
-				category.status = category.status || 'Active';
+			if (Status) {
+				category.status = Status || category.status;
 			}
 	
 			if (categoryIcon) {
