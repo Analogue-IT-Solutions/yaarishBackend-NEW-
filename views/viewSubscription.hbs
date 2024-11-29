@@ -1,5 +1,5 @@
 {{>header}}
-<title>User Details</title>
+<title>Subscription Details</title>
 {{!-- <div class="alert-success">{{success}}</div>
 <div class="alert-danger">{{error}}</div> --}}
 <section class="content">
@@ -8,7 +8,7 @@
             <div class="col-md-12">
                 <div class="card card-primary card-outline mt-3">
                     <div class="card-header" style="background-color: white; color:rgb(0, 0, 0);">
-                        <h4><b>Subscription details</b></h4>
+                        <h4><b>Subscription Details</b></h4>
                     </div>
                 </div>
             </div>
@@ -16,34 +16,40 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            {{!-- <img class="profile-user-img img-fluid img-box" src="{{User.image}}" alt="User image">
+                            {{!-- <img class="profile-Subscription-img img-fluid img-box" src="{{Subscription.image}}" alt="Subscription image">
                             --}}
                         </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
-                                <b>Name</b>
+                                <b>Subscription Name</b>
                                 <p class="float-right">
-                                    {{User.name}}
+                                    {{Subscription.name}}
                                 </p>
                             </li>
                             <li class="list-group-item">
-                                <b>Email</b>
+                                <b>Durations(days)</b>
                                 <p class="float-right">
-                                    {{User.email}}
+                                    {{Subscription.days}}
                                 </p>
                             </li>
                             <li class="list-group-item">
-                                <b>Phone</b>
+                                <b>Pricing</b>
                                 <p class="float-right">
-                                    {{User.phone}}
+                                    {{Subscription.price}}
                                 </p>
                             </li>
-                            {{!-- <li class="list-group-item">
-                                <b>Address</b>
+                            <li class="list-group-item">
+                                <b>Discount</b>
                                 <p class="float-right">
-                                    {{User.address}}
+                                    {{Subscription.discount}}
                                 </p>
-                            </li> --}}
+                            </li>
+                            <li class="list-group-item">
+                                <b>Status</b>
+                                <p class="float-right">
+                                    {{Subscription.status}}
+                                </p>
+                            </li>
                         </ul>
                     </div>
                 </div>
@@ -52,15 +58,18 @@
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Subscription Details</a>
+                            <li class="nav-item"><a class="nav-link active" href="#details"
+                                    data-toggle="tab">Subscription
+                                    Details</a>
                             </li>
-                            {{!-- <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
-                                    Booked services</a>
-                            </li> --}}
+                            <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
+                                    Subscribed Users
+                                    </a>
+                            </li>
 
-                            {{!-- <li class="nav-item"><a class="nav-link" href="#joinedUsers"
+                            {{!-- <li class="nav-item"><a class="nav-link" href="#joinedSubscriptions"
                                     data-toggle="tab">Referred
-                                    Users Digital Arts</a></li> --}}
+                                    Subscriptions Digital Arts</a></li> --}}
                         </ul>
                     </div><!-- /.card-header -->
                     {{!-- <div class="alert-success">{{success}}</div>
@@ -68,48 +77,57 @@
                     <div class="card-body">
                         <div class="tab-content">
                             <div class="tab-pane active" id="details">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Name</label>
-                                            <input type="text" class="form-control" name="name" readonly
-                                                value="{{User.name}}" placeholder="Name">
+                                <form action="/admin/update-subscription/{{Subscription._id}}" method="post"
+                                    enctype="multipart/form-data">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Subscription Name</label>
+                                                <input type="text" class="form-control" name="name"
+                                                    value="{{Subscription.name}}" placeholder="Name">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Durations (days)</label>
+                                                <input type="number" class="form-control" name="days" 
+                                                    value="{{Subscription.days}}">
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Email</label>
-                                            <input type="email" class="form-control" name="name" readonly
-                                                value="{{User.email}}" placeholder="Email">
+                                    <div class="row">
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Pricing</label>
+                                                <input type="number" class="form-control" name="price" 
+                                                    value="{{Subscription.price}}" placeholder="Phone Number">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Discount</label>
+                                                <input type="number" class="form-control" name="discount" 
+                                                    value="{{Subscription.discount}}" placeholder="Discount">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Status</label>
+                                                <select class="form-control" name="status">
+                                                    <option value="{{Subscription.status}}" selected>{{Subscription.status}}
+                                                    <option value="Active">Active</option>
+                                                    <option value="Inactive">Inactive</option>
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Phone</label>
-                                            <input type="text" class="form-control" name="name" readonly
-                                                value="{{User.country_id}} {{User.phone}}" placeholder="Phone Number">
-                                        </div>
+                                    <div style="text-align: center;">
+                                        <button type="submit" class="btn btn-primary"
+                                            style="color: black;">Update</button>
                                     </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Role</label>
-                                            <input type="role" class="form-control" name="name" readonly
-                                                value="{{User.role}}" placeholder="role">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Categories</label>
-                                            <input type="categories" class="form-control" name="name" readonly
-                                                value="{{User.aadhar_no}}" placeholder="categories">
-                                        </div>
-                                    </div>
-                                </div>
-
+                                </form>
                             </div>
-                            {{!-- <div class="tab-pane" id="idProofs">
+                            <div class="tab-pane" id="idProofs">
                                 <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
@@ -132,7 +150,7 @@
                                         {{/each}}
                                     </tbody>
                                 </table>
-                            </div> --}}
+                            </div>
 
                         </div>
                     </div>
@@ -150,16 +168,17 @@
     function subCategory() {
         var category = document.getElementById('category').value;
 
-        
+        // Clear previous subcategory options
         var subcategoryDropdown = document.getElementById('subcategory');
-        subcategoryDropdown.innerHTML = '<option value="" disabled selected>Select User Sub-Category</option>';
+        subcategoryDropdown.innerHTML = '<option value="" disabled selected>Select Subscription Sub-Category</option>';
 
         var baseUrl = window.location.origin;
 
+        // Make an API call to fetch subcategories based on the selected category
         fetch(`${baseUrl}/api/city/subcategories/${category}`)
             .then(response => response.json())
             .then(data => {
-                s
+                // Populate the subcategory dropdown with the fetched subcategories
                 data1 = data
                 data.forEach(subcategory => {
                     var option = document.createElement('option');
@@ -176,17 +195,17 @@
     function categories() {
         var subcategory = document.getElementById('subcategory').value;
 
-        
+        // Find the selected subcategory in data1
         var selectedSubcategory = data1.find(item => item.name === subcategory);
 
-
+        // Get the flavor dropdown
         var flavorDropdown = document.getElementById('flavor');
 
-       
+        // Check if the flavor is 'false' and make the dropdown read-only
         if (selectedSubcategory && selectedSubcategory.flavor === 'false') {
             flavorDropdown.setAttribute('disabled', 'disabled');
         } else {
-            
+            // Enable the dropdown if the flavor is not 'false'
             flavorDropdown.removeAttribute('disabled');
         }
     }
