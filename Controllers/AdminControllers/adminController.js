@@ -367,6 +367,7 @@ module.exports = {
         try {
             const userId = req.params.id;
             const user = await User.findById(userId).populate('country_id');
+            console.log(user)
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 
             // console.log(user);

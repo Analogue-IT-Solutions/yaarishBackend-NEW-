@@ -33,26 +33,26 @@ module.exports = {
         try {
             const countryId = req.params.countryId;
             const country = await Country.findById(countryId);
-
-
+    
             if (!country) {
-                req.flash("error", "Subscription not found");
+                req.flash("error", "Country not found");
                 return res.redirect('/admin/country');
-
             }
+    
+            const users = await User.find({ country_id: countryId }).select('name email phone');
 
-            const users = await User.find({ countryId: countryId }).select('name email phone');
-
+            // If no users are found
+            if (!users || users.length === 0) {
+                req.flash("error", "No users found for this country");
+                return res.redirect('/admin/country');
+            }
+    
             return res.render("viewCountry", {
                 countrys: country,
                 Users: users,
-
             });
-
-
-        }
-        catch (error) {
-            console.log(error);
+        } catch (error) {
+            console.error(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
