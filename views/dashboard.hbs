@@ -98,6 +98,23 @@
             width: 80%;
             margin: auto;
         }
+
+        canvas {
+            max-width: 700px;
+            max-height: 400px;
+        }
+
+        .card1 {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 80%;
+            max-width: 800px;
+            margin: 20px auto;
+            text-align: center;
+            border: 0px solid #2c9686;
+        }
     </style>
 </head>
 
@@ -133,9 +150,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
-
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -149,8 +163,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -164,8 +176,6 @@
                         <i class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -179,7 +189,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -193,7 +202,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -207,7 +215,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             {{!-- <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -221,7 +228,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div> --}}
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -235,7 +241,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -249,7 +254,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -263,7 +267,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -277,7 +280,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -291,7 +293,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-
             <div class="card">
                 <h3><b>Bookings</b></h3>
                 <div id="chartContainer">
@@ -303,6 +304,10 @@
                 <div id="chartContainer1">
                     <canvas id="myPieChart1"></canvas>
                 </div>
+            </div>
+            <div class="card1">
+                <h3><b>User</b></h3>
+                <canvas id="uniqueBarChart"></canvas>
             </div>
         </div>
     </div>
@@ -360,35 +365,127 @@
                 labels: ['Service Provider', 'User', 'Movie Theater', 'Admin'],
                 datasets: [{
                     label: 'Vote Distribution',
-                    data: [{{data2}}], // Replace with dynamic or static data
-                    backgroundColor: [
-                        'rgba(255, 99, 132, 0.6)',
-                        'rgba(54, 162, 235, 0.6)',
-                        'rgba(255, 206, 86, 0.6)',
-                        'rgba(75, 192, 192, 0.6)',
-                    ],
-                    borderColor: [
-                        'rgba(255, 99, 132, 1)',
-                        'rgba(54, 162, 235, 1)',
-                        'rgba(255, 206, 86, 1)',
-                        'rgba(75, 192, 192, 1)',
-                    ],
-                    borderWidth: 1 // Border width for slices
-                }]
-            },
+                    data: [{{ data2 }}], // Replace with dynamic or static data
+                backgroundColor: [
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(255, 206, 86, 0.6)',
+                    'rgba(75, 192, 192, 0.6)',
+                ],
+                borderColor: [
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(75, 192, 192, 1)',
+                ],
+                borderWidth: 1 // Border width for slices
+            }]
+        },
             options: {
-                plugins: {
-                    legend: {
-                        position: 'top' // Legend position
-                    },
-                    tooltip: {
-                        enabled: true // Enable tooltips
-                    }
+            plugins: {
+                legend: {
+                    position: 'top' // Legend position
                 },
-                responsive: true
-            }
+                tooltip: {
+                    enabled: true // Enable tooltips
+                }
+            },
+            responsive: true
+        }
         });
     </script>
+
+    <script>
+        // Get the canvas element
+        const ctx = document.getElementById('uniqueBarChart').getContext('2d');
+
+        // Create a gradient for the bars
+        // Create a gradient for the bars
+        const gradient = ctx.createLinearGradient(0, 0, 0, 400);
+        gradient.addColorStop(0, '#a8e6cf'); // Top color (light mint green)
+        gradient.addColorStop(1, '#2c9686'); // Bottom color (rich teal)
+
+        // Data for the chart
+        const data = {
+            labels: ['January', 'February', 'March', 'April', 'May'],
+            datasets: [{
+                label: 'Monthly Sales ($)',
+                data: [500, 800, 400, 700, 900],
+                backgroundColor: gradient,
+                borderColor: '#2c9686',
+                borderWidth: 1,
+                borderRadius: 10, // Rounded corners
+                hoverBackgroundColor: '#37bfa9' // Slightly brighter teal for hover effect
+            }]
+        };
+
+
+        // Chart options
+        const options = {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: true,
+                    labels: {
+                        color: '#333',
+                        font: {
+                            size: 14,
+                        }
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function (context) {
+                            return `$${context.raw} in sales`;
+                        }
+                    },
+                    backgroundColor: '#333',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    titleFont: {
+                        size: 14,
+                    },
+                    bodyFont: {
+                        size: 12,
+                    },
+                }
+            },
+            scales: {
+                x: {
+                    grid: {
+                        display: false
+                    },
+                    ticks: {
+                        color: '#555',
+                        font: {
+                            size: 12,
+                        }
+                    }
+                },
+                y: {
+                    beginAtZero: true,
+                    grid: {
+                        color: '#ddd'
+                    },
+                    ticks: {
+                        color: '#555',
+                        font: {
+                            size: 12,
+                        }
+                    }
+                }
+            }
+        };
+
+        // Create the bar chart
+        new Chart(ctx, {
+            type: 'bar',
+            data: data,
+            options: options
+        });
+    </script>
+
 
     <!-- JS -->
     <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
