@@ -131,11 +131,10 @@
                                 <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
-                                            <th>Category</th>
-                                            <th>Status</th>
-                                            <th>Provider Name</th>
-                                            <th>Provider Phone</th>
-                                            <th>Booking Date</th>
+                                            <th>Name</th>
+                                            <th>Phone</th>
+                                            <th>Email</th>                                            
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -145,7 +144,6 @@
                                             <td>{{this.status}}</td>
                                             <td>{{this.serviceProviderId.name}}</td>
                                             <td>{{this.serviceProviderId.phone}}</td>
-                                            <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
                                         </tr>
                                         {{/each}}
                                     </tbody>
