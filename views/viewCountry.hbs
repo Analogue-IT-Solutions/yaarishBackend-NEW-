@@ -16,9 +16,9 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            {{!-- <img class="profile-Subscription-img img-fluid img-box" src="{{Subscription.image}}"
+                            <img class="profile-Subscription-img img-fluid img-box" style="height: 50%; width:50%" src="{{countrys.icon}}"
                                 alt="Subscription image">
-                            --}}
+                           
                         </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
@@ -33,13 +33,13 @@
                                     {{countrys.code}}
                                 </p>
                             </li>
-                            <li class="list-group-item">
+                            {{!-- <li class="list-group-item">
                                 <b>Icon</b>
                                 <p class="float-right">
                                     <img src="{{countrys.icon}}" alt="Country Picture" class="img-fluid"
                                         style="max-width: 100px; height: auto;" />
                                 </p>
-                            </li>
+                            </li> --}}
                         </ul>
 
                     </div>
@@ -52,7 +52,7 @@
                             <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">User
                                     Detials</a>
                             </li>
-                            {{!-- <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
+                            {{!-- <li class="nav-item"><a class="nav-link active" href="#idProofs" data-toggle="tab">
                                     Subscribed Users
                                 </a>
                             </li> --}}
@@ -66,82 +66,29 @@
                     <div class="alert-danger">{{error}}</div> --}}
                     <div class="card-body">
                         <div class="tab-content">
-                            {{!-- <div class="tab-pane active" id="details">
-                                <form action="/admin/update-subscription/{{Subscription._id}}" method="post"
-                                    enctype="multipart/form-data"> --}}
-                                    <div class="row">
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label class="col-form-label"> Name</label>
-                                                <input readonly type="text" class="form-control" name="name"
-                                                    value=" {{Users.name}}" placeholder="Name">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-6">
-                                            <div class="form-group">
-                                                <label class="col-form-label">Email</label>
-                                                <input readonly type="number" class="form-control" name="email"
-                                                    value="{{Users.email}}">
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-md-4">
-                                            <div class="form-group">
-                                                <label class="col-form-label">Mobile Nuber</label>
-                                                <input readonly type="number" class="form-control" name="phone"
-                                                    value="{{Users.phone}}" placeholder="Phone Number">
-                                            </div>
-                                        </div>
-                                        <div class="col-md-4">
-                                            {{!-- <div class="form-group">
-                                                <label class="col-form-label">Discount</label>
-                                                <input type="number" class="form-control" name="discount"
-                                                    value="{{Subscription.discount}}" placeholder="Discount">
-                                            </div> --}}
-                                        </div>
-                                        <div class="col-md-4">
-                                            {{!-- <div class="form-group">
-                                                <label class="col-form-label">Status</label>
-                                                <select class="form-control" name="status">
-                                                    <option value="{{Subscription.status}}" selected>
-                                                        {{Subscription.status}}
-                                                    <option value="Active">Active</option>
-                                                    <option value="Inactive">Inactive</option>
-                                                </select>
-                                            </div> --}}
-                                        </div>
-                                    </div>
-                                    {{!-- <div style="text-align: center;">
-                                        <button type="submit" class="btn btn-primary"
-                                            style="color: black;">Update</button>
-                                    </div> --}}
-                                </form>
-                            </div>
-                            <div class="tab-pane" id="idProofs">
-                                <table id="example1" class="table table-bordered table-striped">
+                            <div class="tab-pane active" id="details">
+                               <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
-                                            <th>Category</th>
-                                            <th>Status</th>
-                                            <th>Provider Name</th>
-                                            <th>Provider Phone</th>
-                                            <th>Booking Date</th>
+                                            <th>Name</th>
+                                            <th>Mobile Number</th>
+                                            <th>Email Id</th>
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        {{#each bookings}}
+                                        {{#each Users}}
                                         <tr>
-                                            <td>{{this.categoryId.name}}</td>
-                                            <td>{{this.status}}</td>
-                                            <td>{{this.serviceProviderId.name}}</td>
-                                            <td>{{this.serviceProviderId.phone}}</td>
-                                            <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
+                                            <td>{{this.users.name}}</td>
+                                            <td>{{this.users.phone}}</td>
+                                            <td>{{this.users.email}}</td>
                                         </tr>
                                         {{/each}}
                                     </tbody>
                                 </table>
                             </div>
+                            {{!-- <div class="tab-pane" id="idProofs">
+                                
+                            </div> --}}
 
                         </div>
                     </div>

@@ -42,10 +42,10 @@ module.exports = {
             const users = await User.find({ country_id: countryId }).select('name email phone');
 
             // If no users are found
-            if (!users || users.length === 0) {
-                req.flash("error", "No users found for this country");
-                return res.redirect('/admin/country');
-            }
+            // if (!users || users.length === 0) {
+            //     req.flash("error", "No users found for this country");
+            //     return res.redirect('/admin/country');
+            // }
     
             return res.render("viewCountry", {
                 countrys: country,
