@@ -32,6 +32,8 @@ module.exports = {
     oneCountry: async (req, res) => {
         try {
             const countryId = req.params.countryId;
+    
+            // Find the country
             const country = await Country.findById(countryId);
     
             if (!country) {
@@ -39,14 +41,16 @@ module.exports = {
                 return res.redirect('/admin/country');
             }
     
+            // Find users related to the country
             const users = await User.find({ country_id: countryId }).select('name email phone');
-
-            // If no users are found
+    
+            // // If no users are found
             // if (!users || users.length === 0) {
             //     req.flash("error", "No users found for this country");
             //     return res.redirect('/admin/country');
             // }
     
+            // Render the page with country and users data
             return res.render("viewCountry", {
                 countrys: country,
                 Users: users,
@@ -56,7 +60,8 @@ module.exports = {
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
-    },
+    }
+    ,
 
 
 

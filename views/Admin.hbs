@@ -7,6 +7,7 @@
     padding-left: 50px;
     width: 470px;
   }
+
   #update-phone {
     padding-left: 50px;
     width: 470px;
@@ -54,7 +55,7 @@
                     <td>
                       <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#updateModal"
                         class="btn btn-md btn-info m-1" data-id="{{this._id}}" data-name="{{this.name}}"
-                        data-email="{{this.email}}" data-phone="{{this.phone}}">
+                        data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
                         <i class="fa-solid fa-edit"></i>
                       </a>
                       {{!-- <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
@@ -254,21 +255,9 @@
 
           });
         </script>
-
-        {{!-- <div class="modal-body">
-          <label for="">Password</label>
-          <input type="password" class="form-control" name="password" placeholder="Enter Paasword here" required>
-        </div>
-
         <div class="modal-body">
-          <label for="">Confirm Password</label>
-          <input type="password" class="form-control" name="confirmPassword" placeholder="Enter Paasword here" required>
-        </div> --}}
-
-        <div class="modal-body">
-          <label for="">Status</label>
-          <select name="status" id="status" class="form-control">
-            <option value="" disabled selected>Select Status</option>
+          <label for="status" class="col-sm-3 col-form-label text-end">Status</label>
+          <select name="status" id="status" class="form-control statuss">
             <option value="Active">Active</option>
             <option value="Inactive">Inactive</option>
           </select>
@@ -315,11 +304,13 @@
       var name = button.data('name');
       var email = button.data('email');
       var phone = button.data('phone');
+      var status = button.data('status');
 
       modal.find('form').attr('action', '/admin/update-admin/' + userId);
       modal.find('#update-name').val(name);
       modal.find('#update-email').val(email);
       modal.find('#update-phone').val(phone);
+      $(".statuss").val(status);
     });
 
     // Delete modal functionality

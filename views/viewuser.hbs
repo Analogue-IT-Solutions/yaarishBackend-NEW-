@@ -16,8 +16,10 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            <img class="profile-user-img img-fluid img-box" src="{{User.photo}}" alt="User image">
-                           
+                            <img class="profile-user-img img-fluid img-box"style="height: 50%; width:50%" src="{{User.photo}}" alt="User image"
+                                onerror="this.onerror=null; this.src='/admin/images/dummy.png';">
+
+
                         </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
@@ -44,6 +46,13 @@
                                     {{#if User.country_id}}{{User.country_id.name}}{{else}}N/A{{/if}}
                                 </p>
                             </li>
+                            <li class="list-group-item">
+                                <b>Address</b>
+                                <p class="float-right">
+                                    {{User.address.address}}
+                                </p>
+                            </li>
+
                             {{!-- <li class="list-group-item">
                                 <b>Address</b>
                                 <p class="float-right">
@@ -92,27 +101,29 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
                                             <label class="col-form-label">Phone</label>
                                             <input type="text" class="form-control" name="name" readonly
-                                                value="{{User.country_id.code}} - {{User.phone}}" placeholder="Phone Number">
+                                                value="{{User.country_id.code}} - {{User.phone}}"
+                                                placeholder="Phone Number">
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-group">
-                                            <label class="col-form-label">Role</label>
-                                            <input type="role" class="form-control" name="name" readonly
-                                                value="{{User.role}}" placeholder="role">
+                                            <label class="col-form-label">Country</label>
+                                            <input type="country" class="form-control" name="name" readonly
+                                                value="{{User.country_id.name}}" placeholder="country">
                                         </div>
                                     </div>
-                                <div class="col-md-4">
-                                    <div class="form-group">
-                                        <label class="col-form-label">Country</label>
-                                        <input type="country" class="form-control" name="name" readonly
-                                            value="{{User.country_id.name}}" placeholder="country">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Address <span
+                                                    class="text-danger"></span></label>
+                                            <textarea class="form-control" readonly
+                                                rows="1">{{User.address.address}}</textarea>
+                                        </div>
                                     </div>
-                                </div>
                                 </div>
 
                             </div>

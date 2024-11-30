@@ -126,10 +126,17 @@ module.exports = {
 
     Booking: async (req, res) => {
         try {
-            const bookings = await Booking.find().populate('userId').populate('serviceProviderId').populate('date').populate('time').populate('categoryId');
-            // //console.log(bookings);
+
+            const bookings = await Booking.find()
+                .populate('userId', 'name phone email')
+                .populate('serviceProviderId')
+                .populate('date')
+                .populate('time')
+                .populate('categoryId');
+            // console.log(bookings);
             return res.render("booking", {
                 allBooking: bookings,
+
                 success: req.flash("success"),
                 error: req.flash("error"),
             });
@@ -156,7 +163,7 @@ module.exports = {
             }
             console.log(booking);
 
-           
+
 
 
             return res.render("viewBooking", {
@@ -366,7 +373,11 @@ module.exports = {
     oneUser: async (req, res) => {
         try {
             const userId = req.params.id;
-            const user = await User.findById(userId).populate('country_id');
+            const user = await User.findById(userId).populate('country_id').populate({
+                path: 'address',
+                select: 'address latitude longitude',
+            });
+
             console.log(user)
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 
@@ -405,42 +416,42 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
-     oneServiceProvider : async (req, res) => {
+    oneServiceProvider: async (req, res) => {
         try {
-          const userId = req.params.id;
-          const user = await User.findById(userId)
-          .populate('aadhar_no')
-          .populate('drivers_license_no')
-          .populate('passport_no')
-          .populate({
-              path: 'address',
-              select: 'address latitude longitude',
-            });
-           
-            
+            const userId = req.params.id;
+            const user = await User.findById(userId)
+                .populate('aadhar_no')
+                .populate('drivers_license_no')
+                .populate('passport_no')
+                .populate({
+                    path: 'address',
+                    select: 'address latitude longitude',
+                });
+
+
             console.log(user)
-          if (!user) {
-            req.flash("error", "User not found");
-            return res.redirect("/admin/User");
-          }
-      
-          const bookings = await Booking.find({ serviceProviderId: userId })
-            .populate('userId')
-            .populate('date')
-            .populate('time')
-            .populate('categoryId');
-      
-          return res.render("viewServiceProvider", {
-            ServiceProvider: user,
-            bookings: bookings,
-          });
+            if (!user) {
+                req.flash("error", "User not found");
+                return res.redirect("/admin/User");
+            }
+
+            const bookings = await Booking.find({ serviceProviderId: userId })
+                .populate('userId')
+                .populate('date')
+                .populate('time')
+                .populate('categoryId');
+
+            return res.render("viewServiceProvider", {
+                ServiceProvider: user,
+                bookings: bookings,
+            });
         } catch (error) {
             console.log(error)
-          req.flash("error", "Internal server error");
-          return res.redirect("/admin/dashboard");
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
         }
-      }
-      ,
+    }
+    ,
     movie_theater: async (req, res) => {
         try {
             const users = await User.find({ role: 'movie_theater' });

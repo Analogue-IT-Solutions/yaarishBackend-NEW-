@@ -16,9 +16,9 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            <img class="profile-Subscription-img img-fluid img-box" style="height: 50%; width:50%" src="{{countrys.icon}}"
-                                alt="Subscription image">
-                           
+                            <img class="profile-country-img img-fluid img-box" style="height: 50%; width:50%"
+                                src="{{countrys.icon}}" alt="country image">
+
                         </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
@@ -67,35 +67,46 @@
                     <div class="card-body">
                         <div class="tab-content">
                             <div class="tab-pane active" id="details">
-                               <table id="example1" class="table table-bordered table-striped">
+                                <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
                                             <th>Name</th>
                                             <th>Mobile Number</th>
                                             <th>Email Id</th>
+                                            <th>Action</th>
                                         </tr>
                                     </thead>
                                     <tbody>
                                         {{#each Users}}
                                         <tr>
-                                            <td>{{this.users.name}}</td>
-                                            <td>{{this.users.phone}}</td>
-                                            <td>{{this.users.email}}</td>
+                                            <td>{{this.name}}</td>
+                                            <td>{{this.phone}}</td>
+                                            <td>{{this.email}}</td>
+                                            <td>
+                                                 <a href="/admin//User/{{this._id}}"
+                                                        class="btn btn-md btn-info m-1">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                            </td>
                                         </tr>
                                         {{/each}}
                                     </tbody>
                                 </table>
                             </div>
-                            {{!-- <div class="tab-pane" id="idProofs">
-                                
-                            </div> --}}
-
                         </div>
                     </div>
-                    <!-- /.tab-content -->
-                </div><!-- /.card-body -->
+
+
+                    {{!-- <div class="tab-pane" id="idProofs">
+
+                    </div> --}}
+
+                </div>
             </div>
-        </div>
+            <!-- /.tab-content -->
+        </div><!-- /.card-body -->
+    </div>
+    </div>
     </div>
     </div>
 </section>

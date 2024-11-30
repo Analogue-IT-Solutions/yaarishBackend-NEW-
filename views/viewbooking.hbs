@@ -33,7 +33,7 @@
         <div class="row pb-2 pr-2 pl-2">
             <div class="col-md-12">
                 <div class="card card-primary card-outline mt-3">
-                    <div class="card-header" style="background-color: #FFEAF3; color:rgb(0, 0, 0);">
+                    <div class="card-header" style="background-color: white; color:rgb(0, 0, 0);">
                         <h4><b>Booking Details</b></h4>
                     </div>
                 </div>
@@ -111,31 +111,32 @@
                     </div><!-- /.card-header -->
                     {{!-- <div class="alert-success">{{success}}</div>
                     <div class="alert-danger">{{error}}</div> --}}
-                    <div class="card-body">
-                        {{!-- add a button for view service provider --}}
-                        <a href="/admin/ServiceProvider/{{ServiceProvider._id}}"
-                            style="background-color: #2e2d2d; color: white; padding: 10px; border-radius: 5px;"
-                        
-                        ><b>View Service Provider</b></a>
-                        <div class="tab-content">
-                            <table id="example1" class="table table-bordered table-striped">
-                                <thead>
-                                    <tr>
-                                        <th>S No.</th>
-                                        <th>Services</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    {{#each Booking.serviceId}}
-                                    <tr>
-                                        <td>{{inc @index}}</td>
-                                        <td>{{this.name}}</td>
-                                    </tr>
-                                    {{/each}}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                    <div class="card-body" style="display: flex; flex-direction: column;">
+    {{!-- Add a button for View Service Provider --}}
+    <a href="/admin/ServiceProvider/{{ServiceProvider._id}}"
+       style="background-color: #2e2d2d; color: white; padding: 10px; border-radius: 5px; align-self: flex-end;">
+        <b>View Service Provider</b>
+    </a>
+    <div class="tab-content">
+        <table id="example1" class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>S No.</th>
+                    <th>Services</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#each Booking.serviceId}}
+                <tr>
+                    <td>{{inc @index}}</td>
+                    <td>{{this.name}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>
+
                     <!-- /.tab-content -->
                 </div><!-- /.card-body -->
             </div>

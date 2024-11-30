@@ -3,15 +3,15 @@
     /* For Webkit browsers (Chrome, Safari, Edge) */
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
+        -webkit-appearance: none;
+        margin: 0;
     }
 
     /* For Firefox */
     input[type="number"] {
-      -moz-appearance: textfield;
+        -moz-appearance: textfield;
     }
-  </style>
+</style>
 <link rel="stylesheet" href="/admin/css/summernote-bs4.min.css">
 <title>Settings</title>
 <section class="content">
@@ -19,7 +19,7 @@
         <div class="row justify-content-center">
             <div class="col-md-12">
                 <div class="card card-primary card-outline mt-3" style="border-left: 2px solid black;">
-                    <div class="card-header text-center" style="background-color: white; color:#2c9686;">
+                    <div class="card-header text-center" style="background-color: white; color:black;">
                         <h3><b>Settings</b></h3>
                     </div>
                 </div>
@@ -94,20 +94,38 @@
                             <div class="row">
                                 <div class="col-md-4">
                                     <div class="form-group">
-                                        <label>
-                                            <h5><b>Email</b></h5>
-                                        </label>
-                                        <input type="email" name="email" class="form-control" value="{{{allSettings.email}}}">
+                                        <label for="email">Email</label>
+                                        <input type="email" class="form-control" name="email" id="email"
+                                            placeholder="Email" required maxlength="50" oninput="validateEmail(this)">
+                                        <small id="emailError" style="color: red; display: none;">
+                                            Please enter a valid email address (e.g., example@domain.com).
+                                        </small>
                                     </div>
                                 </div>
+
+                                <script>
+                                    function validateEmail(input) {
+                                        input.value = input.value.toLowerCase(); // Convert to lowercase for uniformity
+
+                                        const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i; // Regular expression for validating email
+                                        const errorElement = document.getElementById('emailError');
+
+                                        // Check if the input matches the email pattern
+                                        if (!emailRegex.test(input.value) && input.value.length > 0) {
+                                            errorElement.style.display = 'block';  // Show error message
+                                        } else {
+                                            errorElement.style.display = 'none';   // Hide error message
+                                        }
+                                    }
+                                </script>
 
                                 <div class="col-md-4">
                                     <div class="form-group">
                                         <label>
                                             <h5><b>Phone</b></h5>
                                         </label>
-                                        <input type="number" name="phone" class="form-control" value="{{{allSettings.phone}}}"
-                                            max="9999999999">
+                                        <input type="number" name="phone" class="form-control"
+                                            value="{{{allSettings.phone}}}" max="9999999999">
                                     </div>
                                 </div>
                                 <div class="col-md-4">

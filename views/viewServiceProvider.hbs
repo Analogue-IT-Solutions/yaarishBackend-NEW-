@@ -43,14 +43,16 @@
                             <li class="list-group-item">
                                 <b>Address</b>
                                 <p class="float-right">
-                                    {{ServiceProvider.address.address}}
+                                    {{#if
+                                    ServiceProvider.address.address}}{{ServiceProvider.address.address}}{{else}}--------{{/if}}
                                 </p>
                             </li>
 
                             <li class="list-group-item">
                                 <b>Adhar No</b>
                                 <p class="float-right">
-                                    {{ServiceProvider.aadhar_no}}
+                                    {{#if
+                                    ServiceProvider.aadhar_no}}{{ServiceProvider.aadhar_no}}{{else}}--------{{/if}}
                                 </p>
                             </li>
 
@@ -128,7 +130,8 @@
                                                 <label class="col-form-label">Address <span
                                                         class="text-danger"></span></label>
                                                 <input type="text" class="form-control" name="name" readonly
-                                                    value="{{ServiceProvider.address.address}}" placeholder="Address">
+                                                    value=" {{#if
+                                    ServiceProvider.address.address}}{{ServiceProvider.address.address}}{{else}}--------{{/if}}" placeholder="Address">
                                             </div>
 
                                         </div>
@@ -138,8 +141,9 @@
                                                 <label class="col-form-label">Aadhar No.<span
                                                         class="text-danger"></span></label>
                                                 <!-- Directly use ServiceProvider.aadhar_no since it's a string value -->
-                                                <input type="text" class="form-control" name="name" readonly
-                                                    value="{{ServiceProvider.aadhar_no}}" placeholder="Aadhar">
+                                                <input type="text" class="form-control" name="name" readonly value=" {{#if
+                                    ServiceProvider.aadhar_no}}{{ServiceProvider.aadhar_no}}{{else}}--------{{/if}}"
+                                                    placeholder="Aadhar">
                                             </div>
                                         </div>
 

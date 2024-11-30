@@ -12,7 +12,7 @@
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
-            <div class="card-header" style="background-color:white; color:#2c9686;">
+            <div class="card-header" style="background-color:white; color:black;">
                 <h4><b>Bookings</b></h4>
             </div>
             <div class="card-body p-2">
@@ -37,6 +37,9 @@
                                 <thead>
                                     <tr>
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">User Name</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">User Phone</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">User Email</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Service Name</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Serviceprovider Name
                                         <th class="sorting" tabindex="0" aria-controls="example1">Serviceprovider Phone
@@ -52,12 +55,16 @@
                                     {{#each allBooking}}
                                     <tr class="odd" data-status="{{this.status}}">
                                         <td>{{inc @index}}</td>
-                                        <td>{{#if this.categoryId.name}}{{this.categoryId.name}}{{else}}----------{{/if}}</td>
+                                        <td>{{this.User.name}}</td>
+                                        <td>{{this.User.phone}}</td>
+                                        <td>{{this.User.email}}</td>
+                                        <td>{{#if
+                                            this.categoryId.name}}{{this.categoryId.name}}{{else}}----------{{/if}}</td>
                                         <td>{{#if
                                             this.serviceProviderId.name}}{{this.serviceProviderId.name}}{{else}}----------{{/if}}
+                                        </td>
                                         <td>{{#if
                                             this.serviceProviderId.phone}}{{this.serviceProviderId.phone}}{{else}}----------{{/if}}
-                                        </td>
                                         </td>
                                         <td>{{#if this.date.date}}{{formatDate this.date.date
                                             "YYYY-MM-DD"}}{{else}}----------{{/if}}</td>

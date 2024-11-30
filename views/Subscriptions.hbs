@@ -1,11 +1,27 @@
 {{>header}}
+
+<style>
+    /* For Webkit browsers (Chrome, Safari, Edge) */
+    input[type="number"]::-webkit-outer-spin-button,
+    input[type="number"]::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    /* For Firefox */
+    input[type="number"] {
+        -moz-appearance: textfield;
+    }
+</style>
+
+
 <title>Subscriptions</title>
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
             {{!-- <div class="alert-success">{{success}}</div>
             <div class="alert-danger">{{error}}</div> --}}
-            <div class="card-header" style="background-color:white; color:2c9686;">
+            <div class="card-header" style="background-color:white; color:black;">
                 <h4><b>SUBSCRIPTIONS</b></h4>
             </div>
             <div class="card-body p-2">
@@ -94,22 +110,27 @@
                 onsubmit="return validateFile()">
                 <div class="modal-body">
                     <label for="">Subscription Name</label>
-                    <input type="text" class="form-control" name="name" placeholder="Subscription Name" required>
+                    <input type="text" class="form-control" name="name" placeholder="Subscription Name" required
+                        maxlength="30" minlength="3">
                 </div>
 
                 <div class="modal-body">
                     <label for="">Duration (days)</label>
-                    <input type="text" class="form-control" name="days" placeholder="Subscription Duration" required>
+                    <input type="number" class="form-control" name="days" placeholder="Subscription Duration" required
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
                 </div>
+
                 <div class="modal-body">
                     <label for="">Price</label>
-                    <input type="text" class="form-control" name="price" placeholder="Subscription Price" required>
+                    <input type="number" class="form-control" name="price" placeholder="Subscription Price" required
+                        oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                 </div>
                 <div class="modal-body">
                     <label for="">Discount</label>
-                    <input type="text" class="form-control" name="discount" placeholder="Subscription Discount"
-                        required>
+                    <input type="number" class="form-control" name="discount" placeholder="Subscription Discount"
+                        required oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                 </div>
+
                 <div class="modal-body">
                     <label for="">Status</label>
                     <select name="Status" class="form-control">
@@ -138,19 +159,20 @@
             <form action="/admin/update-subscription/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="Country Name">Subscription Name</label><br>
-                    <input type="text" class="form-control" name="name">
+                    <input type="text" class="form-control" name="name" required
+                        maxlength="30" minlength="3">
                 </div>
                 <div class="modal-body">
                     <label for="">Duration (days)</label>
-                    <input type="text" class="form-control days" name="days" placeholder="Subscription Duration">
+                    <input type="number" class="form-control days" name="days" placeholder="Subscription Duration">
                 </div>
                 <div class="modal-body">
                     <label for="">Subscription Price</label>
-                    <input type="text" class="form-control price" name="price" placeholder="Subscription Price">
+                    <input type="number" class="form-control price" name="price" placeholder="Subscription Price">
                 </div>
                 <div class="modal-body">
                     <label for="">Subscription Discount</label>
-                    <input type="text" class="form-control discount" name="discount"
+                    <input type="number" class="form-control discount" name="discount"
                         placeholder="Subscription Discount">
                 </div>
                 <div class="modal-body">
