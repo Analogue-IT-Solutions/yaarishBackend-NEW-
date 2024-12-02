@@ -3,12 +3,7 @@ const Order = require('../../Models/Order');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../../Models/userModel');
-
-const payuConfig = {
-	merchantKey: '8386097',
-	salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
-	authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
-};
+const payuConfig = require('../../Config/payUConfig');
 
 module.exports = {
 	get_plans: async (req, res) => {
@@ -314,14 +309,19 @@ module.exports = {
 			return res.status(500).json({ message: "Failed to initiate payment", error: error.message });
 		}
 	},
+	
 	paymentSuccess: async (req, res) => {
-		const { txnid, status, hash } = req.body;
+		try {
+			const { txnid, status, hash } = req.body;
 
-		// Validate Hash
-		const hashString = `${payuConfig.salt}|${status}|||||||||||${req.body.email}|${req.body.firstname}|${req.body.productinfo}|${req.body.amount}|${txnid}|${payuConfig.merchantKey}`;
-		const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+			// Validate Hash
+			const hashString = `${payuConfig.salt}|${status}|||||||||||${req.body.email}|${req.body.firstname}|${req.body.productinfo}|${req.body.amount}|${txnid}|${payuConfig.merchantKey}`;
+			const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+console.log(expectedHash)
+			if (hash !== expectedHash) {
+				return res.status(400).send('Invalid hash!');
+			}
 
-		if (hash === expectedHash) {
 			const order = await Order.findOne({ txnId: txnid });
 			if (order) {
 				if (status === 'success') {
@@ -329,7 +329,7 @@ module.exports = {
 					const user = await User.findById(order.userId);
 					await User.findByIdAndUpdate(user._id, { suvscription_status: true });
 					const subscription = await Subscription.findById(order.subscriptionId);
-					const subscriptionDays = subscription.days;//THE VALUE IS 30
+					const subscriptionDays = subscription.days;
 					const currentDate = new Date();
 					const subscriptionEnd = new Date(currentDate.setDate(currentDate.getDate() + subscriptionDays));
 					await User.findByIdAndUpdate(user._id, { subscription_end: subscriptionEnd });
@@ -338,8 +338,12 @@ module.exports = {
 			} else {
 				return res.status(400).send('Payment validation failed!');
 			}
+		} catch (error) {
+			res.status(500).send('An error occurred while processing the payment.');
 		}
-	},
+	}
+
+	,
 	paymentfailure: async (req, res) => {
 		return res.status(400).send('Payment failed!');
 	},

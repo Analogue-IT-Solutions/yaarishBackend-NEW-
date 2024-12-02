@@ -10,6 +10,7 @@ const User = require('../../Models/userModel');
 const Address = require('../../Models/address');
 const crypto = require('crypto');
 const axios = require('axios');
+const payuConfig = require('../../Config/payUConfig');
 
 module.exports = {
 
@@ -243,12 +244,6 @@ module.exports = {
                     continue;
                 }
     
-                const payUConfig = {
-                    merchantKey: '8386097',
-                    salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
-                    authUrl: 'https://test.payu.in/_payment',
-                };
-    
                 // Safeguard against missing values
                 const bookingIdStr = wishlist._id ? wishlist._id.toString() : 'N/A';
                 const totalAmount = wishlist.TotalAmount || '0';
@@ -259,11 +254,11 @@ module.exports = {
                 const userName = wishlist.userId?.name || 'Unknown Name';
     
                 // Construct hashString for PayU
-                const hashString = `${payUConfig.merchantKey}|${wishlistId}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payUConfig.salt}`;
+                const hashString = `${payuConfig.merchantKey}|${wishlistId}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
                 const hash = crypto.createHash('sha512').update(hashString).digest('hex');
     
                 const payUData = {
-                    key: payUConfig.merchantKey,
+                    key: payuConfig.merchantKey,
                     txnid: bookingIdStr,
                     amount: totalAmount,
                     productinfo: `Booking for ${serviceName}`,
@@ -279,7 +274,7 @@ module.exports = {
                 wishlistData.push({
                     wishlistId,
                     message: 'Payment initiation data generated.',
-                    paymentURL: payUConfig.authUrl,
+                    paymentURL: payuConfig.authUrl,
                     payUData
                 });
             }
@@ -304,13 +299,9 @@ module.exports = {
                 return res.status(404).json({ message: 'Wishlist not found' });
             }
     
-            const payUConfig = {
-                merchantKey: '8386097',
-                salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
-            };
     
             // Validate the hash
-            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payUConfig.salt}`;
+            const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
             
             if (generatedHash !== hash) {
@@ -346,13 +337,9 @@ module.exports = {
                 return res.status(404).json({ message: 'Wishlist not found' });
             }
     
-            const payUConfig = {
-                merchantKey: '8386097',
-                salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
-            };
     
             // Validate the hash
-            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payUConfig.salt}`;
+            const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
             
             if (generatedHash !== hash) {

@@ -11,6 +11,8 @@ const Address = require('../../Models/address');
 const moment = require('moment');
 const crypto = require('crypto');
 const axios = require('axios');
+const payuConfig = require('../../Config/payUConfig');
+
 
 const mongoose = require('mongoose');
 
@@ -128,11 +130,6 @@ module.exports = {
             //     return res.status(400).json({ message: 'Booking is missing required user or service details.' });
             // }
 
-            const payUConfig = {
-                merchantKey: '8386097',
-                salt: 'yzbzT6f3LU4rZijW2i8U36YvyBKron4V',
-                authUrl: 'https://test.payu.in/_payment',
-            };
 
             // Safeguard against missing values
             const bookingIdStr = booking._id ? booking._id.toString() : 'N/A';
@@ -144,11 +141,11 @@ module.exports = {
             const userName = booking.userId?.name || 'Unknown Name';
 
             // Construct hashString
-            const hashString = `${payUConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payUConfig.salt}`;
+            const hashString = `${payuConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
             const hash = crypto.createHash('sha512').update(hashString).digest('hex');
 
             const payUData = {
-                key: payUConfig.merchantKey,
+                key: payuConfig.merchantKey,
                 txnid: bookingIdStr,
                 amount: totalAmount,
                 productinfo: `Booking for ${serviceName}`,
@@ -163,7 +160,7 @@ module.exports = {
 
             return res.status(200).json({
                 message: 'Payment initiation data generated.',
-                paymentURL: payUConfig.authUrl,
+                paymentURL: payuConfig.authUrl,
                 payUData
             });
         } catch (error) {
@@ -187,7 +184,7 @@ module.exports = {
             }
 
             // Validate the hash
-            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payUConfig.salt}`;
+            const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
             if (generatedHash !== hash) {
                 return res.status(400).json({ message: 'Hash mismatch' });
@@ -223,7 +220,7 @@ module.exports = {
             }
 
             // Validate the hash
-            const hashString = `${payUConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payUConfig.salt}`;
+            const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
             if (generatedHash !== hash) {
                 return res.status(400).json({ message: 'Hash mismatch' });
