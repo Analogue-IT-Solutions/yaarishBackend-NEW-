@@ -1,5 +1,6 @@
 const Address = require('../../Models/address');
 const User = require('../../Models/userModel');
+const Location = require('../../Models/location');
 const jwt = require("jsonwebtoken");
 
 
@@ -50,26 +51,24 @@ module.exports = {
 
   select_location: async (req, res) => {
     console.log(req.body);
-    const addresses = req.body;
-
+    const locations = req.body;
+  
     try {
-      // if (!Array.isArray(addresses) || addresses.length === 0) {
-      //     return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
-      // }
-
-
-      const formattedAddresses = addresses.map(addr => ({
-        address: addr.address,
-        latitude: addr.latitude,
-        longitude: addr.longitude,
+      if (!Array.isArray(locations) || locations.length === 0) {
+        return res.status(400).json({ message: 'Invalid input. Please provide an array of locations.' });
+      }
+  
+      const formattedLocations = locations.map(loc => ({
+        address: loc.address,
+        latitude: loc.latitude,
+        longitude: loc.longitude,
       }));
-
-
-      const savedAddresses = await Address.insertMany(formattedAddresses);
-
+  
+      const savedLocations = await Location.insertMany(formattedLocations);
+  
       return res.status(201).json({
         message: 'Addresses added successfully',
-        addresses: savedAddresses
+        addresses: savedLocations
       });
     } catch (error) {
       return res.status(500).json({
@@ -82,28 +81,18 @@ module.exports = {
 
   get_all_locations: async (req, res) => {
     try {
-
-      const allAddresses = await Address.find();
-
-
-      if (allAddresses.length === 0) {
-        return res.status(404).json({
-          message: 'No locations found',
-        });
-      }
-
+      const locations = await Location.find({}); 
       return res.status(200).json({
         message: 'Locations retrieved successfully',
-        addresses: allAddresses,
+        locations
       });
     } catch (error) {
       return res.status(500).json({
         message: 'Error retrieving locations',
-        error: error.message,
+        error: error.message
       });
     }
   },
-
 
   getAddress: async (req, res) => {
     const { addressId } = req.params;

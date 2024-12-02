@@ -6,7 +6,6 @@ const auth = async (req, res, next) => {
     try {
         const authHeader = req.headers.authorization;
 
-
         if (!authHeader || !authHeader.startsWith("Bearer ")) {
             return res.status(400).json({ message: "Bearer token required" });
         }
@@ -24,29 +23,22 @@ const auth = async (req, res, next) => {
         }
 
         const decodedId = decoded.id;
+        const role = decoded.role; 
 
         const userExists = await User.findById(decodedId);
         if (!userExists) {
             return res.status(401).json({ message: "User not found" });
         }
-        // if (!userExists.authToken) {
-        //     return res.status(401).json({ message: "Please Login" });
-        // }
-        // if (userExists.authToken !== token) {
-        //     userExists.authToken = null;
-        //     await userExists.save();
-        //     return res.status(401).json({ message: "You are logged in another device" });
-        // }
 
-        // req.session.user = userExists;
+        req.userId = decodedId;
+        req.role = role;
 
         next();
     } catch (error) {
-
         console.error("Authentication error:", error.message);
         return res.status(500).json({ message: "Invalid Token" });
     }
-}
+} 
 
 
 module.exports = auth;

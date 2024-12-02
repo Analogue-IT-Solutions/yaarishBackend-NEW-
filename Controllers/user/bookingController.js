@@ -111,6 +111,47 @@ module.exports = {
         }
     },
 
+
+    
+
+    checkoutBooking: async (req, res) => {
+        try {
+            const { bookingId } = req.body;
+    
+            if (!bookingId) {
+                return res.status(400).json({ message: 'Booking ID is required.' });
+            }
+    
+            if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+                return res.status(400).json({ message: 'Invalid Booking ID.' });
+            }
+    
+            const booking = await Booking.findById(bookingId).populate('userId').populate('date');
+    
+            if (!booking) {
+                return res.status(404).json({ message: 'Booking not found.' });
+            }
+    
+            // if (booking.paymentStatus === 'completed') {
+            //     return res.status(400).json({ message: 'Payment already completed for this booking.' });
+            // }
+    
+            // booking.paymentStatus = 'completed';
+            await booking.save();
+    
+            return res.status(200).json({
+                message: 'Checkout completed successfully.',
+                bookingId: booking._id
+            });
+        } catch (error) {
+            console.error('Error processing checkout:', error);
+            return res.status(500).json({ message: 'Error processing checkout', error });
+        }
+    },
+    
+
+
+
     initiatePayment: async (req, res) => {
         try {
             const baseUrl = `${req.protocol}://${req.get('host')}`;
@@ -213,20 +254,20 @@ module.exports = {
         try {
             const { status, txnid, amount, hash } = req.body;
 
-            // Find the booking using transaction ID
+            
             const booking = await Booking.findById(txnid);
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
 
-            // Validate the hash
+           
             const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
             if (generatedHash !== hash) {
                 return res.status(400).json({ message: 'Hash mismatch' });
             }
 
-            // Update booking status
+        
             if (status === 'failure') {
                 booking.paymentStatus = 'failed';
                 booking.status = 'declined';
@@ -277,13 +318,13 @@ module.exports = {
         try {
             const { bookingId } = req.params;
     
-            // Find booking and populate related data
+          
             const booking = await Booking.findById(bookingId).populate('timeId').populate('date');
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
     
-            // Check if booking is already canceled
+           
             if (booking.status === 'canceled') {
                 return res.status(400).json({ message: 'Booking is already canceled' });
             }

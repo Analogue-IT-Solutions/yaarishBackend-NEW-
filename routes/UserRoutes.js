@@ -56,6 +56,7 @@ router.post('/select-Services',auth, ServiceController.Select_Services)
 
 //booking
 router.post('/book-service',auth, BookingController.createBooking);
+router.post('/checkout-booking', auth, BookingController.checkoutBooking);
 router.post('/payment/initiate', auth, BookingController.initiatePayment);
 router.post('/payment/success', BookingController.handlePaymentSuccess);
 router.post('/payment/failure', BookingController.handlePaymentFailure);
