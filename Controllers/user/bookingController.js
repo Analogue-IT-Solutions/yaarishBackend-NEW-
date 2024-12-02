@@ -906,7 +906,7 @@ module.exports = {
             const booking = await Booking.findById(bookingId)
                 .populate({
                     path: 'serviceId',
-                    select: 'name icon'
+                    select: 'name icon_path'
                 })
                 .populate({
                     path: 'categoryId',
