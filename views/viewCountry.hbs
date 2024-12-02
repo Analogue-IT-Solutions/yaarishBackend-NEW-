@@ -1,5 +1,5 @@
 {{>header}}
-<title>Subscription Details</title>
+<title>Country Details</title>
 {{!-- <div class="alert-success">{{success}}</div>
 <div class="alert-danger">{{error}}</div> --}}
 <section class="content">
@@ -8,7 +8,7 @@
             <div class="col-md-12">
                 <div class="card card-primary card-outline mt-3">
                     <div class="card-header" style="background-color: white; color:rgb(0, 0, 0);">
-                        <h4><b>User Details</b></h4>
+                        <h4><b>Country Details</b></h4>
                     </div>
                 </div>
             </div>
@@ -33,6 +33,12 @@
                                     {{countrys.code}}
                                 </p>
                             </li>
+                            <li class="list-group-item">
+                                <b>Status</b>
+                                <p class="float-right">
+                                    {{countrys.status}}
+                                </p>
+                            </li>
                             {{!-- <li class="list-group-item">
                                 <b>Icon</b>
                                 <p class="float-right">
@@ -49,8 +55,7 @@
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">User
-                                    Detials</a>
+                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Users</a>
                             </li>
                             {{!-- <li class="nav-item"><a class="nav-link active" href="#idProofs" data-toggle="tab">
                                     Subscribed Users
@@ -70,6 +75,7 @@
                                 <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
+                                            <th>S.No</th>
                                             <th>Name</th>
                                             <th>Mobile Number</th>
                                             <th>Email Id</th>
@@ -79,6 +85,7 @@
                                     <tbody>
                                         {{#each Users}}
                                         <tr>
+                                            <td>{{inc @index}}</td>
                                             <td>{{this.name}}</td>
                                             <td>{{this.phone}}</td>
                                             <td>{{this.email}}</td>

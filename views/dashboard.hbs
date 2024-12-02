@@ -167,7 +167,7 @@
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
                         <h3>{{allUsers}}</h3>
-                        <h4><b>Service Provider</b></h4>
+                        <h4><b>Service Providers</b></h4>
                     </div>
                     <div class="icon">
                         <i class="ion ion-stats-bars"></i>
@@ -180,7 +180,7 @@
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
                         <h3>{{allUsers}}</h3>
-                        <h4><b>Movie Theater</b></h4>
+                        <h4><b>Movie Theaters</b></h4>
                     </div>
                     <div class="icon">
                         <i class="ion ion-stats-bars"></i>
@@ -193,7 +193,7 @@
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
                         <h3>{{allUsers}}</h3>
-                        <h4><b>Banner</b></h4>
+                        <h4><b>Banners</b></h4>
                     </div>
                     <div class="icon">
                         <i class="ion ion-stats-bars"></i>
@@ -215,32 +215,6 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-            {{!-- <div class="col-lg-3 col-6">
-                <div class="small-box" style="border: 1px solid #2c9686;">
-                    <div class="inner">
-                        <h3>{{allCountries}}</h3>
-                        <h4><b>Inactive Countries</b></h4>
-                    </div>
-                    <div class="icon">
-                        <i class="ion ion-person-add"></i>
-                    </div>
-                    <a href="/admin/country" class="small-box-footer" style="background-color: grey;">More info <i
-                            class="fas fa-arrow-circle-right"></i></a>
-                </div>
-            </div> --}}
-            <div class="col-lg-3 col-6">
-                <div class="small-box" style="border: 1px solid #2c9686;">
-                    <div class="inner">
-                        <h3>{{allSubscriptions}}</h3>
-                        <h4><b>Subscriptions</b></h4>
-                    </div>
-                    <div class="icon">
-                        <i class="ion ion-person-add"></i>
-                    </div>
-                    <a href="/admin/subscription" class="small-box-footer" style="background-color: grey;">More info <i
-                            class="fas fa-arrow-circle-right"></i></a>
-                </div>
-            </div>
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
@@ -257,13 +231,13 @@
             <div class="col-lg-3 col-6">
                 <div class="small-box" style="border: 1px solid #2c9686;">
                     <div class="inner">
-                        <h3>{{allServices}}</h3>
-                        <h4><b>Sub-Services</b></h4>
+                        <h3>{{allSubscriptions}}</h3>
+                        <h4><b>Subscriptions</b></h4>
                     </div>
                     <div class="icon">
                         <i class="ion ion-person-add"></i>
                     </div>
-                    <a href="/admin/service" class="small-box-footer" style="background-color: grey;">More info <i
+                    <a href="/admin/subscription" class="small-box-footer" style="background-color: grey;">More info <i
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
@@ -293,18 +267,26 @@
                             class="fas fa-arrow-circle-right"></i></a>
                 </div>
             </div>
-            <div class="card">
-                <h3><b>Bookings</b></h3>
-                <div id="chartContainer">
-                    <canvas id="myPieChart"></canvas>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <h3><b>Bookings</b></h3>
+                    <div id="chartContainer">
+                        <canvas id="myPieChart"></canvas>
+                    </div>
                 </div>
             </div>
-            <div class="card">
-                <h3><b>User</b></h3>
-                <div id="chartContainer1">
-                    <canvas id="myPieChart1"></canvas>
+            <div class="col-md-6">
+                <div class="card">
+                    <h3><b>User</b></h3>
+                    <div id="chartContainer1">
+                        <canvas id="myPieChart1"></canvas>
+                    </div>
                 </div>
             </div>
+        </div>
+        <div class="row">
             <div class="card1">
                 <h3><b>Subscriptions</b></h3>
                 <canvas id="uniqueBarChart"></canvas>

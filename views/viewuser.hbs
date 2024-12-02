@@ -49,7 +49,7 @@
                             <li class="list-group-item">
                                 <b>Address</b>
                                 <p class="float-right">
-                                    {{User.address.address}}
+                                    {{#if User.address.address}}{{User.address.address}}{{else}}--------{{/if}}
                                 </p>
                             </li>
 
