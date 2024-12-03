@@ -294,11 +294,7 @@ module.exports = {
             console.error('Error initiating payment:', error);
             return res.status(500).json({ success: false, message: 'Error initiating payment', error });
         }
-    }
-
-
-
-    ,
+    },
 
     handlePaymentSuccess: async (req, res) => {
         try {

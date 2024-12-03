@@ -156,22 +156,16 @@ module.exports = {
         try {
             const baseUrl = `${req.protocol}://${req.get('host')}`;
             const { bookingId } = req.body;
-
+    
             // Fetch booking data
             const booking = await Booking.findById(bookingId)
                 .populate('serviceId', 'name')
                 .populate('userId', 'email phone name');
-
+    
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
-
-
-            // if (!booking.userId) {
-            //     return res.status(400).json({ message: 'Booking is missing required user or service details.' });
-            // }
-
-
+    
             // Safeguard against missing values
             const bookingIdStr = booking._id ? booking._id.toString() : 'N/A';
             const totalAmount = booking.TotalAmount || '0';
@@ -180,25 +174,28 @@ module.exports = {
             const userEmail = booking.userId?.email || 'Unknown Email';
             const userPhone = booking.userId?.phone || 'Unknown Phone';
             const userName = booking.userId?.name || 'Unknown Name';
-
+    
+            // Generate txnid using the current timestamp
+            const txnid = `Txn${Date.now()}`;
+    
             // Construct hashString
             const hashString = `${payuConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
             const hash = crypto.createHash('sha512').update(hashString).digest('hex');
-
+    
             const payUData = {
                 key: payuConfig.merchantKey,
-                txnid: bookingIdStr,
+                txnid: txnid,  // Use the new txnid format
                 amount: totalAmount,
                 productinfo: `Booking for ${serviceName}`,
                 firstname: userName,
                 email: userEmail,
-                phone: userPhone,
+                phone: userPhone.toString(),  // Ensure phone number is a string
                 surl: `${baseUrl}/payment/success`,
                 furl: `${baseUrl}/payment/failure`,
                 hash: hash,
                 service_provider: "payu_paisa"
             };
-
+    
             return res.status(200).json({
                 message: 'Payment initiation data generated.',
                 paymentURL: payuConfig.authUrl,
@@ -208,8 +205,7 @@ module.exports = {
             console.error('Error initiating payment:', error);
             return res.status(500).json({ message: 'Error initiating payment', error });
         }
-    }
-    ,
+    },
 
 
 
