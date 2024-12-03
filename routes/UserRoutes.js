@@ -12,50 +12,50 @@ const auth = require('../middleware/authMiddlewares');
 const SubscriptionController = require('../Controllers/user/subscriptioncontroller');
 const CurrencyController = require('../Controllers/user/currencyController');
 const BannerController = require('../Controllers/user/bannerController');
-const {verifyServiceProviderDocs, allowProfileSwitch} = require('../middleware/ProfileMiddleware');
+const { verifyServiceProviderDocs, allowProfileSwitch } = require('../middleware/ProfileMiddleware');
 
 
 
 
-router.post("/register",UserControllers.register);
+router.post("/register", UserControllers.register);
 
-router.get('/get-country', UserControllers.get_country);                     
-router.post('/login',UserControllers.login);
-router.post('/verify-login',UserControllers.verify_login_otp);
-router.post('/create-password',UserControllers.create_password);
-router.post('/forget-password',UserControllers.forget_password);              
-router.post('/reset-password',UserControllers.reset_password);
-router.post('/logout',UserControllers.logout);
+router.get('/get-country', UserControllers.get_country);
+router.post('/login', UserControllers.login);
+router.post('/verify-login', UserControllers.verify_login_otp);
+router.post('/create-password', UserControllers.create_password);
+router.post('/forget-password', UserControllers.forget_password);
+router.post('/reset-password', UserControllers.reset_password);
+router.post('/logout', UserControllers.logout);
 
-router.put('/verify-otp',auth, UserControllers.verify_otp);
-router.post('/resend-otp', UserControllers.resend_otp);  
+router.put('/verify-otp', auth, UserControllers.verify_otp);
+router.post('/resend-otp', UserControllers.resend_otp);
 router.get('/profile', auth, UserControllers.profile);
-router.patch('/update-profile',UserControllers.update_profile)
+router.patch('/update-profile', auth, UserControllers.update_profile)
 router.post('/proof-varification', auth, UserControllers.proof_verification);
 
 
 //switch profile
-router.post("/switch-profile",auth, allowProfileSwitch, UserControllers.switchProfile);
-router.get("/dashboard", auth,UserControllers.getUserDashboard);
-router.get("/service-provider/dashboard", auth, verifyServiceProviderDocs,UserControllers.getServiceProviderDashboard);
+router.post("/switch-profile", auth, allowProfileSwitch, UserControllers.switchProfile);
+router.get("/dashboard", auth, UserControllers.getUserDashboard);
+router.get("/service-provider/dashboard", auth, verifyServiceProviderDocs, UserControllers.getServiceProviderDashboard);
 
 
 
 //Sub-service
-router.get('/get-allSubservices/:categoryId',auth, SubServiceController.get_Subservices);
-router.get('/get-Subservices/:categoryId',auth, SubServiceController.getSubservicesById);
-router.get('/my-Subservices',auth,SubServiceController.my_Subservices);
+router.get('/get-allSubservices/:categoryId', auth, SubServiceController.get_Subservices);
+router.get('/get-Subservices/:categoryId', auth, SubServiceController.getSubservicesById);
+router.get('/my-Subservices', auth, SubServiceController.my_Subservices);
 router.post('/get-providers', SubServiceController.getServiceProviders);
 
 //services
-router.get('/get-Services',auth,ServiceController.getServices);
+router.get('/get-Services', auth, ServiceController.getServices);
 router.get('/get-Services/:id', ServiceController.getServicesbyId);
-router.post('/select-Services',auth, ServiceController.Select_Services)
+router.post('/select-Services', auth, ServiceController.Select_Services)
 
 
 
 //booking
-router.post('/book-service',auth, BookingController.createBooking);
+router.post('/book-service', auth, BookingController.createBooking);
 router.post('/checkout-booking', auth, BookingController.checkoutBooking);
 router.post('/payment/initiate', auth, BookingController.initiatePayment);
 router.post('/payment/success', BookingController.handlePaymentSuccess);
@@ -64,21 +64,21 @@ router.post('/payment/failure', BookingController.handlePaymentFailure);
 
 
 router.get('/get-service-booking', auth, BookingController.getBookings);
-router.get('/get-booking/:bookingId',auth ,BookingController. getBookingById);
+router.get('/get-booking/:bookingId', auth, BookingController.getBookingById);
 
 // router.get('/get-serviceProvider-Bookings/:bookingId',auth, BookingController.getBookingofServiceProviderById);
-router.patch('/bookings-cancel/:bookingId',auth, BookingController.cancelBooking); 
-router.get('/getCanceled-bookings',auth, BookingController.getdeclinedBookings);
-router.post('/complete-booking/:bookingId/',auth, BookingController.completeBooking);
-router.get('/get-completed-bookings',auth, BookingController.getAllCompletedBookings);
-router.get('/get-History',auth,BookingController.getBookingHistory);    //history
-router.get('/today-booking' ,auth, BookingController.getTodaysBookings);  // todays booking
-router.get('/upcoming-bookings',auth, BookingController.getUpcomingBookings);  //upcoming bookings
+router.patch('/bookings-cancel/:bookingId', auth, BookingController.cancelBooking);
+router.get('/getCanceled-bookings', auth, BookingController.getdeclinedBookings);
+router.post('/complete-booking/:bookingId/', auth, BookingController.completeBooking);
+router.get('/get-completed-bookings', auth, BookingController.getAllCompletedBookings);
+router.get('/get-History', auth, BookingController.getBookingHistory);    //history
+router.get('/today-booking', auth, BookingController.getTodaysBookings);  // todays booking
+router.get('/upcoming-bookings', auth, BookingController.getUpcomingBookings);  //upcoming bookings
 router.patch('/accept-booking/:bookingId', auth, BookingController.acceptBooking); // accept booking
 router.get('/get-accepted-bookings', auth, BookingController.getAcceptedBookings);
 // router.get('/details/:bookingId', auth, BookingController.getServiceProviderDetails);
 router.patch('/bookings/:bookingId/decline', auth, BookingController.declineBooking); // decline booking
-router.get('/service-provider/bookings',auth,BookingController. getServiceProviderBookings); // get bookings from service provider side
+router.get('/service-provider/bookings', auth, BookingController.getServiceProviderBookings); // get bookings from service provider side
 router.get('/getbooking-count', auth, BookingController.getBookingCounts);
 router.get('/getUpcoming', auth, BookingController.getUpcomingBookingsForServiceProvider);
 router.get('/get-booking-details/:bookingId', auth, BookingController.getBookingDetails);
@@ -87,7 +87,7 @@ router.get('/get-booking-details/:bookingId', auth, BookingController.getBooking
 //Date&Time
 
 router.post('/add-time', TimeController.createTimeEntry);
-router.get('/time',TimeController.getTimeSlots);
+router.get('/time', TimeController.getTimeSlots);
 router.get('/time/:id', TimeController.getTimeById);
 
 
@@ -97,45 +97,45 @@ router.get('/time/:id', TimeController.getTimeById);
 // router.get('/service-providers', ApiController.getServiceProviders);
 
 //address
-router.post('/address' ,auth, AddressController.addAddress);
-router.post('/select-location' ,auth, AddressController.select_location);
+router.post('/address', auth, AddressController.addAddress);
+router.post('/select-location', auth, AddressController.select_location);
 router.get('/get-location', auth, AddressController.get_all_locations);
-router.get('/get-address/:addressId',auth,AddressController. getAddress);
-router.get('/get-All-address',AddressController.getAllAddresses);
+router.get('/get-address/:addressId', auth, AddressController.getAddress);
+router.get('/get-All-address', AddressController.getAllAddresses);
 // router.patch('/update/:addressId',auth, AddressController.updateAddress);
 router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
 
 //wishlist
-router.post('/wishlist-add' ,auth, WishlistController.addServiceToWishlist);
-router.post('/checkout',auth,WishlistController.checkoutWishlist);
+router.post('/wishlist-add', auth, WishlistController.addServiceToWishlist);
+router.post('/checkout', auth, WishlistController.checkoutWishlist);
 router.post('/payment/initiate/wishlist', auth, WishlistController.initiatePayment);
 router.post('/payment/success', WishlistController.handlePaymentSuccess);
 router.post('/payment/failure', WishlistController.handlePaymentFailure);
 
-router.get('/wishlist',auth, WishlistController.getWishlist);
+router.get('/wishlist', auth, WishlistController.getWishlist);
 
 // router.post('/wishlist-payment' ,auth, WishlistController.makePayment);
 
 
 //currency
-router.post('/add-currency',CurrencyController.createCurrency );
+router.post('/add-currency', CurrencyController.createCurrency);
 router.get('/get-currency', CurrencyController.getCurrencies);
 router.patch('/update-currency/:currencyId', CurrencyController.updateCurrency);
 
 //banner
-router.get('/get-banner',auth, BannerController.getBanners);
+router.get('/get-banner', auth, BannerController.getBanners);
 
 //subscription
-router.get('/get-plans',auth, SubscriptionController.get_plans);
-router.get('/get-subscription/:id',auth, SubscriptionController.getSubscriptionById);
+router.get('/get-plans', auth, SubscriptionController.get_plans);
+router.get('/get-subscription/:id', auth, SubscriptionController.getSubscriptionById);
 
 // payu
-router.post('/payu/initiate',auth, SubscriptionController.initiatePayment);
-router.post('/payu/success',auth, SubscriptionController.paymentSuccess);
-router.post('/payu/failure',auth, SubscriptionController.paymentSuccess);
+router.post('/payu/initiate', auth, SubscriptionController.initiatePayment);
+router.post('/payu/success', auth, SubscriptionController.paymentSuccess);
+router.post('/payu/failure', auth, SubscriptionController.paymentSuccess);
 
 // terms and conditions
-router.get('/settings',auth, UserControllers.getTermsAndConditions);
+router.get('/settings', auth, UserControllers.getTermsAndConditions);
 
 
 

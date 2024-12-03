@@ -596,9 +596,9 @@ module.exports = {
                 categoryId: booking.categoryId ? { _id: booking.categoryId._id, name: booking.categoryId.name } : null,
                 addressId: booking.addressId ? {
                     _id: booking.addressId._id,
-                    street: booking.addressId.street,
-                    city: booking.addressId.city,
-                    state: booking.addressId.state
+                    address: booking.addressId.address,
+                    latitude: booking.addressId.latitude,
+                    longitude: booking.addressId.longitude
                 } : null,
                 status: booking.status,
                 date: booking.date && booking.date.date ? moment(booking.date.date).format('YYYY-MM-DD') : null,
@@ -1076,7 +1076,7 @@ module.exports = {
             }
 
             booking.status = 'completed';
-console.log(booking)
+            console.log(booking)
             await booking.save();
 
             return res.status(200).json({
@@ -1105,19 +1105,20 @@ console.log(booking)
                     select: 'address latitude longitude'  // Ensure addressId is populated with necessary fields
                 })
                 .populate('date');
-    
+
             if (completedBookings.length === 0) {
                 return res.status(404).json({
                     success: false,
                     message: 'No completed bookings found',
                 });
             }
-    
+
             const formattedBookings = await Promise.all(
                 completedBookings.map(async (booking) => {
                     // Fetching user data
                     const userData = await User.findById(booking.userId._id);
-    
+                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };
+
                     return {
                         bookingId: booking._id,
                         time: booking.timeId.time,
@@ -1128,24 +1129,23 @@ console.log(booking)
                         categoryName: booking.categoryId.name,
                         categoryIcon: booking.categoryId.icon,
                         services: booking.serviceId,
-                        addressId: booking.addressId ? booking.addressId._id : null, 
-                        address: booking.addressId && booking.addressId.address ? booking.addressId.address : 'No Address Available',
-                        latitude: booking.addressId && booking.addressId.latitude ? booking.addressId.latitude : null,  
-                        longitude: booking.addressId && booking.addressId.longitude ? booking.addressId.longitude : null, 
+                        address: address.address, 
+                        latitude: address.latitude, 
+                        longitude: address.longitude,
                         date: moment(booking.date.date).format('YYYY-MM-DD'),
                         status: booking.status,
                     };
-                    
+
                 })
             );
-    
+
             return res.status(200).json({
                 success: true,
                 message: 'Completed bookings fetched successfully',
                 totalBookings: formattedBookings.length,
                 bookings: formattedBookings,
             });
-    
+
         } catch (error) {
             console.error('Error in getAllCompletedBookings:', error);
             return res.status(500).json({
@@ -1155,7 +1155,7 @@ console.log(booking)
             });
         }
     }
-    
+
 
     ,
 
@@ -1267,6 +1267,7 @@ console.log(booking)
                 bookings.map(async (booking) => {
                     console.log(booking);
                     const userData = await User.findById(booking.userId._id);
+                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };
                     return {
                         bookingId: booking._id,
                         time: booking.timeId.time,
@@ -1279,9 +1280,9 @@ console.log(booking)
                         categoryName: booking.categoryId.name,
                         categoryIcon: booking.categoryId.icon,
                         services: booking.serviceId,
-                        address: booking.addressId.address,
-                        latitude: booking.addressId.latitude,
-                        longitude: booking.addressId.longitude,
+                        address: address.address,  // Will be null if no address is found
+                        latitude: address.latitude,  // Will be null if no latitude is found
+                        longitude: address.longitude,
                         date: moment(booking.date.date).format('YYYY-MM-DD'),
                         status: booking.status,
                     }

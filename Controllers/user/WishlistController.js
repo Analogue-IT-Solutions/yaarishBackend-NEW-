@@ -225,15 +225,11 @@ module.exports = {
     initiatePayment : async (req, res) => {
         try {
             const baseUrl = `${req.protocol}://${req.get('host')}`;
-            const { wishlistIds } = req.body; 
-    
+            const { wishlistIds } = req.body;
             if (!Array.isArray(wishlistIds) || wishlistIds.length === 0) {
                 return res.status(400).json({ message: 'Wishlist IDs must be an array and cannot be empty' });
             }
-    
-       
             const wishlistData = [];
-    
             for (const wishlistId of wishlistIds) {
                 const wishlist = await Wishlist.findById(wishlistId)
                     .populate('serviceId', 'name')
