@@ -102,7 +102,7 @@ router.post('/select-location', auth, AddressController.select_location);
 router.get('/get-location', auth, AddressController.get_all_locations);
 router.get('/get-address/:addressId', auth, AddressController.getAddress);
 router.get('/get-All-address', AddressController.getAllAddresses);
-// router.patch('/update/:addressId',auth, AddressController.updateAddress);
+// router.patch('/update/:addressId',auth, AddressController.updateAddress)/;
 router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
 
 //wishlist
