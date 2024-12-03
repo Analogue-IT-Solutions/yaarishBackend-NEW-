@@ -157,39 +157,50 @@ module.exports = {
             const baseUrl = `${req.protocol}://${req.get('host')}`;
             const { bookingId } = req.body;
     
-            // Fetch booking data
+           
             const booking = await Booking.findById(bookingId)
-                .populate('serviceId', 'name')
+                .populate({
+                    path: 'serviceId',
+                    select: 'name',
+                })
                 .populate('userId', 'email phone name');
+    
+            
     
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
+
+            const payuConfig = {
+				merchantKey: '8606337',
+				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
+				authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
+			};
     
-            // Safeguard against missing values
+            
             const bookingIdStr = booking._id ? booking._id.toString() : 'N/A';
             const totalAmount = booking.TotalAmount || '0';
-            const serviceName = booking.serviceId?.name || 'Unknown Service';
+            const serviceNames = booking.serviceId.map(service => service.name).join(', ') || 'Unknown Service';
             const userId = booking.userId?._id?.toString() || 'N/A';
             const userEmail = booking.userId?.email || 'Unknown Email';
             const userPhone = booking.userId?.phone || 'Unknown Phone';
             const userName = booking.userId?.name || 'Unknown Name';
     
-            // Generate txnid using the current timestamp
+            
             const txnid = `Txn${Date.now()}`;
     
-            // Construct hashString
-            const hashString = `${payuConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
+           
+            const hashString = `${payuConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceNames}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
             const hash = crypto.createHash('sha512').update(hashString).digest('hex');
     
             const payUData = {
                 key: payuConfig.merchantKey,
-                txnid: txnid,  // Use the new txnid format
+                txnid: txnid,
                 amount: totalAmount,
-                productinfo: `Booking for ${serviceName}`,
+                productinfo: `Booking for ${serviceNames}`,
                 firstname: userName,
                 email: userEmail,
-                phone: userPhone.toString(),  // Ensure phone number is a string
+                phone: userPhone.toString(),
                 surl: `${baseUrl}/payment/success`,
                 furl: `${baseUrl}/payment/failure`,
                 hash: hash,
@@ -205,7 +216,8 @@ module.exports = {
             console.error('Error initiating payment:', error);
             return res.status(500).json({ message: 'Error initiating payment', error });
         }
-    },
+    }
+    ,
 
 
 

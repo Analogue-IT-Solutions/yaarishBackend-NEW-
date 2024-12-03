@@ -3,7 +3,7 @@ const Order = require('../../Models/Order');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const User = require('../../Models/userModel');
-const payuConfig = require('../../Config/payUConfig');
+// const payuConfig = require('../../Config/payUConfig');
 
 module.exports = {
 	get_plans: async (req, res) => {
@@ -264,6 +264,12 @@ module.exports = {
 			if (!subscription) {
 				return res.status(404).json({ message: "Subscription not found" });
 			}
+
+			const payuConfig = {
+				merchantKey: '8606337',
+				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
+				authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
+			};
 
 			const amount = subscription.price;
 			const txnId = `Txn${new Date().getTime()}`;

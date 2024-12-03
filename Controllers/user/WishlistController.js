@@ -229,6 +229,11 @@ module.exports = {
             if (!Array.isArray(wishlistIds) || wishlistIds.length === 0) {
                 return res.status(400).json({ success: false, message: 'Wishlist IDs must be an array and cannot be empty' });
             }
+            const payuConfig = {
+				merchantKey: '8606337',
+				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
+				authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
+			};
     
             const txnId = `Txn${new Date().getTime()}`;  // Generate txnId once
             const wishlistData = [];
@@ -263,6 +268,7 @@ module.exports = {
                 const hash = crypto.createHash('sha512').update(hashString).digest('hex');
     
                 const payUData = {
+                    Key: payuConfig.merchantKey,
                     txnid: txnId,  
                     amount: totalAmount,
                     productinfo: `Booking for ${serviceName}`,
@@ -272,8 +278,7 @@ module.exports = {
                     surl: `${baseUrl}/payment/success`,
                     furl: `${baseUrl}/payment/failure`,
                     hash: hash,
-                    service_provider: "payu_paisa",
-                    merchantKey: payuConfig.merchantKey  
+                    service_provider: "payu_paisa" 
                 };
     
                 wishlistData.push({
@@ -282,7 +287,7 @@ module.exports = {
                     paymentGatewayData: payUData
                 });
             }
-            console.log('wishlistData:', wishlistData);
+            
     
             return res.status(200).json({
                 success: true,
