@@ -1397,7 +1397,7 @@ module.exports = {
                 success: true,
                 message: 'Booking details fetched successfully',
                 totalBookings: 1,
-                bookings: [formattedBooking],
+                bookings: formattedBooking,
             });
         } catch (error) {
             console.error('Error in getBookingDetails:', error);
