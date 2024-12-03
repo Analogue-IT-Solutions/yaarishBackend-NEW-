@@ -1,5 +1,5 @@
 const Booking = require('../../Models/booking');
-
+const Settings = require('../../Models/settings');
 const SelectedCategory = require('../../Models/selectedCategory');
 const jwt = require("jsonwebtoken");
 const BookingDate = require('../../Models/date.Model');
@@ -78,9 +78,13 @@ module.exports = {
                 return res.status(400).json({ message: 'Date is required.' });
             }
 
-            if (!TotalAmount) {
-                return res.status(400).json({ message: 'Total amount is required.' });
-            }
+            const settings = await Settings.findOne();
+        if (!settings || settings.initialAmount === undefined) {
+            return res.status(500).json({ message: 'Initial amount not found in settings.' });
+        }
+
+        
+        const totalAmount = settings.initialAmount * parsedServiceIds.length;
 
             let bookingDate = await BookingDate.findOne({ date: date });
             if (!bookingDate) {
@@ -98,7 +102,7 @@ module.exports = {
                 paymentStatus: 'pending',
                 serviceMenCount,
                 date: bookingDate._id,
-                TotalAmount
+                TotalAmount: totalAmount 
             });
 
             return res.status(201).json({
@@ -350,19 +354,19 @@ module.exports = {
                 });
             }
 
-            // Current time
+            
             const currentTime = new Date();
 
-            // Calculate booking date and time
+            
             const bookingDateTime = new Date(booking.date.date);
             const [hour, minute] = booking.timeId.time.split(':').map(Number);
             bookingDateTime.setHours(hour);
             bookingDateTime.setMinutes(minute);
 
-            // Calculate the threshold time (2 hours before the booking time)
+           
             const cancelThreshold = new Date(bookingDateTime.getTime() - 2 * 60 * 60 * 1000);
 
-            // Check if booking is too late to cancel
+            
             if (currentTime > cancelThreshold && currentTime <= bookingDateTime) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
@@ -370,7 +374,6 @@ module.exports = {
             }
 
 
-            // Update booking status to 'canceled'
             booking.status = 'canceled';
             await booking.save();
 
@@ -1384,6 +1387,7 @@ module.exports = {
             const userData = await User.findById(bookingDetails.userId._id);
 
             const formattedBooking = {
+                bookingId: bookingDetails._id,
                 categoryName: bookingDetails.categoryId.name,
                 categoryIcon: bookingDetails.categoryId.icon,
                 services: bookingDetails.serviceId,
