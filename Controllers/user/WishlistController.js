@@ -8,6 +8,7 @@ const Service = require('../../Models/Service');
 const Category = require('../../Models/categoriesModel');
 const User = require('../../Models/userModel');
 const Address = require('../../Models/address');
+const Settings = require('../../Models/settings')
 const crypto = require('crypto');
 const axios = require('axios');
 const payuConfig = require('../../Config/payUConfig');
@@ -18,12 +19,10 @@ module.exports = {
 
     addServiceToWishlist: async (req, res) => {
         try {
-
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const userId = decoded.id;
-
-
+    
             const {
                 serviceId,
                 categoryId,
@@ -34,74 +33,73 @@ module.exports = {
                 serviceMenCount,
                 TotalAmount
             } = req.body;
-
-
+    
             if (!userId) {
                 return res.status(401).json({ message: 'Unauthorized: userId not found in token.' });
             }
-
-
+    
             if (!serviceId) {
                 return res.status(400).json({ message: 'serviceId is required.' });
             }
-
+    
             const validStatuses = ['pending', 'accepted', 'declined'];
             if (status && !validStatuses.includes(status)) {
                 return res.status(400).json({ message: 'Invalid status value.' });
             }
-
+    
             if (!mongoose.Types.ObjectId.isValid(serviceId)) {
                 return res.status(400).json({ message: `Invalid service ID: ${serviceId}` });
             }
-
+    
             const service = await Service.findById(serviceId);
             if (!service) {
                 return res.status(404).json({ message: `Service not found for ID: ${serviceId}` });
             }
-
+    
             const wishlistCategory = await Category.findById(categoryId);
             if (!wishlistCategory) {
                 return res.status(404).json({ message: 'Category not found' });
             }
-
+    
             const address = await Address.findById(addressId);
             if (!address) {
                 return res.status(404).json({ message: 'Address not found' });
             }
-
+    
             if (!date) {
                 return res.status(400).json({ message: 'Date is required.' });
             }
-
-            if (!TotalAmount) {
-                return res.status(400).json({ message: 'Total amount is required.' });
+    
+            const settings = await Settings.findOne();
+            if (!settings || settings.initialAmount === undefined) {
+                return res.status(400).json({ message: 'Initial amount not found in settings.' });
             }
-
+    
+            // Calculate the TotalAmount using initialAmount and serviceMenCount only if TotalAmount is not provided
+            const calculatedTotalAmount = settings.initialAmount * serviceMenCount;
+            const finalTotalAmount = TotalAmount || calculatedTotalAmount; // Use TotalAmount if provided, otherwise use calculatedTotalAmount
+    
             const user = await User.findById(userId);
             if (!user) {
                 return res.status(404).json({ message: 'User not found' });
             }
-
-
+    
             const wishlistCount = await Wishlist.countDocuments({ userId: userId });
             if (wishlistCount >= 5) {
                 return res.status(400).json({ message: 'You can only add up to 5 services to the wishlist.' });
             }
-
-
+    
             if (user.wishlistAddCount < 5) {
                 user.wishlistAddCount += 1;
                 await user.save();
             }
-
-
+    
             let wishlistDate = await BookingDate.findOne({ date: date });
             if (!wishlistDate) {
                 const newDate = new BookingDate({ date: date });
                 wishlistDate = await newDate.save();
             }
-
-
+    
             const wishlist = await Wishlist.create({
                 userId: new mongoose.Types.ObjectId(userId),
                 serviceId: new mongoose.Types.ObjectId(serviceId),
@@ -112,22 +110,21 @@ module.exports = {
                 paymentStatus: 'pending',
                 serviceMenCount,
                 date: wishlistDate._id,
-                TotalAmount
+                TotalAmount: finalTotalAmount  // Use the calculated or provided total amount here
             });
-
-
+    
             const populatedWishlist = await Wishlist.findById(wishlist._id)
                 .populate({ path: 'serviceId', select: 'name icon' })
                 .populate({ path: 'categoryId', select: 'name' })
                 .populate({ path: 'timeId', select: 'time' })
                 .populate({ path: 'addressId', select: 'street city state zip' })
                 .populate({ path: 'date', select: 'date' });
-
+    
             let formattedDate = null;
             if (populatedWishlist.date) {
                 formattedDate = populatedWishlist.date.date.toISOString().split('T')[0];
             }
-
+    
             await wishlist.save();
             return res.status(201).json({
                 message: 'Sub-Service added to wishlist successfully',
@@ -138,23 +135,23 @@ module.exports = {
                             ...populatedWishlist.toObject(),
                             date: formattedDate,
                             serviceMenCount,
-                            TotalAmount
+                            TotalAmount: finalTotalAmount  // Keep the same response as before
                         }
                     }
                 ]
             });
-
+    
         } catch (error) {
             console.error('Error creating wishlist:', error);
-
-
+    
             if (error instanceof mongoose.Error.ValidationError) {
                 return res.status(400).json({ message: 'Validation error', error });
             }
-
+    
             return res.status(500).json({ message: 'Error creating wishlist', error });
         }
-    },
+    }
+    ,
 
 
     checkoutWishlist: async (req, res) => {
