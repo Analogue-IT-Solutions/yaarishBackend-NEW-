@@ -42,7 +42,7 @@
                                         <th class="sorting" tabindex="0" aria-controls="example1">Subscription Name</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Duration (days)</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Price</th>
-                                        <th class="sorting" tabindex="0" aria-controls="example1">Discount</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Discount(%)</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Status</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">code</th>
@@ -115,7 +115,7 @@
                         oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                 </div>
                 <div class="modal-body">
-                    <label for="">Discount</label>
+                    <label for="">Discount(%)</label>
                     <input type="number" class="form-control" name="discount" placeholder="Subscription Discount"
                         required oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                 </div>
@@ -159,7 +159,7 @@
                     <input type="number" class="form-control price" name="price" placeholder="Subscription Price">
                 </div>
                 <div class="modal-body">
-                    <label for="">Subscription Discount</label>
+                    <label for="">Subscription Discount(%)</label>
                     <input type="number" class="form-control discount" name="discount"
                         placeholder="Subscription Discount">
                 </div>

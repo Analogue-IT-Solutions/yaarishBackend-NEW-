@@ -162,12 +162,12 @@ module.exports = {
             const { wishlistIds } = req.body;
             
       
-            if (!wishlistIds || !Array.isArray(wishlistIds) || wishlistIds.length === 0) {
-                return res.status(400).json({
-                    success: false,
-                    message: "'wishlistIds' must be a non-empty array."
-                });
-            }
+            // if (!wishlistIds || !Array.isArray(wishlistIds) || wishlistIds.length === 0) {
+            //     return res.status(400).json({
+            //         success: false,
+            //         message: "'wishlistIds' must be a non-empty array."
+            //     });
+            // }
     
             let processedWishlists = [];
     
