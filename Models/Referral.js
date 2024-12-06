@@ -15,6 +15,7 @@ const referralSchema = new mongoose.Schema({
     type: Number,
     required: true, 
   },
+  isActive: { type: Boolean, default: true },
   usageCount: {
     type: Number,
     default: 0, 

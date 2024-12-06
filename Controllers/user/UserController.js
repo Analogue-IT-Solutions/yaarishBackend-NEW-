@@ -129,10 +129,11 @@ module.exports = {
             });
 
             // Generate referral code
-            const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
-            newUser.referralCode = referralCode;
-            await newUser.save(); // Save the updated referralCode
-
+            if (role === 'service_provider') {
+                const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
+                newUser.referralCode = referralCode;
+                await newUser.save(); 
+            }
             const token = generateToken(newUser._id);
 
             return res.status(200).json({
@@ -140,8 +141,7 @@ module.exports = {
                 token,
                 userId: newUser._id,
                 country_id: newUser.country_id,
-                fcm_tokens,
-                referralCode: newUser.referralCode, // Include referral code in the response
+                fcm_tokens
             });
         }
     } catch (error) {
@@ -499,7 +499,12 @@ module.exports = {
 			}
 
 
-			return res.status(200).json({ user });
+			return res.status(200).json({
+				user: {
+					...user.toObject(),
+					referralCode: user.referralCode || null, 
+				},
+			});
 
 		} catch (error) {
 			console.error('Error fetching profile:', error);

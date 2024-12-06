@@ -86,12 +86,12 @@ UserSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
-// UserSchema.pre("save", function (next) {
-//     if (this.isNew) {
-//         this.referralCode = `REF-${this._id.toString().slice(-6).toUpperCase()}`;
-//     }
-//     next();
-// });
+UserSchema.pre("save", function (next) {
+    if (this.isNew) {
+        this.referralCode = `REF-${this._id.toString().slice(-6).toUpperCase()}`;
+    }
+    next();
+});
 
 const User = mongoose.model("User", UserSchema);
 module.exports = User;

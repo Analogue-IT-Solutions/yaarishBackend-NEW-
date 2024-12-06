@@ -10,12 +10,17 @@ const SubscriptionSchema = new Schema({
         required: true
     },
     price: {
-        type: String,
+        type: Number,
         required: true
     },
     discount: {
         type: String,
         required: true
+    },
+    referralCode: {
+        type: String,  
+        required: false,  
+        unique: true  
     },
     status: {
         type: String,
