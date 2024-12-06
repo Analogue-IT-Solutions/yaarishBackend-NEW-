@@ -131,7 +131,10 @@ module.exports = {
                 .populate('userId', 'name phone email')
                 .populate('serviceProviderId')
                 .populate('date')
-                .populate('time')
+                .populate({
+                    path: 'timeId',
+                    select: 'time', 
+                })
                 .populate('categoryId');
             // console.log(bookings);
             return res.render("booking", {

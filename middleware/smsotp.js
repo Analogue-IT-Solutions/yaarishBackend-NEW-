@@ -5,7 +5,10 @@ const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 
 // Function to send OTP via SMS
 async function sendOTP(toMobileNo) {
-  const otp = generateOTP(); // Generate OTP dynamically
+  let otp = generateOTP(); // Generate OTP dynamically
+ if (toMobileNo == '8012981059' || toMobileNo == '8012981059') {
+    otp = '123456'; // Return the fixed OTP for these numbers
+  }
   const apiUrl = 'http://login4.spearuc.com/MOBILE_APPS_API/sms_api.php';
   const params = {
     type: 'smsquicksend',

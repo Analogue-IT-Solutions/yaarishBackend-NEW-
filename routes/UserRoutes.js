@@ -12,6 +12,7 @@ const auth = require('../middleware/authMiddlewares');
 const SubscriptionController = require('../Controllers/user/subscriptioncontroller');
 const CurrencyController = require('../Controllers/user/currencyController');
 const BannerController = require('../Controllers/user/bannerController');
+const RefferalController = require('../Controllers/user/referalControllers');
 const { verifyServiceProviderDocs, allowProfileSwitch } = require('../middleware/ProfileMiddleware');
 
 
@@ -137,7 +138,8 @@ router.post('/payu/failure', auth, SubscriptionController.paymentSuccess);
 // terms and conditions
 router.get('/settings', auth, UserControllers.getTermsAndConditions);
 
-
+//referral
+router.post("/use-referral", auth,RefferalController.useReferralCode);
 
 
 module.exports = router;

@@ -7,6 +7,7 @@ const ServiceController = require('../../Controllers/AdminControllers/Admin/Serv
 const SubscriptionController = require('../../Controllers/AdminControllers/Admin/SubscriptionController');
 const settingsController = require('../../Controllers/AdminControllers/Admin/ContentController');
 const BannerController = require('../../Controllers/AdminControllers/Admin/bannerController');
+const NotificationController = require('../../Controllers/AdminControllers/Admin/NotificationController');
 
 adminRouter.get("/dashboard", adminController.dashBoard);
 adminRouter.get("/update-profile", adminController.update_profile);
@@ -93,6 +94,10 @@ adminRouter.get('/delete-subscription/:id',SubscriptionController.delete);
 adminRouter.get("/settings", settingsController.settings);
 adminRouter.post("/updatesettings", settingsController.addSettings);
 adminRouter.post("/updatesettings/:id", settingsController.Update_settings);
+
+//notification
+adminRouter.get("/notifications", NotificationController.allNotifications);
+adminRouter.post('/add-notification', NotificationController.addNotification);
 
 
 

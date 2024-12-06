@@ -44,104 +44,111 @@ module.exports = {
 
 
 	register: async (req, res) => {
-		try {
-			// Validation steps
-			await body('name')
-				.notEmpty().withMessage('Name is required')
-				.isLength({ min: 4 }).withMessage('Name must be at least 4 characters long')
-				.run(req);
+    try {
+        // Validation steps
+        await body('name')
+            .notEmpty().withMessage('Name is required')
+            .isLength({ min: 4 }).withMessage('Name must be at least 4 characters long')
+            .run(req);
 
-			await body('email')
-				.notEmpty().withMessage('Email is required')
-				.isEmail().withMessage('Valid email is required')
-				.run(req);
+        await body('email')
+            .notEmpty().withMessage('Email is required')
+            .isEmail().withMessage('Valid email is required')
+            .run(req);
 
-			await body('phone')
-				.notEmpty().withMessage('Phone Number is required')
-				.matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
-				.run(req);
+        await body('phone')
+            .notEmpty().withMessage('Phone Number is required')
+            .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
+            .run(req);
 
-			await body('role')
-				.notEmpty().withMessage('Role is required')
-				.isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, or admin')
-				.run(req);
+        await body('role')
+            .notEmpty().withMessage('Role is required')
+            .isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, or admin')
+            .run(req);
 
-			await body('country_id')
-				.optional({ checkFalsy: true })
-				.custom(async (value, { req }) => {
-					if (value && !mongoose.isValidObjectId(value)) {
-						throw new Error('Invalid Country Id format');
-					}
+        await body('country_id')
+            .optional({ checkFalsy: true })
+            .custom(async (value, { req }) => {
+                if (value && !mongoose.isValidObjectId(value)) {
+                    throw new Error('Invalid Country Id format');
+                }
 
-					const country = await Country.findById(value);
-					if (value && !country) {
-						throw new Error('The specified Country Id does not exist');
-					}
+                const country = await Country.findById(value);
+                if (value && !country) {
+                    throw new Error('The specified Country Id does not exist');
+                }
 
-					return true;
-				})
-				.run(req);
+                return true;
+            })
+            .run(req);
 
-			const errors = validationResult(req);
-			if (!errors.isEmpty()) {
-				return res.status(400).json({ errors: errors.array() });
-			}
+        const errors = validationResult(req);
+        if (!errors.isEmpty()) {
+            return res.status(400).json({ errors: errors.array() });
+        }
 
-			const { role, name, email, phone, country_id, fcm_tokens, icon } = req.body;
-			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
+        const { role, name, email, phone, country_id, fcm_tokens, icon } = req.body;
+        const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
-			if (userExists) {
-				// Check if the existing user has a different role
-				if (userExists.role !== 'service_provider' && role === 'service_provider') {
-					// Update the user role to service_provider
-					userExists.role = role;
-					userExists.fcm_tokens = fcm_tokens || userExists.fcm_tokens;
+        if (userExists) {
+            // Check if the existing user has a different role
+            if (userExists.role !== 'service_provider' && role === 'service_provider') {
+                // Update the user role to service_provider
+                userExists.role = role;
+                userExists.fcm_tokens = fcm_tokens || userExists.fcm_tokens;
 
-					await userExists.save();
+                await userExists.save();
 
-					const token = generateToken(userExists._id);
+                const token = generateToken(userExists._id);
 
-					return res.status(200).json({
-						message: "Service provider registered successfully",
-						token,
-						userId: userExists._id,
-						country_id: userExists.country_id,
-						fcm_tokens: userExists.fcm_tokens
-					});
-				} else {
-					return res.status(400).json({ message: "User already registered" });
-				}
-			} else {
-				// Proceed with the registration of a new user
-				const otp = await sendOTP(phone);
-				const newUser = await User.create({
-					role,
-					name,
-					email,
-					phone,
-					country_id,
-					icon,
-					otp,
-					status: 'Pending',
-					otp_status: 'Sent',
-					fcm_tokens,
-				});
+                return res.status(200).json({
+                    message: "Service provider registered successfully",
+                    token,
+                    userId: userExists._id,
+                    country_id: userExists.country_id,
+                    fcm_tokens: userExists.fcm_tokens,
+                    referralCode: userExists.referralCode, // Fix here
+                });
+            } else {
+                return res.status(400).json({ message: "User already registered" });
+            }
+        } else {
+            // Proceed with the registration of a new user
+            const otp = await sendOTP(phone);
+            const newUser = await User.create({
+                role,
+                name,
+                email,
+                phone,
+                country_id,
+                icon,
+                otp,
+                status: 'Pending',
+                otp_status: 'Sent',
+                fcm_tokens,
+            });
 
-				const token = generateToken(newUser._id);
-				newUser.authToken = token;
+            // Generate referral code
+            const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
+            newUser.referralCode = referralCode;
+            await newUser.save(); // Save the updated referralCode
 
-				return res.status(200).json({
-					message: "Registration Successful",
-					token,
-					userId: newUser._id,
-					country_id: newUser.country_id,
-					fcm_tokens
-				});
-			}
-		} catch (error) {
-			return res.status(500).json({ message: "Internal Server Error", error: error.message });
-		}
-	},
+            const token = generateToken(newUser._id);
+
+            return res.status(200).json({
+                message: "Registration Successful",
+                token,
+                userId: newUser._id,
+                country_id: newUser.country_id,
+                fcm_tokens,
+                referralCode: newUser.referralCode, // Include referral code in the response
+            });
+        }
+    } catch (error) {
+        return res.status(500).json({ message: "Internal Server Error", error: error.message });
+    }
+}
+,
 
 
 
@@ -170,7 +177,8 @@ module.exports = {
 
 			return res.status(200).json({
 				message: "Proof verification details updated successfully",
-				user: updatedUser
+				user: updatedUser,
+
 			});
 		} catch (error) {
 			console.error("Error in updateProofVerification:", error.message);
@@ -181,7 +189,7 @@ module.exports = {
 
 	login: async (req, res) => {
 		try {
-			const { phone, role } = req.body;
+			const { phone, role, fcm_tokens } = req.body;
 			const errors = [];
 			if (!['user', 'service_provider', 'admin'].includes(role)) {
 				errors.push({ msg: 'Role should be assigned' });
@@ -205,6 +213,14 @@ module.exports = {
 				await userExists.save();
 			}
 
+			if (fcm_tokens && Array.isArray(fcm_tokens)) {
+				userExists.fcm_tokens = fcm_tokens;
+				await userExists.save();
+			} else if (fcm_tokens) {
+				userExists.fcm_tokens = [fcm_tokens];
+				await userExists.save();
+			}
+
 			const otp = await sendOTP(phone);
 			userExists.otp = otp;
 			userExists.otp_status = 'Pending';
@@ -215,6 +231,7 @@ module.exports = {
 				message: "OTP sent successfully",
 				userName: userExists.name,
 				userId: userExists._id,
+				fcm_tokens: userExists.fcm_tokens,
 			});
 		} catch (error) {
 			console.error('Error during login:', error.message);
@@ -223,7 +240,7 @@ module.exports = {
 	},
 	verify_login_otp: async (req, res) => {
 		try {
-			const { otp, phone } = req.body;
+			const { otp, phone, fcm_tokens } = req.body;
 			console.log(otp, phone);
 
 
@@ -235,6 +252,14 @@ module.exports = {
 
 			if (user.otp !== otp) {
 				return res.status(400).json({ message: "Invalid OTP" });
+			}
+
+			if (fcm_tokens && Array.isArray(fcm_tokens)) {
+				user.fcm_tokens = fcm_tokens;
+				await user.save();
+			} else if (fcm_tokens) {
+				user.fcm_tokens = [fcm_tokens];
+				await user.save();
 			}
 			const userName = user.name
 
@@ -410,6 +435,15 @@ module.exports = {
 			}
 			if (otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
+			}
+
+			const { fcm_tokens } = req.body;
+			if (fcm_tokens && Array.isArray(fcm_tokens)) {
+				user.fcm_tokens = fcm_tokens;
+				await user.save();
+			} else if (fcm_tokens) {
+				user.fcm_tokens = [fcm_tokens];
+				await user.save();
 			}
 			user.otp_status = 'Verified';
 			await user.save();

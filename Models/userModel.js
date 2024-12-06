@@ -27,6 +27,18 @@ const UserSchema = new mongoose.Schema({
     country_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Country', required: false },
 
     wallet: { type: Number, required: true, default: 0 },
+    walletTransactions: [
+        {
+            amount: { type: Number, required: true },
+            type: { type: String, enum: ["credit", "debit"], required: true },
+            description: { type: String, required: true },
+            date: { type: Date, default: Date.now },
+        },
+    ],
+    referralCode: { type: String, unique: true }, 
+    referredBy: { type: String },
+    referralUsed: { type: Boolean, default: false },
+
     address: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Address',
@@ -52,9 +64,7 @@ const UserSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Service'
     }],
-    fcm_tokens: [{ type: String,
-        required : false
-     }],
+    fcm_tokens: { type: [String], default: [] },
 
 }, {
     timestamps: true
@@ -75,6 +85,13 @@ const UserSchema = new mongoose.Schema({
 UserSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
+
+// UserSchema.pre("save", function (next) {
+//     if (this.isNew) {
+//         this.referralCode = `REF-${this._id.toString().slice(-6).toUpperCase()}`;
+//     }
+//     next();
+// });
 
 const User = mongoose.model("User", UserSchema);
 module.exports = User;

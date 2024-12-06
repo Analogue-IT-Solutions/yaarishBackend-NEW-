@@ -8,6 +8,10 @@ const notificationSchema = new mongoose.Schema({
     Text: {
         type: String,
         required: true,
+    },
+    image: {
+        type: String,
+        required: true
     }
 }, {
     timestamps: true
