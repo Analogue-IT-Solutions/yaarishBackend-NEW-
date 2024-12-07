@@ -1,4 +1,5 @@
 const User = require('../../Models/userModel');
+const saltRounds = 10;
 const Country = require('../../Models/Country');
 const { generateToken, isAuthenticated, isAdmin, isUnAuthenticated, validPhoneNumber, isValidPassword, validEmail } = require('../../middleware/authMiddleware');
 const { body, validationResult } = require('express-validator');
@@ -88,7 +89,7 @@ module.exports = {
             return res.status(400).json({ errors: errors.array() });
         }
 
-        const { role, name, email, phone, country_id, fcm_token, icon } = req.body;
+        const { role, name, email, phone, password, country_id, fcm_token, icon } = req.body;
 		console.log("Extracted fcm_token:", fcm_token);
 		console.log(req.body);
 
@@ -112,22 +113,29 @@ module.exports = {
                     userId: userExists._id,
                     country_id: userExists.country_id,
                     fcm_token: userExists.fcm_token,
-                    referralCode: userExists.referralCode, // Fix here
+                    referralCode: userExists.referralCode, 
                 });
             } else {
                 return res.status(400).json({ message: "User already registered" });
             }
         } else {
             // Proceed with the registration of a new user
-			if (!fcm_token) {
-                return res.status(400).json({ message: "FCM Token is required" });
+			// if (!fcm_token) {
+            //     return res.status(400).json({ message: "FCM Token is required" });
+            // }
+
+			let hashedPassword = null;
+            if (password) {
+                hashedPassword = await bcrypt.hash(password, saltRounds);
             }
+
             const otp = await sendOTP(phone);
             const newUser = await User.create({
                 role,
                 name,
                 email,
                 phone,
+				 password: hashedPassword,
                 country_id,
                 icon,
                 otp,
