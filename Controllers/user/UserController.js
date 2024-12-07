@@ -88,8 +88,7 @@ module.exports = {
             return res.status(400).json({ errors: errors.array() });
         }
 
-        const { role, name, email, phone, country_id, fcm_token: tokenFromBody, icon } = req.body;
-		const fcm_token = fcm_tokens || tokenFromBody;
+        const { role, name, email, phone, country_id, fcm_token, icon } = req.body;
 		console.log("Extracted fcm_token:", fcm_token);
 		console.log(req.body);
 
