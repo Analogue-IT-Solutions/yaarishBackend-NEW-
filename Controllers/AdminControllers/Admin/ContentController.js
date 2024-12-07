@@ -4,8 +4,11 @@ const settings = require('../../../Models/settings');
 module.exports = {
     settings: async (req, res) => {
         try {
-            const allSettings = await settings.findOne();
-            //console.log(allSettings)
+            const allSettings = await settings.findOne()
+            .populate({
+                path: 'referralCode',
+                select: 'referralCode',
+            });
             return res.render("settings", {
                 allSettings,
                 success: req.flash("success"),
@@ -28,7 +31,8 @@ module.exports = {
                 serviceProviderAboutUs,
                 email,
                 phone,
-                initialAmount
+                initialAmount,
+                referalAmount
             } = req.body;
             const newSettings = new settings({
                 userPrivacyPolicy,
@@ -41,7 +45,8 @@ module.exports = {
                 serviceProviderAboutUs,
                 email,
                 phone,
-                initialAmount
+                initialAmount,
+                referalAmount
             });
             await newSettings.save();
             req.flash("success", "settings added successfully");
@@ -65,7 +70,8 @@ module.exports = {
                 serviceProviderAboutUs,
                 email,
                 phone,
-                initialAmount
+                initialAmount,
+                referalAmount
             } = req.body;
             if (!settingsId) {
                 req.flash("error", "Invalid settings Id");
@@ -87,6 +93,7 @@ module.exports = {
             allSettings.email = email;
             allSettings.phone = phone;
             allSettings.initialAmount = initialAmount;
+            allSettings.referalAmount = referalAmount;
             await allSettings.save()
             req.flash("success", "settings updated successfully");
             return res.redirect("/admin/settings");

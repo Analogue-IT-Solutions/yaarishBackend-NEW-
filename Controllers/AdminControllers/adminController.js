@@ -2,6 +2,7 @@ const path = require("path");
 const bcrypt = require('bcrypt');
 const { body, validationResult } = require('express-validator');
 const User = require("../../Models/userModel.js");
+const MovieTheater = require('../../Models/movieTheater.js');
 const Country = require('../../Models/Country.js');
 const Booking = require("../../Models/booking.js");
 const Subscription = require("../../Models/Subscription.js");
@@ -457,11 +458,11 @@ module.exports = {
     ,
     movie_theater: async (req, res) => {
         try {
-            const users = await User.find({ role: 'movie_theater' });
+            const movieTheater = await MovieTheater.find({ role: 'movie_theater' });
             // //console.log(users)
 
             return res.render("movieTheater", {
-                allUser: users,
+                allmovieTheater: movieTheater,
                 success: req.flash("success"),
                 error: req.flash("error"),
             });
@@ -472,6 +473,121 @@ module.exports = {
         }
     },
 
+    storeMovieTheater: async (req, res) => {
+        try {
+            await body('name')
+                .notEmpty().withMessage('Name is required')
+                .isLength({ min: 3 }).withMessage('Name must be at least 4 characters long')
+                .run(req);
+
+            await body('email')
+                .notEmpty().withMessage('Email is required')
+                .isEmail().withMessage('Valid email is required')
+                .run(req);
+
+            await body('phone')
+                .notEmpty().withMessage('Phone Number is required')
+                .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
+                .run(req);
+
+            await body('password')
+                .notEmpty().withMessage('Password is required')
+                .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long')
+                .matches(/[A-Z]/).withMessage('Password must include at least one uppercase letter')
+                .matches(/[0-9]/).withMessage('Password must include at least one number')
+                .matches(/[@$!%*?&#]/).withMessage('Password must include at least one special character')
+                .run(req);
+
+
+            const errors = validationResult(req);
+            if (!errors.isEmpty()) {
+                req.flash('error', errors.array().map(err => err.msg).join(', '));
+                return res.redirect('/admin/movieTheater');
+            }
+
+            const { name, email, phone, password } = req.body;
+
+
+            if (!name || !email || !phone || !password) {
+                req.flash('error', 'All fields are required');
+                return res.redirect('/admin/movieTheater');
+            }
+
+
+            const existingUser = await MovieTheater.findOne({ email });
+            if (existingUser) {
+                req.flash('error', 'Movie theater admin with this email already exists');
+                return res.redirect('/admin/movieTheater');
+            }
+
+            const hashedPassword = await bcrypt.hash(password, 10);
+
+
+            const newMovieTheater = new MovieTheater({
+                name,
+                email,
+                phone,
+                password: hashedPassword,
+                role: 'movie_theater',
+            });
+
+
+            await newMovieTheater.save();
+
+            req.flash('success', 'New admin added successfully');
+            return res.redirect('/admin/movieTheater');
+        } catch (error) {
+            console.log(error);
+            req.flash('error', 'Internal server error');
+            return res.redirect('/admin/movieTheater');
+        }
+    },
+
+
+    updateMovieTheater : async (req, res) => {
+        try{
+            const movieTheaterId = req.params.id;
+            const updateData = req.body;
+            const movieTheater = await MovieTheater.findOneAndUpdate(
+                { _id: movieTheaterId, role: 'movie_theater' },
+                updateData,
+                { new: true }
+            ); 
+
+            if (!movieTheater) {
+                req.flash('error', "Movie Theater not foun");
+                return res.redirect('/admin/movieTheater');            
+            }
+
+            req.flash("success", "Movie Theater updated successfully");
+            return res.redirect("/admin/movieTheater");
+
+        }catch (error) {
+            req.flash('error', "Internal server error ");
+            return res.redirect('/admin/movieTheater');
+        }
+
+    },
+
+    deleteMovieTheater: async (req, res) => {
+        try {
+            const movieTheaterId = req.params.id;
+
+            const movieTheater = await MovieTheater.findOneAndDelete({ _id: movieTheaterId, role: 'movie_theater' });
+
+            if (!movieTheater) {
+                req.flash("error", "Movie Theater not found");
+                return res.redirect("/admin/Admin");
+            }
+
+            req.flash("success", "Movie Theater deleted successfully");
+            return res.redirect("/admin/movieTheater");
+        } catch (error) {
+            //console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/movieTheater");
+        }
+    },
 
     updateAdmin: async (req, res) => {
         try {

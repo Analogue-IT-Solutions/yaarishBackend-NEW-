@@ -13,7 +13,15 @@ const SettingsSchema = new mongoose.Schema({
 
     email: { type: String, required: false },
     phone: { type: String, required: false },
-    initialAmount: { type: Number, required: false }
+    initialAmount: { type: Number, required: false },
+    referralCode: {
+        type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false
+    },
+    referalAmount: {
+        type: Number, 
+        required: false
+    }
+   
 }, {
     timestamps: true,
 });

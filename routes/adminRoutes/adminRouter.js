@@ -1,4 +1,4 @@
-const adminRouter = require("express").Router();
+ const adminRouter = require("express").Router();
 
 const adminController = require("../../Controllers/AdminControllers/adminController");
 const CategoryController = require('../../Controllers/AdminControllers/Admin/CategoryController');
@@ -23,6 +23,9 @@ adminRouter.get('/User/:id', adminController.oneUser);
 adminRouter.get('/ServiceProvider', adminController.service_provider);
 adminRouter.get('/ServiceProvider/:id', adminController.oneServiceProvider);
 adminRouter.get('/movieTheater', adminController.movie_theater);
+adminRouter.post('/storeMovie', adminController.storeMovieTheater)
+adminRouter.post('/update-movie/:id', adminController.updateMovieTheater);
+adminRouter.get('/delete-movie/:id', adminController.deleteMovieTheater);
 adminRouter.post("/update-admin/:id", adminController.updateAdmin);
 adminRouter.get("/delete-admin/:id", adminController.deleteAdmin);
 adminRouter.post("/updateprofile/:id", adminController.update_profile);
@@ -62,7 +65,7 @@ adminRouter.get('/view-country/:countryId', CountryController.oneCountry);
 adminRouter.post('/store-country',CountryController.addCountry);
 adminRouter.post('/update-country/:id',CountryController.update);
 adminRouter.get('/delete-country/:id',CountryController.delete);
-
+  
 
 //category
 adminRouter.get('/category', CategoryController.allCatagories);
