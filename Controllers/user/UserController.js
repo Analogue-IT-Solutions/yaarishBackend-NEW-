@@ -45,6 +45,7 @@ module.exports = {
 
 	register: async (req, res) => {
     try {
+		console.log(req.body);
         // Validation steps
         await body('name')
             .notEmpty().withMessage('Name is required')
@@ -114,6 +115,9 @@ module.exports = {
             }
         } else {
             // Proceed with the registration of a new user
+			if (!fcm_token) {
+                return res.status(400).json({ message: "FCM Token is required" });
+            }
             const otp = await sendOTP(phone);
             const newUser = await User.create({
                 role,
