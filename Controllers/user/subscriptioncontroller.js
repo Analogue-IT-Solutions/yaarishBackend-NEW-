@@ -208,7 +208,8 @@ module.exports = {
 			if (!userdata) {
 				return res.status(404).json({ message: "User not found" });
 			}
-			const code = userdata.country_id.code;
+			const country = userdata.country_id;
+		const code = country?.code || '+1';
 			const currencyMapping = {
 				'+93': { code: 'AFN', symbol: '؋' }, // Afghanistan
 				'+355': { code: 'ALL', symbol: 'L' }, // Albania

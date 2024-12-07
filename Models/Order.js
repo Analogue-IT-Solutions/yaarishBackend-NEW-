@@ -11,9 +11,23 @@ const orderSchema = new mongoose.Schema({
         ref: 'Subscription',
         required: true,
     },
-    transactionId: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Transaction', 
+    txnId: {
+        type: String,
+        required: true,
+        unique: true,
+    },
+    amount: {
+        type: String,
+        required: true,
+    },
+    status: {
+        type: String,
+        enum: ['pending', 'success', 'failure'],
+        default: 'pending',
+    },
+    paymentGatewayResponse: {
+        type: Object,
+        default: {},
     },
     createdAt: {
         type: Date,
