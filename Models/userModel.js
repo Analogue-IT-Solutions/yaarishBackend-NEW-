@@ -66,7 +66,7 @@ const UserSchema = new mongoose.Schema({
     }],
     fcm_token: { type: [String], default: [] },
 
-}, {
+}, { 
     timestamps: true
 });
 

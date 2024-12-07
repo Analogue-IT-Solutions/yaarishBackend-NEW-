@@ -89,6 +89,7 @@ module.exports = {
         }
 
         const { role, name, email, phone, country_id, fcm_token, icon } = req.body;
+		console.log(req.body);
         const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
         if (userExists) {
