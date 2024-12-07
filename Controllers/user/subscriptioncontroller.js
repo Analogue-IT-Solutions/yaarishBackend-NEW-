@@ -137,30 +137,30 @@ module.exports = {
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const serviceProviderId = decoded.id;
 			const { id } = req.params;
-			
+
 			const subscription = await Subscription.findById(id);
 			if (!subscription) {
 				return res.status(404).json({ message: 'Subscription not found' });
-			}	
+			}
 			const subscriptionPrice = parseFloat(subscription.price);
 			const serviceProvider = await User.findById(serviceProviderId);
 			if (!serviceProvider) {
 				return res.status(404).json({ message: 'Service provider not found' });
 			}
-			const referralCode = serviceProvider.referralCode;  
+			const referralCode = serviceProvider.referralCode;
 			if (referralCode) {
 				const referredUser = await User.findOne({ referralCode: referralCode });
 				if (referredUser) {
 					const referralBonus = calculateReferralBonus(subscriptionPrice);
 					referredUser.wallet += referralBonus;
-					await referredUser.save();	
+					await referredUser.save();
 					console.log(`Referral bonus of ${referralBonus} added to wallet of ${referredUser._id}`);
 				} else {
 					console.log('No user found with the given referral code');
 				}
 			}
-			serviceProvider.subscribed = true;  
-			await serviceProvider.save();	
+			serviceProvider.subscribed = true;
+			await serviceProvider.save();
 			return res.status(200).json({
 				message: 'Subscription purchased successfully',
 			});
@@ -169,25 +169,25 @@ module.exports = {
 		}
 	},
 	viewWallet: async (req, res) => {
-        try {
-            const token = req.headers.authorization.split(' ')[1];
+		try {
+			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
- 
-            const user = await User.findById(userId);
 
-            if (!user) {
-                return res.status(404).json({ message: 'User not found' });
-            }
+			const user = await User.findById(userId);
 
-            return res.status(200).json({
-                walletBalance: user.wallet,
-                transactions: user.walletTransactions,
-            });
-        } catch (error) {
-            return res.status(500).json({ message: 'Error fetching wallet data', error: error.message });
-        }
-    },
+			if (!user) {
+				return res.status(404).json({ message: 'User not found' });
+			}
+
+			return res.status(200).json({
+				walletBalance: user.wallet,
+				transactions: user.walletTransactions,
+			});
+		} catch (error) {
+			return res.status(500).json({ message: 'Error fetching wallet data', error: error.message });
+		}
+	},
 
 	initiatePayment: async (req, res) => {
 		try {
@@ -209,7 +209,7 @@ module.exports = {
 				return res.status(404).json({ message: "User not found" });
 			}
 			const country = userdata.country_id;
-		const code = country?.code || '+1';
+			const code = country?.code || '+1';
 			const currencyMapping = {
 				'+93': { code: 'AFN', symbol: '؋' }, // Afghanistan
 				'+355': { code: 'ALL', symbol: 'L' }, // Albania
@@ -359,7 +359,7 @@ module.exports = {
 			return res.status(500).json({ message: "Failed to initiate payment", error: error.message });
 		}
 	},
-	
+
 	paymentSuccess: async (req, res) => {
 		try {
 			const { txnid, status, hash } = req.body;
@@ -367,8 +367,8 @@ module.exports = {
 			// Validate Hash
 			const hashString = `${payuConfig.salt}|${status}|||||||||||${req.body.email}|${req.body.firstname}|${req.body.productinfo}|${req.body.amount}|${txnid}|${payuConfig.merchantKey}`;
 			const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
-console.log(expectedHash)
-			if (hash !== expectedHash) {
+			console.log(expectedHash)
+			if (hash !== expectedHash) { 
 				return res.status(400).send('Invalid hash!');
 			}
 
