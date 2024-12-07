@@ -64,7 +64,7 @@ const UserSchema = new mongoose.Schema({
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Service'
     }],
-    fcm_tokens: { type: [String], default: [] },
+    fcm_token: { type: [String], default: [] },
 
 }, {
     timestamps: true

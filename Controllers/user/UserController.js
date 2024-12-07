@@ -87,7 +87,7 @@ module.exports = {
             return res.status(400).json({ errors: errors.array() });
         }
 
-        const { role, name, email, phone, country_id, fcm_tokens, icon } = req.body;
+        const { role, name, email, phone, country_id, fcm_token, icon } = req.body;
         const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
         if (userExists) {
@@ -95,7 +95,7 @@ module.exports = {
             if (userExists.role !== 'service_provider' && role === 'service_provider') {
                 // Update the user role to service_provider
                 userExists.role = role;
-                userExists.fcm_tokens = fcm_tokens || userExists.fcm_tokens;
+                userExists.fcm_token = fcm_token || userExists.fcm_token;
 
                 await userExists.save();
 
@@ -106,7 +106,7 @@ module.exports = {
                     token,
                     userId: userExists._id,
                     country_id: userExists.country_id,
-                    fcm_tokens: userExists.fcm_tokens,
+                    fcm_token: userExists.fcm_token,
                     referralCode: userExists.referralCode, // Fix here
                 });
             } else {
@@ -125,7 +125,7 @@ module.exports = {
                 otp,
                 status: 'Pending',
                 otp_status: 'Sent',
-                fcm_tokens,
+                fcm_token,
             });
 
             // Generate referral code
@@ -141,7 +141,7 @@ module.exports = {
                 token,
                 userId: newUser._id,
                 country_id: newUser.country_id,
-                fcm_tokens
+                fcm_token
             });
         }
     } catch (error) {
@@ -189,7 +189,7 @@ module.exports = {
 
 	login: async (req, res) => {
 		try {
-			const { phone, role, fcm_tokens } = req.body;
+			const { phone, role, fcm_token } = req.body;
 			const errors = [];
 			if (!['user', 'service_provider', 'admin'].includes(role)) {
 				errors.push({ msg: 'Role should be assigned' });
@@ -206,18 +206,18 @@ module.exports = {
 				return res.status(404).json({ message: "User not found" });
 			}
 
-			// Check if the existing user has a different role
+			
 			if (userExists.role !== 'service_provider' && role === 'service_provider') {
-				// Update the user role to service_provider
+				
 				userExists.role = role;
 				await userExists.save();
 			}
 
-			if (fcm_tokens && Array.isArray(fcm_tokens)) {
-				userExists.fcm_tokens = fcm_tokens;
+			if (fcm_token && Array.isArray(fcm_token)) {
+				userExists.fcm_token = fcm_token;
 				await userExists.save();
-			} else if (fcm_tokens) {
-				userExists.fcm_tokens = [fcm_tokens];
+			} else if (fcm_token) {
+				userExists.fcm_token = [fcm_token];
 				await userExists.save();
 			}
 
@@ -231,7 +231,7 @@ module.exports = {
 				message: "OTP sent successfully",
 				userName: userExists.name,
 				userId: userExists._id,
-				fcm_tokens: userExists.fcm_tokens,
+				fcm_token: userExists.fcm_token,
 			});
 		} catch (error) {
 			console.error('Error during login:', error.message);
@@ -240,7 +240,7 @@ module.exports = {
 	},
 	verify_login_otp: async (req, res) => {
 		try {
-			const { otp, phone, fcm_tokens } = req.body;
+			const { otp, phone, fcm_token } = req.body;
 			console.log(otp, phone);
 
 
@@ -254,11 +254,11 @@ module.exports = {
 				return res.status(400).json({ message: "Invalid OTP" });
 			}
 
-			if (fcm_tokens && Array.isArray(fcm_tokens)) {
-				user.fcm_tokens = fcm_tokens;
+			if (fcm_token && Array.isArray(fcm_token)) {
+				user.fcm_token = fcm_token;
 				await user.save();
-			} else if (fcm_tokens) {
-				user.fcm_tokens = [fcm_tokens];
+			} else if (fcm_token) {
+				user.fcm_token = [fcm_token];
 				await user.save();
 			}
 			const userName = user.name
@@ -437,12 +437,12 @@ module.exports = {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
 
-			const { fcm_tokens } = req.body;
-			if (fcm_tokens && Array.isArray(fcm_tokens)) {
-				user.fcm_tokens = fcm_tokens;
+			const { fcm_token } = req.body;
+			if (fcm_token && Array.isArray(fcm_token)) {
+				user.fcm_token = fcm_token;
 				await user.save();
-			} else if (fcm_tokens) {
-				user.fcm_tokens = [fcm_tokens];
+			} else if (fcm_token) {
+				user.fcm_token = [fcm_token];
 				await user.save();
 			}
 			user.otp_status = 'Verified';

@@ -57,17 +57,17 @@ module.exports = {
           
             const users = await User.find();
     
-            let fcm_tokens = [];
+            let fcm_token = [];
             users.forEach((user) => {
-                if (user.fcm_tokens && Array.isArray(user.fcm_tokens)) {
-                    fcm_tokens = [...fcm_tokens, ...user.fcm_tokens];
+                if (user.fcm_token && Array.isArray(user.fcm_token)) {
+                    fcm_token = [...fcm_token, ...user.fcm_token];
                     console.log('Found fcmTokens for user:', user.email);
                 } else {
                     console.log('No fcmToken for user:', user.email);
                 }
             });
     
-            if (fcm_tokens.length === 0) {
+            if (fcm_token.length === 0) {
                 return res.status(400).json({ message: 'No FCM tokens found for users' });
             }
     
@@ -80,7 +80,7 @@ module.exports = {
                     title,
                     body: message,
                 },
-                tokens: fcm_tokens, 
+                tokens: fcm_token, 
             };
     
            
