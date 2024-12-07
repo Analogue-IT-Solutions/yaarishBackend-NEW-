@@ -88,7 +88,7 @@ module.exports = {
             return res.status(400).json({ errors: errors.array() });
         }
 
-        const { role, name, email, phone, country_id, fcm_token, icon } = req.body;
+        const { role, name, email, phone, country_id, fcm_token, fcm_tokens, icon } = req.body;
         const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
         if (userExists) {
@@ -97,6 +97,7 @@ module.exports = {
                 // Update the user role to service_provider
                 userExists.role = role;
                 userExists.fcm_token = fcm_token || userExists.fcm_token;
+				userExists.fcm_tokens = fcm_tokens || userExists.fcm_tokens;
 
                 await userExists.save();
 
@@ -108,6 +109,7 @@ module.exports = {
                     userId: userExists._id,
                     country_id: userExists.country_id,
                     fcm_token: userExists.fcm_token,
+					fcm_tokens:userExists.fcm_tokens,
                     referralCode: userExists.referralCode, // Fix here
                 });
             } else {
@@ -130,6 +132,7 @@ module.exports = {
                 status: 'Pending',
                 otp_status: 'Sent',
                 fcm_token,
+				fcm_tokens
             });
 
             // Generate referral code
@@ -145,7 +148,8 @@ module.exports = {
                 token,
                 userId: newUser._id,
                 country_id: newUser.country_id,
-                fcm_token
+                fcm_token,
+				fcm_tokens
             });
         }
     } catch (error) {
