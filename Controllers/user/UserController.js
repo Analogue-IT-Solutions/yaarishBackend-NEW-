@@ -46,7 +46,7 @@ module.exports = {
 	register: async (req, res) => {
     try {
 		console.log(req.body);
-        // Validation steps
+        // Validation steps/
         await body('name')
             .notEmpty().withMessage('Name is required')
             .isLength({ min: 4 }).withMessage('Name must be at least 4 characters long')
