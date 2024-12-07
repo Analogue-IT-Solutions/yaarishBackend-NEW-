@@ -93,5 +93,5 @@ UserSchema.pre("save", function (next) {
     next();
 });
 
-const User = mongoose.model("User", UserSchema);
+const User = mongoose.model("User1", UserSchema);
 module.exports = User;
