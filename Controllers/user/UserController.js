@@ -89,7 +89,9 @@ module.exports = {
         }
 
         const { role, name, email, phone, country_id, fcm_token, icon } = req.body;
+
 		console.log(req.body);
+
         const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
         if (userExists) {
@@ -132,7 +134,7 @@ module.exports = {
                 otp_status: 'Sent',
                 fcm_token,
             });
-
+console.log(newUser);
             // Generate referral code
             if (role === 'service_provider') {
                 const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
