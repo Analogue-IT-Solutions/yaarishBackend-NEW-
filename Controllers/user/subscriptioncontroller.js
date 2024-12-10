@@ -1,4 +1,5 @@
 const Subscription = require('../../Models/Subscription');
+const Settings = require('../../Models/settings');
 const Order = require('../../Models/Order');
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
@@ -151,14 +152,20 @@ module.exports = {
 			if (referralCode) {
 				const referredUser = await User.findOne({ referralCode: referralCode });
 				if (referredUser) {
-					const referralBonus = calculateReferralBonus(subscriptionPrice);
-					referredUser.wallet += referralBonus;
-					await referredUser.save();
-					console.log(`Referral bonus of ${referralBonus} added to wallet of ${referredUser._id}`);
+					// Get referalAmount from Settings model
+					const settings = await Settings.findOne(); // You can add conditions to find specific settings if needed
+					const referralBonus = settings ? settings.referalAmount : 0;
+
+					if (referralBonus > 0) {
+						referredUser.wallet += referralBonus;
+						await referredUser.save();
+						console.log(`Referral bonus of ${referralBonus} added to wallet of ${referredUser._id}`);
+					}
 				} else {
 					console.log('No user found with the given referral code');
 				}
 			}
+
 			serviceProvider.subscribed = true;
 			await serviceProvider.save();
 			return res.status(200).json({
@@ -343,8 +350,8 @@ module.exports = {
 				surl: `${baseUrl}/payu/success`,
 				furl: `${baseUrl}/payu/failure`,
 				hash,
-				production: '1', // Set to '0' for testing and '1' for production
-				currency: currency.code, // Use only the currency code (e.g., 'INR', 'USD')
+				production: '1', 
+				currency: currency.code, 
 			};
 
 			// Return payment initiation details
@@ -363,35 +370,62 @@ module.exports = {
 	paymentSuccess: async (req, res) => {
 		try {
 			const { txnid, status, hash } = req.body;
-
-			// Validate Hash
-			const hashString = `${payuConfig.salt}|${status}|||||||||||${req.body.email}|${req.body.firstname}|${req.body.productinfo}|${req.body.amount}|${txnid}|${payuConfig.merchantKey}`;
+	
+			if (!txnid || !status || !hash) {
+				return res.status(400).send('Missing required fields!');
+			}
+	
+			const payuConfig = {
+				merchantKey: '8606337',
+				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
+				authUrl: 'https://test.payu.in/_payment',
+			};
+	
+			const hashString = `${payuConfig.salt}|${status}|||||||||||${txnid}|${payuConfig.merchantKey}`;
 			const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
-			console.log(expectedHash)
-			if (hash !== expectedHash) { 
+			// console.log(hash)
+			// console.log(expectedHash);
+			if (hash !== expectedHash) {
 				return res.status(400).send('Invalid hash!');
 			}
-
+	
 			const order = await Order.findOne({ txnId: txnid });
-			if (order) {
-				if (status === 'success') {
-					await Order.findByIdAndUpdate(order._id, { status: 'success' });
-					const user = await User.findById(order.userId);
-					await User.findByIdAndUpdate(user._id, { suvscription_status: true });
-					const subscription = await Subscription.findById(order.subscriptionId);
-					const subscriptionDays = subscription.days;
-					const currentDate = new Date();
-					const subscriptionEnd = new Date(currentDate.setDate(currentDate.getDate() + subscriptionDays));
-					await User.findByIdAndUpdate(user._id, { subscription_end: subscriptionEnd });
-					return res.status(200).send('Payment successful!');
-				}
-			} else {
-				return res.status(400).send('Payment validation failed!');
+			if (!order) {
+				return res.status(400).send('Payment validation failed: Order not found!');
 			}
+	
+			if (status === 'success') {
+				await Order.findByIdAndUpdate(order._id, { status: 'success' });
+	
+				const user = await User.findById(order.userId);
+				if (!user) {
+					return res.status(400).send('User not found!');
+				}
+	
+				await User.findByIdAndUpdate(user._id, { subscription_status: true });
+	
+				const subscription = await Subscription.findById(order.subscriptionId);
+				if (!subscription) {
+					return res.status(400).send('Subscription not found!');
+				}
+	
+				const subscriptionDays = subscription.days;
+				const currentDate = new Date();
+				const subscriptionEnd = new Date(currentDate);
+				subscriptionEnd.setDate(subscriptionEnd.getDate() + subscriptionDays);
+	
+				await User.findByIdAndUpdate(user._id, { subscription_end: subscriptionEnd });
+	
+				return res.status(200).send('Payment successful!');
+			}
+	
+			return res.status(400).send('Payment not successful, status: ' + status);
 		} catch (error) {
-			res.status(500).send('An error occurred while processing the payment.');
+			console.error(error);
+			return res.status(500).send('An error occurred while processing the payment.');
 		}
 	}
+	
 
 	,
 	paymentfailure: async (req, res) => {

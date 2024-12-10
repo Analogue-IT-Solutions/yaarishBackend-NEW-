@@ -426,20 +426,19 @@ module.exports = {
 
             const formattedBookings = await Promise.all(
                 declinedBookings.map(async (booking) => {
-                    const userData = await User.findById(booking.userId._id);
-
-                    // Ensure the addressId exists before trying to access its properties
-                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };
+                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;                   
+                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };                 
+                    const time = booking.timeId ? booking.timeId.time : null;
 
                     return {
                         bookingId: booking._id,
-                        time: booking.timeId.time,
-                        userId: booking.userId._id,
-                        userName: userData.name,
-                        userPhone: userData.phone,
-                        userEmail: userData.email,
-                        categoryName: booking.categoryId.name,
-                        categoryIcon: booking.categoryId.icon,
+                        time: time || undefined,
+                        userId: booking.userId ? booking.userId._id : undefined,
+                        userName: userData ? userData.name : undefined,
+                        userPhone: userData ? userData.phone : undefined,
+                        userEmail: userData ? userData.email : undefined,
+                        categoryName: booking.categoryId ? booking.categoryId.name : undefined,
+                        categoryIcon: booking.categoryId ? booking.categoryId.icon : undefined,
                         services: booking.serviceId,
                         address: address.address,  // Will be null if no address is found
                         latitude: address.latitude,  // Will be null if no latitude is found
@@ -840,9 +839,9 @@ module.exports = {
 
             const filteredBookings = bookings.filter(booking => booking.addressId !== null);
 
-            if (!filteredBookings || filteredBookings.length === 0) {
-                return res.status(404).json({ message: 'No bookings found for this service provider with valid addresses.' });
-            }
+            // if (!filteredBookings || filteredBookings.length === 0) {
+            //     return res.status(404).json({ message: 'No bookings found for this service provider with valid addresses.' });
+            // }
 
             return res.status(200).json({ booking: filteredBookings });
 
@@ -1126,19 +1125,18 @@ module.exports = {
 
             const formattedBookings = await Promise.all(
                 completedBookings.map(async (booking) => {
-                    // Fetching user data
-                    const userData = await User.findById(booking.userId._id);
-                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };
-
+                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;                   
+                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };                 
+                    const time = booking.timeId ? booking.timeId.time : null;
                     return {
                         bookingId: booking._id,
-                        time: booking.timeId.time,
-                        userId: booking.userId._id,
-                        userName: userData.name,
-                        userPhone: userData.phone,
-                        userEmail: userData.email,
-                        categoryName: booking.categoryId.name,
-                        categoryIcon: booking.categoryId.icon,
+                        time: time || undefined,
+                    userId: booking.userId ? booking.userId._id : undefined,
+                    userName: userData ? userData.name : undefined,
+                    userPhone: userData ? userData.phone : undefined,
+                    userEmail: userData ? userData.email : undefined,
+                    categoryName: booking.categoryId ? booking.categoryId.name : undefined,
+                    categoryIcon: booking.categoryId ? booking.categoryId.icon : undefined,
                         services: booking.serviceId,
                         address: address.address, 
                         latitude: address.latitude, 

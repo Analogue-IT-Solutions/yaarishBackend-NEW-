@@ -629,22 +629,31 @@ console.log(newUser);
 
 	logout: async (req, res) => {
 		try {
-			const userId = req.session.user._id;
-			if (!userId) {
-				return res.status(400).json({ message: "Invalid user Id" });
+			const token = req.headers.authorization?.split(' ')[1];
+			if (!token) {
+				return res.status(400).json({ message: "Token is missing" });
 			}
-			const userExists = await User.findById(userId);
-			if (!userExists) {
-				return res.status(400).json({ message: "Invalid user details" });
-			}
-			userExists.authToken = null;
-			await userExists.save();
-			return res.status(200).json({ message: "Logout successfully" });
+	
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = decoded.id;
+	
+			await User.findByIdAndUpdate(userId, { authToken: null });
+	
+			req.session?.destroy((err) => {
+				if (err) {
+					console.error("Error destroying session:", err);
+					return res.status(500).json({ message: "Failed to log out" });
+				}
+				res.status(200).json({ message: "Logged out successfully" });
+			});
 		} catch (error) {
-			console.log(error);
-			return res.status(500).json({ message: "Internal server error" });
+			console.error("Logout Error:", error);
+			res.status(500).json({ message: "Internal server error" });
 		}
-	},
+	}
+	
+	
+	,
 	getTermsAndConditions: async (req, res) => {
 		try {
 			const terms = await termsAndConditions.findOne();

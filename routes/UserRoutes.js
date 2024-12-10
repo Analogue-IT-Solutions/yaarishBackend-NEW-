@@ -59,7 +59,7 @@ router.post('/select-Services', auth, ServiceController.Select_Services)
 router.post('/book-service', auth, BookingController.createBooking);
 router.post('/checkout-booking', auth, BookingController.checkoutBooking);
 router.post('/payment/initiate', auth, BookingController.initiatePayment);
-router.post('/payment/success', BookingController.handlePaymentSuccess);
+router.post('/payment/success/booking', BookingController.handlePaymentSuccess);
 router.post('/payment/failure', BookingController.handlePaymentFailure);
 
 
@@ -110,7 +110,7 @@ router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
 router.post('/wishlist-add', auth, WishlistController.addServiceToWishlist);
 router.post('/checkout', auth, WishlistController.checkoutWishlist);
 router.post('/payment/initiate/wishlist', auth, WishlistController.initiatePayment);
-router.post('/payment/success', WishlistController.handlePaymentSuccess);
+router.post('/payment/success/wishlist', WishlistController.handlePaymentSuccess);
 router.post('/payment/failure', WishlistController.handlePaymentFailure);
 
 router.get('/wishlist', auth, WishlistController.getWishlist);
@@ -134,7 +134,7 @@ router.get('/wallet',auth, SubscriptionController.viewWallet);
 // payu
 router.post('/payu/initiate', auth, SubscriptionController.initiatePayment);
 router.post('/payu/success', auth, SubscriptionController.paymentSuccess);
-router.post('/payu/failure', auth, SubscriptionController.paymentSuccess);
+router.post('/payu/failure', auth, SubscriptionController.paymentfailure);
 
 // terms and conditions
 router.get('/settings', UserControllers.getTermsAndConditions);
