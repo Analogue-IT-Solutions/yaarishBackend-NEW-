@@ -419,7 +419,7 @@ module.exports = {
                 select: 'address latitude longitude',
             });
 
-            console.log(user)
+            // console.log(user)
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 
             // console.log(user);

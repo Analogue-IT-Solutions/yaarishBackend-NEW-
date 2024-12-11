@@ -103,13 +103,9 @@
                     <input type="text" class="form-control" name="name" placeholder="Country Name" required>
                 </div>
                 <div class="modal-body">
-                    <label for="countryCode">Country Code</label>
-                    <input type="text" id="countryCode" class="form-control" name="code"
-                        placeholder="Country code (e.g., 1, 91)" pattern="^\d{1,5}$"
-                        title="Enter a valid country code (1 to 3 digits)." required>
-                    <small class="text-muted">Country codes are typically 1 to 5 digits long.</small>
+                    <label for="">Country Code</label>
+                    <input type="number" class="form-control" name="code" placeholder="Country code" required>
                 </div>
-
                 <div class="modal-body">
                     <label for="">Icon</label>
                     <input type="file" class="form-control" name="countryPicture" placeholder="file" required>
@@ -146,7 +142,7 @@
                 </div>
                 <div class="modal-body">
                     <label for="">Country Code</label>
-                    <input type="number" class="form-control code" name="code">
+                    <input type="text" class="form-control code" name="code">
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
@@ -231,21 +227,6 @@
         }
     });
 </script>
-
-<script>
-    document.getElementById('countryCode').addEventListener('input', function (event) {
-    const input = event.target.value;
-    const pattern = /^\d{1,3}$/;
-
-    if (!pattern.test(input)) {
-        event.target.setCustomValidity('Country code must be a number between 1 and 3 digits.');
-    } else {
-        event.target.setCustomValidity('');
-    }
-});
-
-</script>
-
 
 <script>
     document.getElementById('planPicture').addEventListener('change', validateFile);

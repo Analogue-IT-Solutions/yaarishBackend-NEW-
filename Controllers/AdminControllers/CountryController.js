@@ -88,6 +88,12 @@ module.exports = {
 
             const { name, code } = req.body;
 
+            const existingCountry = await Country.findOne({ $or: [{ name }, { code }] });
+            if (existingCountry) {
+                req.flash("error", "Country with the same name or code already exists.");
+                return res.redirect('/admin/country');
+            }
+
             const countryPicture = req.files ? req.files.countryPicture : null;
             // console.log(req.files)
             if (!countryPicture) {
@@ -128,7 +134,7 @@ module.exports = {
     update: async (req, res) => {
         try {
             const countryId = req.params.id;
-            const { name, code } = req.body;
+            const { name, code, status } = req.body;
             const countryPicture = req.files ? req.files.countryPicture : null;
 
             if (!countryId) {
@@ -142,8 +148,21 @@ module.exports = {
                 return res.redirect('/admin/country');
             }
 
+            const existingCountry = await Country.findOne({ 
+                $and: [
+                    { $or: [{ name }, { code }] },
+                    { _id: { $ne: countryId } }
+                ] 
+            });
+    
+            if (existingCountry) {
+                req.flash("error", "Country with the same name or code already exists.");
+                return res.redirect('/admin/country');
+            }
+
             country.name = name || country.name;
             country.code = code || country.code;
+            country.status = status || country.status;
 
 
             if (countryPicture) {
@@ -151,10 +170,6 @@ module.exports = {
                 const picturePicturePath = await uploadFile(countryPicture, "test-bucket-jonnas", "country");
                 country.icon = picturePicturePath;
             }
-
-
-
-
 
             await country.save();
 

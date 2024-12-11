@@ -16,9 +16,9 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            {{!-- <img class="profile-Service Provider-img img-fluid img-box"
-                                src="{{Service Provider.image}}" alt="Service Provider image">
-                            --}}
+                            <img class="profile-user-img img-fluid img-box" style="height: 50%; width:50%"
+                                src="{{ServiceProvider.photo}}" alt="User image"
+                                onerror="this.onerror=null; this.src='/admin/images/dummy.png';">
                         </div><br>
                         <ul class="list-group list-group-unbordered mb-3">
                             <li class="list-group-item">
@@ -87,14 +87,14 @@
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Service
+                            <li class="nav-item"><a class="nav-link" href="#details" data-toggle="tab">Service
                                     Provider
                                     Details</a>
                             </li>
-                            <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
+                            <li class="nav-item"><a class="nav-link active" href="#idProofs" data-toggle="tab">
                                     Booked services</a>
                             </li>
-                            <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
+                            <li class="nav-item"><a class="nav-link" href="#selectedServices" data-toggle="tab">
                                     Selected Services</a>
                             </li>
 
@@ -107,7 +107,7 @@
                     <div class="alert-danger">{{error}}</div> --}}
                     <div class="card-body">
                         <div class="tab-content">
-                            <div class="tab-pane active" id="details">
+                            <div class="tab-pane" id="details">
                                 <form method="post"
                                     action="/superadmin/Service Providers/update/{{ServiceProvider._id}}"
                                     enctype="multipart/form-data">
@@ -190,7 +190,7 @@
                                 </form>
 
                             </div>
-                            <div class="tab-pane" id="idProofs">
+                            <div class="tab-pane active" id="idProofs">
                                 <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
@@ -218,13 +218,34 @@
                                     </tbody>
                                 </table>
                             </div>
-
-
-                            
-
-                            
-
-
+                            <div class="tab-pane" id="selectedServices">
+                                {{!-- <table id="example1" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Service Name</th>
+                                            <th>Service Status</th>
+                                            <th>Booking Date</th>
+                                            <th>Customer Phone</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each bookings}}
+                                        <tr>
+                                            <td>{{this.categoryId.name}}</td>
+                                            <td>{{this.status}}</td>
+                                            <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
+                                            <td>{{this.userId.phone}}</td>
+                                            <td>
+                                                <a href="/admin/bookings/{{this._id}}" class="btn btn-md btn-info m-1">
+                                                    <i class="fa-solid fa-eye"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table> --}}
+                            </div>
                         </div>
                     </div>
                     <!-- /.tab-content -->

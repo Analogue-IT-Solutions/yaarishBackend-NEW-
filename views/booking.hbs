@@ -92,12 +92,16 @@
 </div>
 </body>
 <script>
-    $(document).ready(function () {
-        $('#statusFilter').on('change', function () {
-            const selectedStatus = $(this).val().toLowerCase();
+     $(document).ready(function () {
+        $('#statusFilter, #serviceNameSearch').on('input', function () {
+            const selectedStatus = $('#statusFilter').val().toLowerCase();
+            const searchTerm = $('#serviceNameSearch').val().toLowerCase();
+            
             $('#example2 tbody tr').each(function () {
                 const rowStatus = $(this).data('status').toLowerCase();
-                if (selectedStatus === "" || rowStatus === selectedStatus) {
+                const serviceName = $(this).data('service').toLowerCase();
+                if ((selectedStatus === "" || rowStatus === selectedStatus) && 
+                    (serviceName.includes(searchTerm) || searchTerm === "")) {
                     $(this).show();
                 } else {
                     $(this).hide();
