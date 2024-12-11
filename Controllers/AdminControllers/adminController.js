@@ -12,6 +12,7 @@ const Setting = require("../../Models/settings.js");
 // const category = require("../../models/adminModels/categoryModel.js");
 const isAdmin = require('../../middleware/authMiddleware.js');
 const handleFileUpload = require('../../middleware/authMiddleware.js');
+const SelectedCategories = require('../../Models/selectedCategory.js');
 const AWS = require('aws-sdk');
 const { cp } = require("fs");
 
@@ -134,7 +135,7 @@ module.exports = {
                 .populate('date')
                 .populate({
                     path: 'timeId',
-                    select: 'time', 
+                    select: 'time',
                 })
                 .populate('categoryId');
             // console.log(bookings);
@@ -358,6 +359,42 @@ module.exports = {
         }
     },
 
+    oneAdmin: async (req, res) => {
+        try {
+            const userId = req.params.id;
+
+
+            const admin = await User.findById(userId)
+                .select('name email phone')
+                .populate('role')
+            // .populate({
+            //     path: 'permissions',
+            //     select: 'module accessLevel',
+            // });
+
+            if (!admin) {
+                req.flash("error", "Admin not found");
+                return res.redirect("/admin/admins");
+            }
+
+            // Fetch admin activities
+            // const adminActivities = await ActivityLog.find({ userId: userId })
+            //     .populate('actionType')
+            //     .populate('target');
+
+            // Render the view with the admin's basic details and activities
+            return res.render("viewadmin", {
+                Admin: admin
+                // activities: adminActivities,
+            });
+        } catch (error) {
+            console.error(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    }
+    ,
+
     User: async (req, res) => {
         try {
             const users = await User.find({ role: 'user' });
@@ -433,7 +470,7 @@ module.exports = {
                 });
 
 
-            console.log(user)
+            // console.log(user)
             if (!user) {
                 req.flash("error", "User not found");
                 return res.redirect("/admin/User");
@@ -445,9 +482,20 @@ module.exports = {
                 .populate('time')
                 .populate('categoryId');
 
+            const selectedCategories = await SelectedCategories.findOne({ userId })
+                .populate({
+                    path: 'categoryIds',
+                    select: 'name icon',
+                });
+
+
+            const categoryNames = selectedCategories ? selectedCategories.categoryIds.map(category => category.name) : [];
+            const categoryIcons = selectedCategories ? selectedCategories.categoryIds.map(category => category.icon) : [];
             return res.render("viewServiceProvider", {
                 ServiceProvider: user,
                 bookings: bookings,
+                categoryNames: categoryNames,
+                categoryIcons: categoryIcons,
             });
         } catch (error) {
             console.log(error)
@@ -544,25 +592,25 @@ module.exports = {
     },
 
 
-    updateMovieTheater : async (req, res) => {
-        try{
+    updateMovieTheater: async (req, res) => {
+        try {
             const movieTheaterId = req.params.id;
             const updateData = req.body;
             const movieTheater = await MovieTheater.findOneAndUpdate(
                 { _id: movieTheaterId, role: 'movie_theater' },
                 updateData,
                 { new: true }
-            ); 
+            );
 
             if (!movieTheater) {
                 req.flash('error', "Movie Theater not foun");
-                return res.redirect('/admin/movieTheater');            
+                return res.redirect('/admin/movieTheater');
             }
 
             req.flash("success", "Movie Theater updated successfully");
             return res.redirect("/admin/movieTheater");
 
-        }catch (error) {
+        } catch (error) {
             req.flash('error', "Internal server error ");
             return res.redirect('/admin/movieTheater');
         }

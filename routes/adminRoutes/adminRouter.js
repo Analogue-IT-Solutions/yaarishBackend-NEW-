@@ -18,6 +18,7 @@ adminRouter.get("/bookings/:bookingId", adminController.oneBooking);
 
 adminRouter.get("/Admin", adminController.Admin);
 adminRouter.post('/store-Admin', adminController.storeAdmin);
+adminRouter.get('/Admin/:id', adminController.oneAdmin);
 adminRouter.get('/User', adminController.User);
 adminRouter.get('/User/:id', adminController.oneUser);
 adminRouter.get('/ServiceProvider', adminController.service_provider);

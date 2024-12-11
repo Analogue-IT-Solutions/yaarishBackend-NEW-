@@ -8,6 +8,10 @@
       <div class="card-header" style="background-color:white; color:black;">
         <h4><b>Users</b></h4>
       </div>
+       <div class="float-sm-left">
+          <button id="downloadExcel" class="btn btn-success btn-md m-1">Download Excel</button>
+          <button id="downloadPDF" class="btn btn-danger btn-md m-1">Download PDF</button>
+        </div>
       <div class="card-body p-2">
         <div id="example1_wrapper">
           <div class="row">
@@ -105,10 +109,54 @@
     if (!$.fn.DataTable.isDataTable('#example2')) {
       $('#example2').addClass('table table-bordered table-striped').DataTable({
         "paging": true,
+        "searching": true, 
+        "lengthChange": true, 
+        "ordering": true, 
+        "info": true 
       });
     }
   });
 </script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+<script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+  document.getElementById('downloadExcel').addEventListener('click', function () {
+    const table = document.getElementById('example2');
+    const wb = XLSX.utils.table_to_book(table, { sheet: "Service Providers" });
+    XLSX.writeFile(wb, 'service_providers.xlsx');
+  });
+</script>
+
+<!-- Export to PDF functionality -->
+<script>
+  document.getElementById('downloadPDF').addEventListener('click', function () {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+    doc.text('Service Providers', 10, 10);
+
+    // Get table data and add it to PDF
+    const table = document.getElementById('example2');
+    const rows = [];
+    for (let row of table.rows) {
+      const rowData = [];
+      for (let cell of row.cells) {
+        rowData.push(cell.innerText);
+      }
+      rows.push(rowData);
+    }
+    doc.autoTable({
+      head: [['S.No', 'Name', 'Email', 'Mobile', 'Action']],
+      body: rows.slice(1), // Exclude header row
+    });
+
+    doc.save('service_providers.pdf');
+  });
+</script>
+
 
 <script>
   $(document).ready(function () {

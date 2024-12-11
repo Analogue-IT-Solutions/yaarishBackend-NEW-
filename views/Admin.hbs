@@ -13,7 +13,7 @@
     width: 470px;
   }
 </style>
-<title>Admins</title> 
+<title>Admins</title>
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid black;">
@@ -58,6 +58,9 @@
                         data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
                         <i class="fa-solid fa-edit"></i>
                       </a>
+                     <a href="/admin/Admin/{{this._id}}" class="btn btn-md btn-info m-1">
+                          <i class="fa-solid fa-eye"></i>
+                        </a>
                       {{!-- <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                         data-bs-target="#deleteModal" class="btn btn-md btn-danger m-1">
                         <i class="fa-solid fa-trash"></i>
@@ -118,9 +121,8 @@
         <div class="modal-body">
           <label for="phone">Mobile</label>
           <div class="input-group">
-            <!-- Country Code Dropdown -->
             <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
-              value="{{User.phone}}" required>
+              value="{{User.phone}}" required maxlength="10" pattern="[0-9]{10}">
           </div>
         </div>
 
@@ -132,7 +134,24 @@
             separateDialCode: true,
             preferredCountries: ['us', 'gb', 'ca'],
           });
+
+
+          input.addEventListener("input", function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length > 10) {
+              this.value = this.value.slice(0, 10);
+            }
+          });
+
+
+          document.querySelector("form").addEventListener("submit", function (e) {
+            if (!input.value.match(/^\d{10}$/)) {
+              e.preventDefault();
+              alert("Please enter a valid 10-digit mobile number.");
+            }
+          });
         </script>
+
 
         <div class="modal-body">
           <label for="">Password</label>
@@ -240,14 +259,23 @@
         </div>
 
         <script>
-
           var input = document.querySelector("#update-phone");
           var iti = window.intlTelInput(input, {
             initialCountry: "auto",
             separateDialCode: true,
             preferredCountries: ['us', 'gb', 'ca'],
           });
+
+          
+          input.addEventListener("input", function () {
+            
+            this.value = this.value.replace(/[^0-9]/g, '');
+            if (this.value.length > 10) {
+              this.value = this.value.slice(0, 10);
+            }
+          });
         </script>
+
 
         </script>
         <div class="modal-body">

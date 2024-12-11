@@ -1,5 +1,6 @@
 // const Setting = require("../../Models/Se");
 const Country = require("../../Models/Country.js");
+const { body, validationResult } = require('express-validator');
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const AWS = require('aws-sdk');
 const User = require('../../Models/userModel.js');
@@ -72,11 +73,11 @@ module.exports = {
                 .isLength({ min: 2 }).withMessage('Country name must be at least 2 characters long')
                 .run(req);
 
-            await body('code')
-                .notEmpty().withMessage('Country code is required')
-                .isLength({ min: 2, max: 3 }).withMessage('Country code must be 2-3 characters long')
-                .matches(/^[A-Za-z]+$/).withMessage('Country code must contain only alphabetic characters')
-                .run(req);
+            // await body('code')
+            //     .notEmpty().withMessage('Country code is required')
+            //     .isLength({ min: 2, max: 3 }).withMessage('Country code must be 2-3 characters long')
+            //     // .matches(/^[A-Za-z]+$/).withMessage('Country code must contain only alphabetic characters')
+            //     .run(req);
 
 
             const errors = validationResult(req);
@@ -88,7 +89,7 @@ module.exports = {
             const { name, code } = req.body;
 
             const countryPicture = req.files ? req.files.countryPicture : null;
-            console.log(req.files)
+            // console.log(req.files)
             if (!countryPicture) {
                 req.flash("error", "pic is required");
                 return res.redirect('/admin/country');

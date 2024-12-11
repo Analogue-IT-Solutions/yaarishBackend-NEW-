@@ -1,0 +1,205 @@
+{{>header}}
+<title>Admin Details</title>
+
+{{!-- User details content section --}}
+<section class="content">
+    <div class="container-fluid">
+        <div class="row pb-2 pr-2 pl-2">
+            <div class="col-md-12">
+                <div class="card card-primary card-outline mt-3">
+                    <div class="card-header" style="background-color: white; color: black">
+                        <h4><b>Admin Details</b></h4>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Profile Card -->
+            <div class="col-md-4">
+                <div class="card card-primary card-outline" style="border-left: 2px solid black;">
+                    <div class="card-body box-profile">
+                        {{!-- <div class="text-center">
+                            <img 
+                                class="profile-user-img img-fluid img-box" 
+                                style="height: 50%; width: 50%;" 
+                                src="{{User.photo}}" 
+                                alt="User image"
+                                onerror="this.onerror=null; this.src='/admin/images/dummy.png';"
+                            >
+                        </div><br> --}}
+                        <ul class="list-group list-group-unbordered mb-3">
+                            <li class="list-group-item">
+                                <b>Name</b>
+                                <p class="float-right">{{Admin.name}}</p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Email</b>
+                                <p class="float-right">{{Admin.email}}</p>
+                            </li>
+                            <li class="list-group-item">
+                                <b>Phone</b>
+                                <p class="float-right">{{Admin.phone}}</p>
+                            </li>
+                            {{!-- <li class="list-group-item">
+                                <b>Country</b>
+                                <p class="float-right">
+                                    {{#if User.country_id}}{{User.country_id.name}}{{else}}N/A{{/if}}
+                                </p>
+                            </li> --}}
+                            {{!-- <li class="list-group-item">
+                                <b>Address</b>
+                                <p class="float-right">
+                                    {{#if User.address.address}}{{User.address.address}}{{else}}--------{{/if}}
+                                </p>
+                            </li> --}}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- User Details and Booked Services Tabs -->
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header p-8">
+                        <ul class="nav nav-pills">
+                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">User Details</a></li>
+                            {{!-- <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">Booked Services</a></li> --}}
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content">
+                            <!-- User Details Tab -->
+                            <div class="tab-pane active" id="details">
+                                <div class="row">
+                                    <!-- User Info Fields -->
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Name</label>
+                                            <input 
+                                                type="text" 
+                                                class="form-control" 
+                                                name="name" 
+                                                readonly 
+                                                value="{{Admin.name}}" 
+                                                placeholder="Name"
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Email</label>
+                                            <input 
+                                                type="email" 
+                                                class="form-control" 
+                                                name="email" 
+                                                readonly 
+                                                value="{{Admin.email}}" 
+                                                placeholder="Email"
+                                            >
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Phone</label>
+                                            <input 
+                                                type="text" 
+                                                class="form-control" 
+                                                readonly 
+                                                value="{{Admin.country_id.code}} - {{Admin.phone}}" 
+                                                placeholder="Phone Number"
+                                            >
+                                        </div>
+                                    </div>
+                                    {{!-- <div class="col-md-3">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Country</label>
+                                            <input 
+                                                type="text" 
+                                                class="form-control" 
+                                                readonly 
+                                                value="{{User.country_id.name}}" 
+                                                placeholder="Country"
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Address</label>
+                                            <textarea 
+                                                class="form-control" 
+                                                readonly 
+                                                rows="1"
+                                            >{{User.address.address}}</textarea>
+                                        </div>
+                                    </div> --}}
+                                </div>
+                            </div>
+
+                            <!-- Booked Services Tab -->
+                            {{!-- <div class="tab-pane" id="idProofs">
+                                <table id="example1" class="table table-bordered table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>Category</th>
+                                            <th>Status</th>
+                                            <th>Provider Name</th>
+                                            <th>Provider Phone</th>
+                                            <th>Booking Date</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {{#each bookings}}
+                                        <tr>
+                                            <td>{{this.categoryId.name}}</td>
+                                            <td>{{this.status}}</td>
+                                            <td>{{this.serviceProviderId.name}}</td>
+                                            <td>{{this.serviceProviderId.phone}}</td>
+                                            <td>{{formatDate this.date.date "YYYY-MM-DD"}}</td>
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div> --}}
+                    </div>
+                </div><!-- /.card -->
+            </div>
+        </div>
+    </div>
+</section>
+{{>footer}}
+
+<script>
+    // Fetch subcategories based on selected category
+    function subCategory() {
+        const category = document.getElementById('category').value;
+        const subcategoryDropdown = document.getElementById('subcategory');
+        subcategoryDropdown.innerHTML = '<option value="" disabled selected>Select User Sub-Category</option>';
+
+        fetch(`${window.location.origin}/api/city/subcategories/${category}`)
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(subcategory => {
+                    const option = document.createElement('option');
+                    option.value = subcategory.name;
+                    option.textContent = subcategory.name;
+                    subcategoryDropdown.appendChild(option);
+                });
+            })
+            .catch(error => console.error('Error fetching subcategories:', error));
+    }
+
+    // Handle flavors for selected subcategory
+    function categories() {
+        const subcategory = document.getElementById('subcategory').value;
+        const selectedSubcategory = data1.find(item => item.name === subcategory);
+        const flavorDropdown = document.getElementById('flavor');
+
+        if (selectedSubcategory?.flavor === 'false') {
+            flavorDropdown.setAttribute('disabled', 'disabled');
+        } else {
+            flavorDropdown.removeAttribute('disabled');
+        }
+    }
+</script>
