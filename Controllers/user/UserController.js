@@ -89,7 +89,7 @@ module.exports = {
             return res.status(400).json({ errors: errors.array() });
         }
 
-        const { role, name, email, phone, password, country_id, fcm_token, icon } = req.body;
+        const { role, name, email, phone, password, country_id, fcm_token, icon, referralCode } = req.body;
 		console.log("Extracted fcm_token:", fcm_token);
 		console.log(req.body);
 
@@ -142,6 +142,7 @@ module.exports = {
                 status: 'Pending',
                 otp_status: 'Sent',
                 fcm_token,
+				referralCode
             });
 console.log(newUser);
             // Generate referral code
@@ -661,6 +662,34 @@ console.log(newUser);
 		} catch (error) {
 			console.error("Error fetching terms and conditions:", error);
 			return res.status(500).json({ message: "Internal Server Error" });
+		}
+	},
+
+	Profiletoggle : async (req, res) => {
+		try {
+			const token = req.headers.authorization?.split(' ')[1];
+			if (!token) {
+				return res.status(401).json({ message: "Authorization token is required" });
+			}
+	
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = decoded.id;
+	
+			const user = await User.findById(userId);
+			if (!user) {
+				return res.status(404).json({ message: "User not found" });
+			}
+	
+			const updatedRole = user.role === "user" ? "service_provider" : "user";
+			user.role = updatedRole;
+			await user.save();
+	
+			res.status(200).json({
+				message: `Role successfully updated to ${updatedRole}`,
+				role: updatedRole,
+			});
+		} catch (error) {
+			res.status(500).json({ message: "Internal server error", error: error.message });
 		}
 	}
 

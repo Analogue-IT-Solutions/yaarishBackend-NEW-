@@ -35,7 +35,7 @@ const UserSchema = new mongoose.Schema({
             date: { type: Date, default: Date.now },
         },
     ],
-    referralCode: { type: String, unique: true }, 
+    referralCode: { type: String, unique: true, required: false }, 
     referredBy: { type: String },
     referralUsed: { type: Boolean, default: false },
 
@@ -85,6 +85,16 @@ const UserSchema = new mongoose.Schema({
 UserSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
+
+UserSchema.methods.toggleRole = async function () {
+    if (this.role === "admin") {
+        throw new Error("Admin role cannot be toggled.");
+    }
+    this.role = this.role === "user" ? "service_provider" : "user";
+    await this.save();
+    return this.role;
+};
+
 
 UserSchema.pre("save", function (next) {
     if (this.isNew) {

@@ -26,6 +26,7 @@ router.post('/verify-login', UserControllers.verify_login_otp);
 router.post('/create-password', UserControllers.create_password);
 router.post('/forget-password', UserControllers.forget_password);
 router.post('/reset-password', UserControllers.reset_password);
+router.patch('/toggle-role', UserControllers.Profiletoggle);
 router.post('/logout', UserControllers.logout);
 
 router.put('/verify-otp', auth, UserControllers.verify_otp);
