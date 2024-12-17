@@ -14,6 +14,7 @@ const CurrencyController = require('../Controllers/user/currencyController');
 const BannerController = require('../Controllers/user/bannerController');
 // const RefferalController = require('../Controllers/user/referalControllers');
 const { verifyServiceProviderDocs, allowProfileSwitch } = require('../middleware/ProfileMiddleware');
+const NotificationController = require("../Controllers/user/NotificationsController");
 
 
 
@@ -139,7 +140,7 @@ router.post('/payu/failure', auth, SubscriptionController.paymentfailure);
 
 // terms and conditions
 router.get('/settings', UserControllers.getTermsAndConditions);
-
+router.get('/notifications',auth, NotificationController.getNotifications);
 // //referral
 // router.post("/use-referral", auth,RefferalController.useReferralCode);
 

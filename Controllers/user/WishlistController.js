@@ -226,90 +226,98 @@ module.exports = {
             if (!Array.isArray(wishlistIds) || wishlistIds.length === 0) {
                 return res.status(400).json({ success: false, message: 'Wishlist IDs must be an array and cannot be empty' });
             }
+            
             const payuConfig = {
-				merchantKey: '8606337',
-				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
-				authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
-			};
+                merchantKey: '8606337',
+                salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
+                authUrl: 'https://test.payu.in/_payment', 
+            };
     
-            const txnId = `Txn${new Date().getTime()}`;  // Generate txnId once
-            const wishlistData = [];
-            let orderId = null;
+            const txnId = `Txn${new Date().getTime()}`;  
+            const orderId = `Order${new Date().getTime()}`; // Generate a single orderId once
+            let totalAmount = 0;
+            let combinedServiceNames = []; // Array to hold all service names
+            let paymentGatewayData = null;
+            let userDetails = null;
     
-            // Iterate over each wishlistId and generate payment details
+            // Loop through each wishlistId
             for (const wishlistId of wishlistIds) {
                 const wishlist = await Wishlist.findById(wishlistId)
                     .populate('serviceId', 'name')
                     .populate('userId', 'email phone name');
     
                 if (!wishlist) {
-                    wishlistData.push({ wishlistId, message: 'Wishlist not found' });
-                    continue;
+                    continue; // Skip invalid wishlist IDs
                 }
     
-                // Safeguard against missing values
-                const totalAmount = wishlist.TotalAmount || '0';
-                const serviceName = wishlist.serviceId?.map(service => service.name).join(', ') || 'Unknown Service';
-                const userId = wishlist.userId?._id?.toString() || 'N/A';
-                const userEmail = wishlist.userId?.email || 'Unknown Email';
-                const userPhone = wishlist.userId?.phone ? String(wishlist.userId.phone) : 'Unknown Phone'; // Ensure phone is a string
-                const userName = wishlist.userId?.name || 'Unknown Name';
+                // Aggregate total amount
+                totalAmount += parseFloat(wishlist.TotalAmount || '0');
     
-                // Generate unique orderId for the payment (only once for the first wishlistId)
-                if (!orderId) {
-                    orderId = `Order${new Date().getTime()}`;
+                // Collect all service names
+                const serviceNames = wishlist.serviceId
+                    ? wishlist.serviceId.map(service => service.name).join(', ')
+                    : 'Unknown Service';
+                combinedServiceNames.push(serviceNames);
+    
+                // Save user details (from first valid wishlist)
+                if (!userDetails) {
+                    userDetails = {
+                        userId: wishlist.userId?._id?.toString() || 'N/A',
+                        userEmail: wishlist.userId?.email || 'Unknown Email',
+                        userPhone: wishlist.userId?.phone ? String(wishlist.userId.phone) : 'Unknown Phone', 
+                        userName: wishlist.userId?.name || 'Unknown Name',
+                    };
                 }
-    
-                // Construct hashString for PayU
-                const hashString = `${payuConfig.merchantKey}|${wishlistId}|${totalAmount}|Booking for ${serviceName}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
-                const hash = crypto.createHash('sha512').update(hashString).digest('hex');
-    
-                const payUData = {
-                    Key: payuConfig.merchantKey,
-                    txnid: txnId,  
-                    amount: totalAmount,
-                    productinfo: `Booking for ${serviceName}`,
-                    firstname: userName,
-                    email: userEmail,
-                    phone: userPhone, 
-                    surl: `${baseUrl}/payment/success`,
-                    furl: `${baseUrl}/payment/failure`,
-                    hash: hash,
-                    service_provider: "payu_paisa" 
-                };
-    
-                wishlistData.push({
-                    wishlistId,
-                    message: 'Payment initiation data generated.',
-                    paymentGatewayData: payUData
-                });
             }
-            
+    
+            if (!userDetails || combinedServiceNames.length === 0) {
+                return res.status(400).json({ success: false, message: 'No valid wishlist IDs found' });
+            }
+    
+            // Create hash for PayU
+            const uniqueServiceNames = [...new Set(combinedServiceNames)].join(', '); // Remove duplicates and combine
+            const hashString = `${payuConfig.merchantKey}|${txnId}|${totalAmount}|Booking for ${uniqueServiceNames}|${userDetails.userId}|${userDetails.userEmail}|||||||||||${payuConfig.salt}`;
+            const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+    
+            paymentGatewayData = {
+                Key: payuConfig.merchantKey,
+                txnid: txnId,
+                amount: totalAmount.toFixed(2), // Ensure consistent format
+                productinfo: `Booking for ${uniqueServiceNames}`,
+                firstname: userDetails.userName,
+                email: userDetails.userEmail,
+                phone: userDetails.userPhone,
+                surl: `${baseUrl}/payment/success`,
+                furl: `${baseUrl}/payment/failure`,
+                hash: hash,
+                service_provider: "payu_paisa"
+            };
     
             return res.status(200).json({
                 success: true,
                 message: 'Order created and payment initiated',
-                orderId: orderId,  // Same orderId for all wishlists
-                paymentGatewayData: wishlistData.map(data => data.paymentGatewayData)  // Include payment details for each wishlistId
+                orderId: orderId,
+                paymentGatewayData: paymentGatewayData
             });
         } catch (error) {
             console.error('Error initiating payment:', error);
             return res.status(500).json({ success: false, message: 'Error initiating payment', error });
         }
-    },
+    }
+    
+    ,
 
     handlePaymentSuccess: async (req, res) => {
         try {
             const { status, txnid, amount, hash } = req.body;
 
-            // Find the booking using transaction ID
             const wishlist = await Wishlist.findById(txnid);
             if (!wishlist) {
                 return res.status(404).json({ message: 'Wishlist not found' });
             }
 
 
-            // Validate the hash
+            
             const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
 
@@ -317,7 +325,6 @@ module.exports = {
                 return res.status(400).json({ message: 'Hash mismatch' });
             }
 
-            // Update booking status
             if (status === 'success') {
                 wishlist.paymentStatus = 'accepted';
                 wishlist.status = 'accepted';
@@ -340,14 +347,11 @@ module.exports = {
         try {
             const { status, txnid, amount, hash } = req.body;
 
-            // Find the booking using transaction ID
             const wishlist = await Wishlist.findById(txnid);
             if (!wishlist) {
                 return res.status(404).json({ message: 'Wishlist not found' });
             }
 
-
-            // Validate the hash
             const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
 
@@ -355,7 +359,6 @@ module.exports = {
                 return res.status(400).json({ message: 'Hash mismatch' });
             }
 
-            // Update booking status
             if (status === 'failure') {
                 wishlist.paymentStatus = 'failed';
                 wishlist.status = 'declined';

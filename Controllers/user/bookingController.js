@@ -1,5 +1,6 @@
 const Booking = require('../../Models/booking');
 const Settings = require('../../Models/settings');
+const sendWelcomeNotification = require('../../middleware/fireBaseMiddleware');
 const SelectedCategory = require('../../Models/selectedCategory');
 const jwt = require("jsonwebtoken");
 const BookingDate = require('../../Models/date.Model');
@@ -92,6 +93,7 @@ module.exports = {
                 bookingDate = await newDate.save();
             }
 
+           
             const booking = await Booking.create({
                 userId: new mongoose.Types.ObjectId(userId),
                 serviceId: parsedServiceIds.map(id => new mongoose.Types.ObjectId(id)),
@@ -131,6 +133,24 @@ module.exports = {
             }
 
             const booking = await Booking.findById(bookingId).populate('userId').populate('date');
+            const user = await User.findById(booking.userId);
+
+            if (userdata && userdata.fcm_token.length > 0) {
+                const notificationMessage = `You have a Booking request for ${booking.servicename} on ${booking.date} at ${booking.time}.`;
+                const additionalData = { 
+                    type: 'booking_request',
+                    bookingId: booking._id 
+                };
+                for (const token of userdata.fcm_token) {
+                    await notification.sendWelcomeNotification(
+                        token,
+                        ` ${serviceProvider.name}`,
+                        notificationMessage,
+                        additionalData
+                    );
+                }
+            }
+
 
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found.' });
@@ -375,6 +395,20 @@ module.exports = {
 
 
             booking.status = 'canceled';
+
+            if (serviceProvider && serviceProvider.fcm_token && user.fcm_token.length > 0) {
+                const notificationMessage = `You are invited to ${booking.status} on ${booking.date} at ${booking.time}.`;
+                const additionalData = { name: serviceProvider ? serviceProvider.name : 'serviceProvider' };
+    
+                for (const token of user.fcm_token) {
+                    await notification.sendWelcomeNotification(
+                        token,
+                        `Service Accepted from ${serviceProvider ? serviceProvider.name : 'Service Provider'}`,
+                        notificationMessage,
+                        additionalData
+                    );
+                }
+            }
             await booking.save();
 
             return res.status(200).json({
@@ -656,9 +690,9 @@ module.exports = {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
 
-            if (booking.serviceProviderId && booking.serviceProviderId.toString() !== loggedInUserId) {
-                return res.status(403).json({ message: 'Unauthorized to modify this booking.' });
-            }
+            // if (booking.serviceProviderId && booking.serviceProviderId.toString() !== loggedInUserId) {
+            //     return res.status(403).json({ message: 'Unauthorized to modify this booking.' });
+            // }
 
             const serviceProvider = await User.findById(loggedInUserId);
             if (!serviceProvider) {
@@ -674,6 +708,22 @@ module.exports = {
                 await serviceProvider.save();
             }
 
+            const user = await User.findById(booking.userId);
+            if (user && user.fcm_token.length > 0) {
+                const notificationMessage = `Your Booking for ${booking.servicename} on ${booking.date} at ${booking.time}.`;
+                const additionalData = { name: serviceProvider.name };
+
+                for (const token of user.fcm_token) {
+                    await notification.sendWelcomeNotification(
+                        token,
+                        `Service Accepted from ${serviceProvider.name}`,
+                        notificationMessage,
+                        additionalData
+                    );
+                }
+            }
+        
+
             await booking.save();
 
             return res.status(200).json({
@@ -685,7 +735,7 @@ module.exports = {
             return res.status(500).json({ message: 'Server error', error: error.message });
         }
     },
-
+ 
     getAcceptedBookings: async (req, res) => {
         try {
             const token = req.headers.authorization.split(' ')[1];
@@ -801,6 +851,21 @@ module.exports = {
 
 
             booking.status = 'declined';
+
+            const user = await User.findById(booking.userId);
+            if (user && user.fcm_token.length > 0) {
+                const notificationMessage = `Your Booking for ${booking.servicename} on ${booking.date} at ${booking.time}.`;
+                const additionalData = { name: serviceProvider.name };
+
+                for (const token of user.fcm_token) {
+                    await notification.sendWelcomeNotification(
+                        token,
+                        `Service Accepted from ${serviceProvider.name}`,
+                        notificationMessage,
+                        additionalData
+                    );
+                }
+            }
             await booking.save();
 
             return res.status(200).json({
@@ -1086,7 +1151,31 @@ module.exports = {
             }
 
             booking.status = 'completed';
-            console.log(booking)
+            // console.log(booking)
+
+            const serviceProvider = await User.findById(booking.serviceProviderId);
+            const user = await User.findById(booking.userId);
+
+            if (user && user.fcm_token && user.fcm_token.length > 0) {
+                const notificationMessage = `Your service request has been completed. Service was provided by ${serviceProvider ? serviceProvider.name : 'the service provider'} on ${booking.date} at ${booking.time}.`;
+    
+                const additionalData = {
+                    serviceProviderName: serviceProvider ? serviceProvider.name : 'Service Provider',
+                    bookingDate: booking.date,
+                    bookingTime: booking.time
+                };
+    
+                for (const token of user.fcm_token) {
+                    await notification.sendWelcomeNotification(
+                        token,
+                        `Service Completed by ${serviceProvider ? serviceProvider.name : 'Service Provider'}`,
+                        notificationMessage,
+                        additionalData
+                    );
+                }
+            }
+        
+
             await booking.save();
 
             return res.status(200).json({

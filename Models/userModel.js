@@ -60,6 +60,11 @@ const UserSchema = new mongoose.Schema({
         type: String,
         default: false
     },
+
+    selectServices: { type: Boolean, default: false },
+    selectLocation: { type: Boolean, default: false },
+    selectSubscription: { type: Boolean, default: false },
+    proofVerification: { type: Boolean, default: false },
     services: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Service'

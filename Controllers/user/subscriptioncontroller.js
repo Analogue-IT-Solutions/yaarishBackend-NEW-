@@ -134,72 +134,102 @@ module.exports = {
 
 	getSubscriptionById: async (req, res) => {
 		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const serviceProviderId = decoded.id;
-			const { id } = req.params;
+    const token = req.headers.authorization.split(' ')[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    const serviceProviderId = decoded.id;
+    const { id } = req.params;
 
-			const subscription = await Subscription.findById(id);
-			if (!subscription) {
-				return res.status(404).json({ message: 'Subscription not found' });
-			}
-			const subscriptionPrice = parseFloat(subscription.price);
-			const serviceProvider = await User.findById(serviceProviderId);
-			if (!serviceProvider) {
-				return res.status(404).json({ message: 'Service provider not found' });
-			}
-			const referralCode = serviceProvider.referralCode;
-			if (referralCode) {
-				const referredUser = await User.findOne({ referralCode: referralCode });
-				if (referredUser) {
-					// Get referalAmount from Settings model
-					const settings = await Settings.findOne(); // You can add conditions to find specific settings if needed
-					const referralBonus = settings ? settings.referalAmount : 0;
+    const subscription = await Subscription.findById(id);
+    if (!subscription) {
+      return res.status(404).json({ message: 'Subscription not found' });
+    }
 
-					if (referralBonus > 0) {
-						referredUser.wallet += referralBonus;
-						await referredUser.save();
-						console.log(`Referral bonus of ${referralBonus} added to wallet of ${referredUser._id}`);
-					}
-				} else {
-					console.log('No user found with the given referral code');
-				}
-			}
+    const serviceProvider = await User.findById(serviceProviderId);
+    if (!serviceProvider) {
+      return res.status(404).json({ message: 'Service provider not found' });
+    }
 
-			serviceProvider.subscribed = true;
-			await serviceProvider.save();
-			return res.status(200).json({
-				message: 'Subscription purchased successfully',
-			});
-		} catch (error) {
-			return res.status(500).json({ message: 'Error processing subscription', error: error.message });
+    serviceProvider.subscribed = true;
+    await serviceProvider.save();
+
+    return res.status(200).json({
+      message: 'Subscription Retrived',
+	  subscriptionDetails: subscription,
+    });
+  } catch (error) {
+    return res.status(500).json({ message: 'Error processing subscription', error: error.message });
+  }
+},
+	
+viewWallet: async (req, res) => {
+	try {
+	  // Get the authorization token from request headers
+	  const token = req.headers.authorization?.split(' ')[1];
+	  if (!token) {
+		return res.status(401).json({ message: "Authorization token is missing" });
+	  }
+  
+	  // Verify the token and extract user ID
+	  const user = jwt.verify(token, process.env.JWT_SECRET);
+	  const userId = user.id;
+  
+	  // Find user by ID
+	  const userdata = await User.findById(userId);
+	  if (!userdata) {
+		return res.status(404).json({ message: "User not found" });
+	  }
+  
+	  // Example paymentSuccess logic, this should be set elsewhere in the flow
+	  const paymentSuccess = true; // Example value
+	  const paymentAmount = 100; // Example payment amount
+	  const subscriptionId = "12345"; // Example subscription ID
+  
+	  // Find referrer by referral code (assuming userdata has referralCode field)
+	  const referrer = await User.findOne({ referralCode: userdata.referralCode });
+  
+	  if (paymentSuccess) {
+		// Credit the referrer's wallet (if referral exists)
+		if (referrer) {
+		  referrer.wallet += paymentAmount; // Credit the referrer's wallet
+		  referrer.walletTransactions.push({
+			amount: paymentAmount,
+			type: "credit",
+			description: `Referral bonus for referral code ${userdata.referralCode}`,
+			date: Date.now(),
+		  });
+		  await referrer.save(); // Save referrer data
 		}
-	},
-	viewWallet: async (req, res) => {
-		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-
-			const user = await User.findById(userId);
-
-			if (!user) {
-				return res.status(404).json({ message: 'User not found' });
-			}
-
-			return res.status(200).json({
-				walletBalance: user.wallet,
-				transactions: user.walletTransactions,
-			});
-		} catch (error) {
-			return res.status(500).json({ message: 'Error fetching wallet data', error: error.message });
-		}
-	},
+  
+		// Debit the service provider's wallet (the user making the payment)
+		userdata.wallet -= paymentAmount; // Debit the user's wallet for payment
+		userdata.walletTransactions.push({
+		  amount: paymentAmount,
+		  type: "debit",
+		  description: `Subscription payment for subscription ID ${subscriptionId}`,
+		  date: Date.now(),
+		});
+		await userdata.save(); // Save user data
+	  }
+  
+	  // Send the wallet information with transactions (including referral bonuses)
+	  res.status(200).json({
+		wallet: {
+		  balance: userdata.wallet,
+		  walletTransactions: userdata.walletTransactions, // Include the transactions array
+		},
+	  });
+	} catch (error) {
+	  console.error(error);
+	  res.status(500).json({ message: "Internal server error" });
+	}
+  }
+  
+  ,
 
 	initiatePayment: async (req, res) => {
 		try {
 			const baseUrl = `${req.protocol}://${req.get('host')}`;
-			const { subscriptionId } = req.body;
+			const { subscriptionId, referralCode } = req.body;
 
 			// Extract and verify the token
 			const token = req.headers.authorization?.split(' ')[1];
@@ -310,11 +340,21 @@ module.exports = {
 			};
 			const currency = currencyMapping[code] || { code: 'USD', symbol: '$' };
 
+			let referrer = null;
+			if (referralCode) {
+				referrer = await User.findOne({ referralCode });
+				if (!referrer) {
+					return res.status(400).json({ message: "Invalid referral code" });
+				}
+			}
+
 			// Fetch subscription data
 			const subscription = await Subscription.findById(subscriptionId);
 			if (!subscription) {
 				return res.status(404).json({ message: "Subscription not found" });
 			}
+
+			
 
 			const payuConfig = {
 				merchantKey: '8606337',
@@ -323,6 +363,33 @@ module.exports = {
 			};
 
 			const amount = subscription.price;
+
+			const paymentAmount = 100; // You would get the actual amount from the subscription service
+			const paymentSuccess = true; // Assuming the payment was successful
+	
+			if (paymentSuccess) {
+				// Credit the referrer's wallet (if referral exists)
+				if (referrer) {
+					referrer.wallet += paymentAmount; // Credit the referrer's wallet
+					referrer.walletTransactions.push({
+						amount: paymentAmount,
+						type: "credit",
+						description: `Referral bonus for referral code ${userdata.referralCode}`,
+						date: Date.now()
+					});
+					await referrer.save(); // Save referrer data
+				}
+	
+				// Debit the service provider's wallet (the user making the payment)
+				userdata.wallet -= paymentAmount; // Debit the user's wallet for payment
+				userdata.walletTransactions.push({
+					amount: paymentAmount,
+					type: "debit",
+					description: `Subscription payment for subscription ID ${subscriptionId}`,
+					date: Date.now()
+				});
+				await userdata.save();
+			}
 			const txnId = `Txn${new Date().getTime()}`;
 
 			// Create an order in the database
@@ -351,7 +418,7 @@ module.exports = {
 				furl: `${baseUrl}/payu/failure`,
 				hash,
 				production: '1', 
-				currency: currency.code, 
+				currency: currency.code
 			};
 
 			// Return payment initiation details

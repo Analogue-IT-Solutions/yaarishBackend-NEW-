@@ -11,8 +11,8 @@ const notificationSchema = new mongoose.Schema({
     },
     image: {
         type: String,
-        required: true
-    }
+        required: false
+    }, additionalData: { type: Object, required: false }
 }, {
     timestamps: true
 });

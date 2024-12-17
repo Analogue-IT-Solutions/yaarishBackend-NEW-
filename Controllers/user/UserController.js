@@ -665,7 +665,7 @@ console.log(newUser);
 		}
 	},
 
-	Profiletoggle : async (req, res) => {
+	Profiletoggle: async (req, res) => {
 		try {
 			const token = req.headers.authorization?.split(' ')[1];
 			if (!token) {
@@ -679,7 +679,32 @@ console.log(newUser);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
+			
+			if (
+				user.role === "user" &&
+				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
+			) {
+				return res.status(400).json({
+					message: "Complete all onboarding steps before switching roles",
+					
+				});
+			}
+
+			const { confirmSwitch } = req.body;
+			if (confirmSwitch === undefined) {
+				return res.status(400).json({
+					message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
+				});
+			}
 	
+			if (!confirmSwitch) {
+				return res.status(200).json({
+					message: "Role switch canceled by user.",
+					role: user.role,
+				});
+			}
+	
+			
 			const updatedRole = user.role === "user" ? "service_provider" : "user";
 			user.role = updatedRole;
 			await user.save();
@@ -692,5 +717,16 @@ console.log(newUser);
 			res.status(500).json({ message: "Internal server error", error: error.message });
 		}
 	}
+
+
+	
+	
+
+	//// steps: {
+					// 	selectServices: user.selectServices,
+					// 	selectLocation: user.selectLocation,
+					// 	selectSubscription: user.selectSubscription,
+					// 	proofVerification: user.proofVerification,
+					// },
 
 };
