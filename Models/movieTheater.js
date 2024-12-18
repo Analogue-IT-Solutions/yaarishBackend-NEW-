@@ -1,5 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
+const { Bank_Details } = require("../Controllers/user/MovieTheaterController");
 
 const movieTheaterSchema = new mongoose.Schema({
     name: { type: String, required: true },
@@ -74,6 +75,7 @@ const movieTheaterSchema = new mongoose.Schema({
         required: false
     },
    Movie_Details : { type: Boolean, required: true, default: false },
+   Bank_Details : { type: Boolean, required: true, default: false },
 
     status: { type: String, required: false, default: 'Active' },
 });
