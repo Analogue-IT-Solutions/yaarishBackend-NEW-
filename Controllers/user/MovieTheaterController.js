@@ -63,10 +63,10 @@ module.exports = {
     movie_Details: async (req, res) => {
         try {
             const defaultLogoUrl = 'https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/category/1732710930443.png';
-        let logoUrl = defaultLogoUrl;  
-        if (req.file) {
-            logoUrl = await this.uploadFile(req.file, 'test-bucket-jonnas', 'logos');
-        }
+            let logoUrl = defaultLogoUrl;
+            if (req.file) {
+                logoUrl = await this.uploadFile(req.file, 'test-bucket-jonnas', 'logos');
+            }
 
             const movieDetails = new MovieDetails({
                 theaterName: req.body.theaterName,
@@ -75,8 +75,8 @@ module.exports = {
                 Address: req.body.Address,
                 Screens: req.body.Screens,
                 theaterLogo: logoUrl,
-                Movie_Details: req.body.Movie_Details || false,
-                status: req.body.status || 'Active' 
+                Movie_Details: req.body.Movie_Details || true,
+                status: req.body.status || 'Active'
             });
             await movieDetails.save();
             res.status(201).json({
@@ -92,30 +92,33 @@ module.exports = {
         }
     },
 
-    bank_Details : async (req, res) => {
-        const bankDetails = new BankDetails({
-            bankName: req.body.theaterName,
-            accountNumber: req.body.Location,
-            Area: req.body.Area,
-            Address: req.body.Address,
-            Screens: req.body.Screens,
-            theaterLogo: logoUrl,
-            Movie_Details: req.body.Movie_Details || false,
-            status: req.body.status || 'Active' 
-        });
-        await bankDetails.save();
-        res.status(201).json({
-            message: 'Movie details created successfully!',
-            bankDetails
-        });
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({
-            message: 'Failed to create movie details.',
-            error: error.message
-        });
+    bank_Details: async (req, res) => {
+        try {
+            const bankDetails = new BankDetails({
+                bankName: req.body.bankName,
+                accountNumber: req.body.accountNumber,
+                accountType: req.body.accountType,
+                Branch: req.body.Branch,
+                IFSC_code: req.body.IFSC_code,
+                Bank_Details: req.body.Bank_Details || true,
+                status: req.body.status || 'Active'
+            });
+
+            await bankDetails.save();
+
+            res.status(201).json({
+                message: 'Bank details created successfully!',
+                bankDetails
+            });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({
+                message: 'Failed to create bank details.',
+                error: error.message
+            });
+        }
+
     }
-}
-
-
 };
+
+
