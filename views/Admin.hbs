@@ -58,9 +58,9 @@
                         data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
                         <i class="fa-solid fa-edit"></i>
                       </a>
-                     <a href="/admin/Admin/{{this._id}}" class="btn btn-md btn-info m-1">
-                          <i class="fa-solid fa-eye"></i>
-                        </a>
+                      <a href="/admin/Admin/{{this._id}}" class="btn btn-md btn-info m-1">
+                        <i class="fa-solid fa-eye"></i>
+                      </a>
                       {{!-- <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                         data-bs-target="#deleteModal" class="btn btn-md btn-danger m-1">
                         <i class="fa-solid fa-trash"></i>
@@ -79,7 +79,7 @@
 </div>
 
 <!-- Add Modal -->
-<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+{{!-- <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
@@ -99,25 +99,6 @@
           <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
             example@domain.com).</small>
         </div>
-
-        <script>
-          function validateEmail(input) {
-
-            input.value = input.value.toLowerCase();
-
-
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-            const errorElement = document.getElementById('emailError');
-
-
-            if (!emailRegex.test(input.value)) {
-              errorElement.style.display = 'block';
-            } else {
-              errorElement.style.display = 'none';
-            }
-          }
-        </script>
-
         <div class="modal-body">
           <label for="phone">Mobile</label>
           <div class="input-group">
@@ -125,34 +106,6 @@
               value="{{User.phone}}" required maxlength="10" pattern="[0-9]{10}">
           </div>
         </div>
-
-        <script>
-
-          var input = document.querySelector("#phone");
-          var iti = window.intlTelInput(input, {
-            initialCountry: "auto",
-            separateDialCode: true,
-            preferredCountries: ['us', 'gb', 'ca'],
-          });
-
-
-          input.addEventListener("input", function (e) {
-            this.value = this.value.replace(/[^0-9]/g, '');
-            if (this.value.length > 10) {
-              this.value = this.value.slice(0, 10);
-            }
-          });
-
-
-          document.querySelector("form").addEventListener("submit", function (e) {
-            if (!input.value.match(/^\d{10}$/)) {
-              e.preventDefault();
-              alert("Please enter a valid 10-digit mobile number.");
-            }
-          });
-        </script>
-
-
         <div class="modal-body">
           <label for="">Password</label>
           <div class="input-group">
@@ -179,29 +132,6 @@
             </button>
           </div>
         </div>
-
-
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
-
-        <script>
-          function togglePasswordVisibility(fieldId, button) {
-            const field = document.getElementById(fieldId);
-            const icon = button.querySelector('i');
-
-            if (field.type === 'password') {
-              field.type = 'text';
-              icon.classList.remove('fa-eye');
-              icon.classList.add('fa-eye-slash');
-            } else {
-              field.type = 'password';
-              icon.classList.remove('fa-eye-slash');
-              icon.classList.add('fa-eye');
-            }
-          }
-        </script>
-
-
-
         <div class="modal-footer">
           <button type="submit" class="btn btn-success">Add Admin
           </button>
@@ -209,7 +139,89 @@
       </form>
     </div>
   </div>
+</div> --}}
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="addModalLabel" style="color: black; font-weight: bold; font-size: 40px;">Add Admin
+        </h5>
+      </div>
+      <form action="/admin/store-Admin" method="post" enctype="multipart/form-data" onsubmit="changeButtonState()">
+        <div class="modal-body">
+          <label for="">Name</label>
+          <input type="text" class="form-control" name="name" placeholder="First Name" required maxlength="30"
+            minlength="3">
+        </div>
+        <div class="modal-body">
+          <label for="email">Email</label>
+          <input type="text" class="form-control" name="email" id="email" placeholder="Email" required maxlength="50"
+            oninput="validateEmail(this)">
+          <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
+            example@domain.com).</small>
+        </div>
+        <div class="modal-body">
+          <label for="phone">Mobile</label>
+          <div class="input-group">
+            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
+              value="{{User.phone}}" required maxlength="10" pattern="[0-9]{10}">
+          </div>
+        </div>
+        {{!-- <div class="modal-body">
+          <label for="">Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" name="password" placeholder="Enter Password here" required
+              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,10}$"
+              title="Password must be 8-10 characters long, include at least one uppercase letter, one lowercase letter, one number, and one special character."
+              id="password">
+            <button type="button" class="btn btn-outline-secondary"
+              onclick="togglePasswordVisibility('password', this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div> --}}
+        <div class="modal-body">
+          <label for="">Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" name="password" placeholder="Enter Password here" required
+              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,14}$"
+              title="Password must be 8-14 characters long, include at least one uppercase letter, one lowercase letter, one number, and one special character."
+              id="password">
+            <button type="button" class="btn btn-outline-secondary"
+              onclick="togglePasswordVisibility('password', this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="modal-body">
+          <label for="">Confirm Password</label>
+          <div class="input-group">
+            <input type="password" class="form-control" name="confirmPassword" placeholder="Enter Password here"
+              required id="confirmPassword">
+            <button type="button" class="btn btn-outline-secondary"
+              onclick="togglePasswordVisibility('confirmPassword', this)">
+              <i class="fas fa-eye"></i>
+            </button>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success" id="submitButton">Add Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
 </div>
+
+<script>
+  // Function to change button state when the form is submitted
+  function changeButtonState() {
+    var submitButton = document.getElementById('submitButton');
+    submitButton.textContent = 'Adding...';  // Change the text to 'Adding...'
+    submitButton.disabled = true;  // Disable the button so it can't be clicked again
+  }
+</script>
+
 
 <!-- Update Modal -->
 <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
@@ -266,9 +278,9 @@
             preferredCountries: ['us', 'gb', 'ca'],
           });
 
-          
+
           input.addEventListener("input", function () {
-            
+
             this.value = this.value.replace(/[^0-9]/g, '');
             if (this.value.length > 10) {
               this.value = this.value.slice(0, 10);
@@ -309,6 +321,62 @@
 </div>
 
 </body>
+
+
+<script>
+
+  var input = document.querySelector("#phone");
+  var iti = window.intlTelInput(input, {
+    initialCountry: "auto",
+    separateDialCode: true,
+    preferredCountries: ['us', 'gb', 'ca'],
+  });
+
+
+  input.addEventListener("input", function (e) {
+    this.value = this.value.replace(/[^0-9]/g, '');
+    if (this.value.length > 10) {
+      this.value = this.value.slice(0, 10);
+    }
+  });
+</script>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+
+<script>
+  function togglePasswordVisibility(fieldId, button) {
+    const field = document.getElementById(fieldId);
+    const icon = button.querySelector('i');
+
+    if (field.type === 'password') {
+      field.type = 'text';
+      icon.classList.remove('fa-eye');
+      icon.classList.add('fa-eye-slash');
+    } else {
+      field.type = 'password';
+      icon.classList.remove('fa-eye-slash');
+      icon.classList.add('fa-eye');
+    }
+  }
+</script>
+
+<script>
+  function validateEmail(input) {
+
+    input.value = input.value.toLowerCase();
+
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
+    const errorElement = document.getElementById('emailError');
+
+
+    if (!emailRegex.test(input.value)) {
+      errorElement.style.display = 'block';
+    } else {
+      errorElement.style.display = 'none';
+    }
+  }
+</script>
 
 <script>
   $(document).ready(function () {
