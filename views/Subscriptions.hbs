@@ -61,19 +61,16 @@
                                         <td>{{this.status}}</td>
                                         <td>
                                             <div class="d-flex justify-content-center">
-                                                <!-- View Button -->
-                                                <a href="/admin/subscriptions/{{this._id}}"
-                                                    class="btn btn-md btn-info m-1">
-                                                    <i class="fa-solid fa-eye"></i>
-                                                </a>
-
-                                                <!-- Edit Button -->
                                                 <a href="javascript:void(0);" data-bs-toggle="modal"
                                                     data-bs-target="#updateModal" class="btn btn-md btn-warning m-1"
                                                     data-id="{{this._id}}" data-name="{{this.name}}"
                                                     data-days="{{this.days}}" data-price="{{this.price}}"
                                                     data-discount="{{this.discount}}" data-status="{{this.status}}">
                                                     <i class="fa-solid fa-edit"></i>
+                                                </a>
+                                                <a href="/admin/subscriptions/{{this._id}}"
+                                                    class="btn btn-md btn-info m-1">
+                                                    <i class="fa-solid fa-eye"></i>
                                                 </a>
                                             </div>
                                         </td>
@@ -89,6 +86,7 @@
         </div>
     </div>
 </div>
+{{!-- add --}}
 <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -96,7 +94,7 @@
                 <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Subscription</h5>
             </div>
             <form action="/admin/store-subscription" method="post" enctype="multipart/form-data"
-                onsubmit="return validateFile()">
+                id="addSubscriptionForm" onsubmit="return validateFile()">
                 <div class="modal-body">
                     <label for="">Subscription Name</label>
                     <input type="text" class="form-control" name="name" placeholder="Subscription Name" required
@@ -114,6 +112,7 @@
                     <input type="number" class="form-control" name="price" placeholder="Subscription Price" required
                         oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
                 </div>
+
                 <div class="modal-body">
                     <label for="">Discount(%)</label>
                     <input type="number" class="form-control" name="discount" placeholder="Subscription Discount"
@@ -123,22 +122,34 @@
                 <div class="modal-body">
                     <label for="">Status</label>
                     <select name="Status" class="form-control">
-                        <option value="Active" selected>
-                            Active</option>
-                        <option value="Inactive">
-                            Inactive</option>
+                        <option value="Active" selected>Active</option>
+                        <option value="Inactive">Inactive</option>
                     </select>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success"
-                        style="background-color: rgb(0, 0, 0); color:white">Add
-                        Subscription
+                    <button type="submit" class="btn btn-success" style="background-color: rgb(0, 0, 0); color:white"
+                        id="addButton">
+                        Add Subscription
                     </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+<script>
+    document.getElementById('addSubscriptionForm').addEventListener('submit', function (event) {
+        // Get the button element
+        var button = document.getElementById('addButton');
+
+        // Change the button text to 'Adding...'
+        button.innerHTML = 'Adding...';
+
+        // Disable the button to prevent multiple clicks
+        button.disabled = true;
+    });
+</script>
+
 <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

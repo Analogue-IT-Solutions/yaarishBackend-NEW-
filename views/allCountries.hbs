@@ -58,12 +58,6 @@
                                         <td>{{this.status}}</td>
                                         <td>
                                             <div class="eye d-flex justify-content-center">
-                                                <div class="eye">
-                                                    <a href="/admin/view-country/{{this._id}}"
-                                                        class="btn btn-md btn-info m-1">
-                                                        <i class="fas fa-eye"></i>
-                                                    </a>
-                                                </div>
                                                 <a href="javascript:void(0);" data-bs-toggle="modal"
                                                     data-bs-target="#updateModal" class="btn btn-md btn-warning m-1"
                                                     data-id="{{this._id}}" data-name="{{this.name}}"
@@ -72,6 +66,12 @@
                                                     data-planpicture="{{this.planPicture}}" --}}>
                                                     <i class="fa-solid fa-edit"></i>
                                                 </a>
+                                                <div class="eye">
+                                                    <a href="/admin/view-country/{{this._id}}"
+                                                        class="btn btn-md btn-info m-1">
+                                                        <i class="fas fa-eye"></i>
+                                                    </a>
+                                                </div>
                                                 {{!-- <a href="javascript:void(0);" data-bs-toggle="modal"
                                                     data-id="{{this._id}}" data-bs-target="#deleteModal"
                                                     class="btn btn-md btn-danger m-1">
@@ -90,38 +90,32 @@
         </div>
     </div>
 </div>
+{{!-- add country --}}
 <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Country</h5>
             </div>
-            <form action="/admin/store-country" method="post" enctype="multipart/form-data"
-                onsubmit="return validateFile()">
+            <form id="addCountryForm" action="/admin/store-country" method="post" enctype="multipart/form-data"
+                onsubmit="return handleFormSubmit()">
                 <div class="modal-body">
                     <label for="">Country Name</label>
                     <input type="text" class="form-control" name="name" placeholder="Country Name" required>
                 </div>
                 <div class="modal-body">
                     <label for="">Country Code</label>
-                    <input type="number" class="form-control" name="code" placeholder="Country code" required>
+                    <input type="number" class="form-control" name="code" minlength="1" maxlength="5"
+                        placeholder="Country code" required>
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
-                    <input type="file" class="form-control" name="countryPicture" placeholder="file" required>
+                    <input type="file" class="form-control" name="countryPicture" placeholder="file"
+                        accept=".jpg, .jpeg, .png" required>
                     <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
-                    {{!-- <div>
-                        <label for="">Status</label>
-                        <select name="Status" class="form-control">
-                            <option value="Active" selected>
-                                Active</option>
-                            <option value="Inactive">
-                                Inactive</option>
-                        </select>
-                    </div> --}}
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success"
+                    <button type="submit" id="submitBtn" class="btn btn-success"
                         style="background-color: rgb(0, 0, 0); color:white">Add Country
                     </button>
                 </div>
@@ -129,7 +123,8 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+{{!-- updarte --}}
+{{!-- <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -146,7 +141,8 @@
                 </div>
                 <div class="modal-body">
                     <label for="">Icon</label>
-                    <input type="file" class="form-control" name="countryPicture" placeholder="Country code">
+                    <input type="file" class="form-control" name="countryPicture" accept=".jpg, .img, .jpeg, .png"
+                        placeholder="Country code">
                 </div>
                 <div class="modal-body">
                     <label for="status">Status</label>
@@ -165,7 +161,55 @@
             </form>
         </div>
     </div>
+</div> --}}
+<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color: black; font-weight: bold;">Update country</h3>
+            </div>
+            <form action="/admin/updateplan/{{this._id}}" method="post" enctype="multipart/form-data"
+                onsubmit="updateButtonClicked()">
+                <div class="modal-body">
+                    <label for="Country Name">Country Name</label><br>
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Country Name">
+                </div>
+                <div class="modal-body">
+                    <label for="">Country Code</label>
+                    <input type="text" class="form-control code" minlength="1" maxlength="5" name="code">
+                </div>
+                <div class="modal-body">
+                    <label for="">Icon</label>
+                    <input type="file" class="form-control" name="countryPicture" accept=".jpg, .img, .jpeg, .png"
+                        placeholder="Country code">
+                </div>
+                <div class="modal-body">
+                    <label for="status">Status</label>
+                    <select name="status" class="form-control status" value="1">
+                        <option value="Active">Active</option>
+                        <option value="In-Active">Inactive</option>
+                    </select>
+                </div>
+                <div class="modal-body">
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success" id="updateButton"
+                        style="background-color: rgb(0, 0, 0); color:white">Update Country</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+
+<script>
+    function updateButtonClicked() {
+        var button = document.getElementById('updateButton');
+        button.disabled = true;  // Disable the button
+        button.innerHTML = 'Updating...';  // Change text to 'Updating...'
+    }
+</script>
+
+{{!-- dleete --}}
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModal" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -186,6 +230,31 @@
                 "paging": true,
             });
         }
+    });
+</script>
+<!--data should erase-->
+<script>
+    $(document).ready(function () {
+        // When the modal is hidden, clear the form fields
+        $('#addModal').on('hidden.bs.modal', function () {
+            // Reset the form data
+            $('#addCountryForm')[0].reset();
+        });
+    });
+</script>
+
+{{!-- buton hide --}}
+<script>
+    function handleFormSubmit() {
+        var submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = "Adding...";
+        return true;
+    }
+    $('#addModal').on('hidden.bs.modal', function () {
+        var submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = "Add Country";
     });
 </script>
 {{!-- update modal --}}

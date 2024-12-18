@@ -3,7 +3,7 @@
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
         <div class="card mt-2" style="border-left: 2px solid black;">
-             {{!-- <div class="alert-success">{{success}}</div>
+            {{!-- <div class="alert-success">{{success}}</div>
             <div class="alert-danger">{{error}}</div> --}}
             <div class="card-header" style="background-color:white; color:black;">
                 <h4><b>Banners</b></h4>
@@ -27,7 +27,7 @@
                                         <th class="sorting" tabindex="0" aria-controls="example1">Banner</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">Code</th>--}}
 
-                                        <th class="sorting" tabindex="0" aria-controls="example1">status</th> 
+                                        <th class="sorting" tabindex="0" aria-controls="example1">status</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                         {{!-- <th class="sorting" tabindex="0" aria-controls="example1">code</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">code</th> --}}
@@ -39,7 +39,7 @@
                                         <td>{{inc @index}}</td>
                                         <td><img src="{{this.bannerPicture}}" alt="Banner"
                                                 style="max-width: 200px; height: auto;"></td>
-                                                <td>{{this.status}}</td>
+                                        <td>{{this.status}}</td>
                                         <td>
 
                                             <div class="eye d-flex justify-content-center">
@@ -70,7 +70,7 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+{{!-- <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -79,7 +79,8 @@
             <form action="/admin/add-banner" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="bannerPicture">Banner</label>
-                    <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image"  accept=".jpg, .jpeg, .png">
+                    <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image"
+                        accept=".jpg, .img, .jpeg, .png">
                     <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                 </div>
                 <div class="modal-footer">
@@ -89,9 +90,43 @@
 
         </div>
     </div>
+</div> --}}
+<div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Banner</h5>
+            </div>
+            <form action="/admin/add-banner" method="post" enctype="multipart/form-data" id="addBannerForm">
+                <div class="modal-body">
+                    <label for="bannerPicture">Banner</label>
+                    <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image"
+                        accept=".jpg, .img, .jpeg, .png">
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success" id="addButton">Add</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+
+<script>
+    document.getElementById('addBannerForm').addEventListener('submit', function (event) {
+        // Get the button element
+        var button = document.getElementById('addButton');
+
+        // Change the button text to 'Adding...'
+        button.innerHTML = 'Adding...';
+
+        // Disable the button to prevent multiple clicks
+        button.disabled = true;
+    });
+</script>
+
 <!-- Update Modal -->
-<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+{{!-- <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -100,9 +135,9 @@
             <form action="/admin/update-banner/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="bannerPicture">Banner</label>
-                    <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image">
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
-
+                    <input type="file" class="form-control" name="bannerPicture" accept=".jpg, .img, .jpeg, .png"
+                        placeholder="Upload new banner image">
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small><br><br>
                     <label for="status">Status</label>
                     <select name="status" class="form-control">
                         <option value="Active">Active</option>
@@ -115,7 +150,48 @@
             </form>
         </div>
     </div>
+</div> --}}
+
+<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 style="color: black; font-weight: bold;">Update Banner</h3>
+            </div>
+            <form action="/admin/update-banner/{{this._id}}" method="post" enctype="multipart/form-data"
+                id="updateBannerForm">
+                <div class="modal-body">
+                    <label for="bannerPicture">Banner</label>
+                    <input type="file" class="form-control" name="bannerPicture" accept=".jpg, .img, .jpeg, .png"
+                        placeholder="Upload new banner image">
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small><br><br>
+                    <label for="status">Status</label>
+                    <select name="status" class="form-control">
+                        <option value="Active">Active</option>
+                        <option value="In-Active">Inactive</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success" id="updateButton">Update</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
+
+<script>
+    document.getElementById('updateBannerForm').addEventListener('submit', function (event) {
+        // Get the button element
+        var button = document.getElementById('updateButton');
+
+        // Change the button text to 'Updating...'
+        button.innerHTML = 'Updating...';
+
+        // Disable the button to prevent multiple clicks
+        button.disabled = true;
+    });
+</script>
+
 
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
@@ -144,24 +220,24 @@
 {{!-- update modal --}}
 
 <script>
-  $(document).ready(function () {
-   
-    $('#updateModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget); 
-        var modal = $(this);
+    $(document).ready(function () {
 
-       
-        var bannerId = button.data('id');
-        var bannerPicture = button.data('bannerPicture');
-        var status = button.data('status');
-        
-        
-        modal.find('form').attr('action', '/admin/update-banner/' + bannerId);
+        $('#updateModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var modal = $(this);
 
-        modal.find('input[name="bannerPicture"]').val(bannerPicture);
-        modal.find('select[name="status"]').val(status);
+
+            var bannerId = button.data('id');
+            var bannerPicture = button.data('bannerPicture');
+            var status = button.data('status');
+
+
+            modal.find('form').attr('action', '/admin/update-banner/' + bannerId);
+
+            modal.find('input[name="bannerPicture"]').val(bannerPicture);
+            modal.find('select[name="status"]').val(status);
+        });
     });
-});
 
 </script>
 
