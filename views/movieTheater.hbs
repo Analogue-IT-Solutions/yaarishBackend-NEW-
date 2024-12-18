@@ -13,7 +13,7 @@
     width: 470px;
   }
 </style>
-<title>Movie Theater</title> 
+<title>Movie Theater</title>
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
     <div class="card mt-2" style="border-left: 2px solid black;">
@@ -39,6 +39,7 @@
                     <th>S.No</th>
                     <th>Name</th>
                     <th>Email</th>
+                    <th>Executive</th>
                     <th>Mobile</th>
                     <th>Status</th>
                     <th>Action</th>
@@ -58,10 +59,10 @@
                         data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
                         <i class="fa-solid fa-edit"></i>
                       </a>
-                      {{!-- <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
+                      <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                         data-bs-target="#deleteModal" class="btn btn-md btn-danger m-1">
                         <i class="fa-solid fa-trash"></i>
-                      </a> --}}
+                      </a>
                     </td>
                   </tr>
                   {{/each}}
@@ -80,7 +81,8 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header">
-        <h5 class="modal-title" id="addModalLabel" style="color: black; font-weight: bold; font-size: 40px;">Add Movie Theater
+        <h5 class="modal-title" id="addModalLabel" style="color: black; font-weight: bold; font-size: 40px;">Add Movie
+          Theater
         </h5>
       </div>
       <form action="/admin/storeMovie" method="post" enctype="multipart/form-data">
@@ -134,7 +136,7 @@
           });
         </script>
 
-        <div class="modal-body">
+        {{!-- <div class="modal-body">
           <label for="">Password</label>
           <div class="input-group">
             <input type="password" class="form-control" name="password" placeholder="Enter Password here" required
@@ -179,10 +181,15 @@
               icon.classList.add('fa-eye');
             }
           }
-        </script>
-
-
-
+        </script> --}}
+        <div class="modal-body">
+          <label for="executiveName">Executive Name</label>
+          <select name="Executive" id="executiveName" class="form-control">
+            {{#each executives}}
+            <option value="{{this._id}}">{{this.name}}</option>
+            {{/each}}
+          </select>
+        </div>
         <div class="modal-footer">
           <button type="submit" class="btn btn-success">Add Movie Theater
           </button>
