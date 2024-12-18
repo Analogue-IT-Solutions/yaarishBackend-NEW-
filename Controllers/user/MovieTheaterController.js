@@ -1,9 +1,9 @@
 const MovieTheater = require('../../Models/movieTheater');
 const uploadFile = require('../../middleware/awsMiddleware');
 module.exports = {
-    movie_Details : async (req, res) => {
+    movie_Details: async (req, res) => {
         try {
-            const { name, Location, Area, Address, Screens, theaterLogo} = req.body;
+            const { name, Location, Area, Address, Screens, theaterLogo } = req.body;
             if (!name || !Location || !Area || !Address || !Screens) {
                 return res.status(400).json({
                     success: false,
@@ -30,7 +30,43 @@ module.exports = {
                 Address,
                 Screens: Number(Screens),
                 theaterLogo: theaterLogoURL,
-                Movie_Details: true 
+                Movie_Details: true
+            });
+            await newMovieTheater.save();
+            res.status(201).json({
+                success: true,
+                message: "Movie theater details saved successfully.",
+                data: newMovieTheater
+            });
+        } catch (error) {
+            console.error("Error saving movie theater details:", error);
+            res.status(500).json({
+                success: false,
+                message: "An error occurred while saving movie theater details.",
+                error: error.message
+            });
+        }
+    },
+
+    Bank_Details: async (req, res) => {
+        try {
+            const { name, Location, Area, Address, Screens } = req.body;
+            if (!name || !Location || !Area || !Address || !Screens) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Please provide all required fields."
+                });
+            }
+
+            const Bank_Details = Boolean(name && Location && Area && Address && Screens && theaterLogoURL);
+            const newMovieTheater = new MovieTheater({
+                name,
+                Location,
+                Area,
+                Address,
+                Screens: Number(Screens),
+                theaterLogo: theaterLogoURL,
+                Bank_Details: true
             });
             await newMovieTheater.save();
             res.status(201).json({
