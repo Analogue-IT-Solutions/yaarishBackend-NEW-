@@ -32,14 +32,14 @@ module.exports = {
         try {
             const { title, message, image } = req.body;
     
-           
-            if (!title || !message) {
-                return res.status(400).json({ message: 'Title and Message are required' });
-            }
+            
+            // if (!title || !message) {
+            //     return res.status(400).json({ message: 'Title and Message are required' });
+            // }
     
             let imageUrl = null;
     
-            
+           
             if (image) {
                 const uploadedImageUrl = await uploadFile(image, 'test-bucket-jonnas', 'notifications');
                 if (!uploadedImageUrl) {
@@ -48,32 +48,41 @@ module.exports = {
                 imageUrl = uploadedImageUrl;
             }
     
-    
-            const users = await User.find({ fcm_token: { $ne: [] } }); 
+            
+            const users = await User.find({ fcm_token: { $ne: [] } });
             for (let i = 0; i < users.length; i++) {
                 const user = users[i];
-                const fcmTokens = user.fcm_token; 
+                const fcmTokens = user.fcm_token;
     
                 for (let j = 0; j < fcmTokens.length; j++) {
                     const fcmToken = fcmTokens[j];
     
                     if (!fcmToken) {
-                        continue; 
+                        continue;
                     }
     
-                    
-                    const additionalData = { type : 'admin' };
+                    const additionalData = { type: 'admin' };
     
                     
                     await sendWelcomeNotification(
-                        fcmToken, 
-                        title, 
-                        message, 
-                        imageUrl, 
-                        additionalData 
+                        fcmToken,
+                        title,
+                        message,
+                        imageUrl,
+                        additionalData
                     );
                 }
             }
+    
+            
+            const newNotification = new Notification({
+                Title: title, 
+                Text: message, 
+                image: imageUrl, 
+                additionalData: { type: 'admin' } 
+            });
+    
+            await newNotification.save();
     
             req.flash('success', 'Notification sent');
             res.redirect('/admin/notifications');

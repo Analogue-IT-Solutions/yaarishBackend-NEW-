@@ -8,6 +8,8 @@ const SubscriptionController = require('../../Controllers/AdminControllers/Admin
 const settingsController = require('../../Controllers/AdminControllers/Admin/ContentController');
 const BannerController = require('../../Controllers/AdminControllers/Admin/bannerController');
 const NotificationController = require('../../Controllers/AdminControllers/Admin/NotificationController');
+const executiveController = require('../../Controllers/AdminControllers/Admin/executiveController');
+const movieTheaterController = require('../../Controllers/AdminControllers/Admin/movieTheaterController');
 
 adminRouter.get("/dashboard", adminController.dashBoard);
 adminRouter.get("/update-profile", adminController.update_profile);
@@ -23,10 +25,15 @@ adminRouter.get('/User', adminController.User);
 adminRouter.get('/User/:id', adminController.oneUser);
 adminRouter.get('/ServiceProvider', adminController.service_provider);
 adminRouter.get('/ServiceProvider/:id', adminController.oneServiceProvider);
-adminRouter.get('/movieTheater', adminController.movie_theater);
-adminRouter.post('/storeMovie', adminController.storeMovieTheater)
-adminRouter.post('/update-movie/:id', adminController.updateMovieTheater);
-adminRouter.get('/delete-movie/:id', adminController.deleteMovieTheater);
+adminRouter.get('/executive',executiveController.executive);
+adminRouter.post('/add-executive', executiveController.addExecutive);
+adminRouter.post('/update-executive/:id', executiveController.updateExecutive);
+adminRouter.get('/delete-executive/:id', executiveController.deleteExecutive);
+
+adminRouter.get('/movieTheater', movieTheaterController.movie_theater);
+adminRouter.post('/storeMovie', movieTheaterController.storeMovieTheater);
+adminRouter.post('/update-movie/:id', movieTheaterController.updateMovieTheater);
+adminRouter.get('/delete-movie/:id', movieTheaterController.deleteMovieTheater);
 adminRouter.post("/update-admin/:id", adminController.updateAdmin);
 adminRouter.get("/delete-admin/:id", adminController.deleteAdmin);
 adminRouter.post("/updateprofile/:id", adminController.update_profile);

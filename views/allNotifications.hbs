@@ -99,6 +99,13 @@
         margin-top: 10px;
     }
 </style>
+{{!-- {{#if success}}
+<p class="alert alert-success">{{success}}</p>
+{{/if}}
+
+{{#if error}}
+<p class="alert alert-danger">{{error}}</p>
+{{/if}} --}}
 
 <div class="row p-2" style="margin: 0px !important;">
     <div class="col-md-12">
@@ -131,13 +138,7 @@
                 </form>
 
                 <!-- Display success or error messages -->
-                {{#if success}}
-                <p class="alert alert-success">{{success}}</p>
-                {{/if}}
 
-                {{#if error}}
-                <p class="alert alert-danger">{{error}}</p>
-                {{/if}}
 
                 <!-- Display all notifications -->
                 <div class="notifications-list mt-4">

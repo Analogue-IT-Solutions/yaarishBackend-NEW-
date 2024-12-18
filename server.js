@@ -119,6 +119,7 @@ hbs.registerHelper("convertPrice", function (value) {
   if (value.length < 4) {
     return value;
   }
+  
   if (value.length == 4) {
     return parseInt(value) / 1000 + ' K';
   }
