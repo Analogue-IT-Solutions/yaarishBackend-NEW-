@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../Models/userModel');
+const MovieTheater = require('../Models/movieTheater');
 
 
 const auth = async (req, res, next) => {
@@ -23,15 +24,25 @@ const auth = async (req, res, next) => {
         }
 
         const decodedId = decoded.id;
-        const role = decoded.role; 
+        const role = decoded.role;
+        const movieTheaterId = decoded.movieTheaterId; 
+        if (role !== 'movieTheater') {
+            return res.status(403).json({ message: "Access denied, invalid role" });
+        } 
 
         const userExists = await User.findById(decodedId);
         if (!userExists) {
             return res.status(401).json({ message: "User not found" });
         }
 
+        const movieTheaterExists = await MovieTheater.findById(movieTheaterId);
+        if (!movieTheaterExists) {
+            return res.status(404).json({ message: "Movie theater not found" });
+        }
+
         req.userId = decodedId;
         req.role = role;
+        req.movieTheaterId = movieTheaterId;
 
         next();
     } catch (error) {

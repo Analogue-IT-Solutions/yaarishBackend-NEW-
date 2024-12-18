@@ -1,86 +1,121 @@
 const MovieTheater = require('../../Models/movieTheater');
-const uploadFile = require('../../middleware/awsMiddleware');
+const MovieDetails = require('../../Models/movieDetails');
+const BankDetails = require('../../Models/BankDetails.js');
+const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
+const jwt = require("jsonwebtoken");
+const { generateToken } = require('../../middleware/authMiddleware');
+const bcrypt = require("bcryptjs");
+
 module.exports = {
-    movie_Details: async (req, res) => {
+
+
+    login: async (req, res) => {
         try {
-            const { name, Location, Area, Address, Screens, theaterLogo } = req.body;
-            if (!name || !Location || !Area || !Address || !Screens) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Please provide all required fields."
-                });
-            }
-            let theaterLogoURL = '';
-            if (req.file) {
-                const bucketName = 'test-bucket-jonnas';
-                const folderName = 'theater-logos';
-                theaterLogoURL = await uploadFile(req.file, bucketName, folderName);
-            } else {
-                return res.status(400).json({
-                    success: false,
-                    message: "Theater logo file is required."
-                });
+            const { name, password, fcm_token } = req.body;
+
+            if (!name || !password) {
+                return res.status(400).json({ message: "Email and password are required." });
             }
 
-            const Movie_Details = Boolean(name && Location && Area && Address && Screens && theaterLogoURL);
-            const newMovieTheater = new MovieTheater({
-                name,
-                Location,
-                Area,
-                Address,
-                Screens: Number(Screens),
-                theaterLogo: theaterLogoURL,
-                Movie_Details: true
-            });
-            await newMovieTheater.save();
-            res.status(201).json({
-                success: true,
-                message: "Movie theater details saved successfully.",
-                data: newMovieTheater
+            const movie = await MovieTheater.findOne();
+            if (!userExists) {
+                return res.status(404).json({ message: "User not found." });
+            }
+
+            if (fcm_token) {
+                if (Array.isArray(fcm_token)) {
+                    userExists.fcm_token = fcm_token;
+                } else {
+                    userExists.fcm_token = [...(userExists.fcm_token || []), fcm_token];
+                }
+                await userExists.save();
+            }
+
+            const secretKey = process.env.JWT_SECRET;
+            if (!secretKey) {
+                throw new Error('JWT secret key is not defined');
+            }
+
+            const token = jwt.sign(
+                {
+                    id: movie._id,
+                    movieTheaterId: movie._id,
+                    email: movie.email,
+                    activeRole: movie.role
+                },
+                secretKey,
+                { expiresIn: '60d' }
+            );
+
+            return res.status(200).json({
+                message: "Login successful",
+                user: {
+                    id: userExists._id,
+                    token
+                },
             });
         } catch (error) {
-            console.error("Error saving movie theater details:", error);
+            console.error("Error during login:", error.message);
+            return res.status(500).json({ message: "Server error", error: error.message });
+        }
+    },
+
+    movie_Details: async (req, res) => {
+        try {
+            const defaultLogoUrl = 'https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/category/1732710930443.png';
+        let logoUrl = defaultLogoUrl;  
+        if (req.file) {
+            logoUrl = await this.uploadFile(req.file, 'test-bucket-jonnas', 'logos');
+        }
+
+            const movieDetails = new MovieDetails({
+                theaterName: req.body.theaterName,
+                Location: req.body.Location,
+                Area: req.body.Area,
+                Address: req.body.Address,
+                Screens: req.body.Screens,
+                theaterLogo: logoUrl,
+                Movie_Details: req.body.Movie_Details || false,
+                status: req.body.status || 'Active' 
+            });
+            await movieDetails.save();
+            res.status(201).json({
+                message: 'Movie details created successfully!',
+                movieDetails
+            });
+        } catch (error) {
+            console.error(error);
             res.status(500).json({
-                success: false,
-                message: "An error occurred while saving movie theater details.",
+                message: 'Failed to create movie details.',
                 error: error.message
             });
         }
     },
 
-    Bank_Details: async (req, res) => {
-        try {
-            const { name, Location, Area, Address, Screens } = req.body;
-            if (!name || !Location || !Area || !Address || !Screens) {
-                return res.status(400).json({
-                    success: false,
-                    message: "Please provide all required fields."
-                });
-            }
-
-            const Bank_Details = Boolean(name && Location && Area && Address && Screens && theaterLogoURL);
-            const newMovieTheater = new MovieTheater({
-                name,
-                Location,
-                Area,
-                Address,
-                Screens: Number(Screens),
-                theaterLogo: theaterLogoURL,
-                Bank_Details: true
-            });
-            await newMovieTheater.save();
-            res.status(201).json({
-                success: true,
-                message: "Movie theater details saved successfully.",
-                data: newMovieTheater
-            });
-        } catch (error) {
-            console.error("Error saving movie theater details:", error);
-            res.status(500).json({
-                success: false,
-                message: "An error occurred while saving movie theater details.",
-                error: error.message
-            });
-        }
+    bank_Details : async (req, res) => {
+        const bankDetails = new BankDetails({
+            bankName: req.body.theaterName,
+            accountNumber: req.body.Location,
+            Area: req.body.Area,
+            Address: req.body.Address,
+            Screens: req.body.Screens,
+            theaterLogo: logoUrl,
+            Movie_Details: req.body.Movie_Details || false,
+            status: req.body.status || 'Active' 
+        });
+        await bankDetails.save();
+        res.status(201).json({
+            message: 'Movie details created successfully!',
+            bankDetails
+        });
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({
+            message: 'Failed to create movie details.',
+            error: error.message
+        });
     }
 }
+
+
+};
