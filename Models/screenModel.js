@@ -1,14 +1,9 @@
 const mongoose = require("mongoose");
 
 const screenSchema = new mongoose.Schema({
-  screenName: {
+  screenNumber: {
     type: String,
     required: true,
-  },
-  screenNumber: {
-    type: Number,
-    required: true,
-    // unique: true,  // Uncomment if screenNumber needs to be unique
   },
   // resolution: {
   //   type: String,
