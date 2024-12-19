@@ -1,32 +1,49 @@
 const Screen = require('../../Models/screenModel');
 
 module.exports = {
-    AddScreen : async (req, res) => {
+    AddScreen: async (req, res) => {
         try {
-          const Screens = new Screen({
-            screenNumber : req.body.screenNumber
-            
-          });
-          await Screens.save();
 
-          res.status(201).json({
-            meesage: 'screens created successfully',
-            Screens
-          });
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const movieTheaterId = decoded.id;
+
+            const screen = await Screen.findById(movieTheaterId);
+            if (!screen) {
+                return res.status(404).json({ message: "User not found" });
+            }
+            const Screens = new Screen({
+                screenNumber: req.body.screenNumber
+
+            });
+            await Screens.save();
+
+            res.status(201).json({
+                meesage: 'screens created successfully',
+                Screens
+            });
 
 
-        }catch (error) {
+        } catch (error) {
             console.error(error);
             res.status(500).json({
                 message: 'Failed to create Screens',
-                error : error.message
+                error: error.message
             });
         }
-      },
+    },
 
-      getScreens: async (req, res) => {
+    getScreens: async (req, res) => {
         try {
-            const allScreens = await Screen.find(); 
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const movieTheaterId = decoded.id;
+
+            const screen = await Screen.findById(movieTheaterId);
+            if (!screen) {
+                return res.status(404).json({ message: "User not found" });
+            }
+            const allScreens = await Screen.find();
             return res.status(200).json({
                 success: true,
                 message: 'Screens retrieved successfully.',

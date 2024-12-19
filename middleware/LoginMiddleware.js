@@ -1,6 +1,8 @@
 
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const { v4: uuidv4 } = require("uuid"); 
+
 
 
 const generateRandomPassword = async () => {
@@ -72,9 +74,68 @@ const sendMailCredentials = async (email, username, password) => {
     return true;
 };
 
+isGeneratedOtp = () => {
+    return Math.floor(1000 + Math.random() * 9000);
+}
+let otpStore = {}
+
+const sendOtp = async (req, res) => {
+    try {
+        const { email } = req.body;
+
+        const generatedOtp = isGeneratedOtp();
+        otpStore['otp'] = generatedOtp;
+        otpStore['email'] = email;
+        otpStore['time'] = Date.now();
+
+        let mailSent = false;
+        const transporter = nodemailer.createTransport({
+            service: "gmail",
+            auth: {
+                user: "yarishhh340@gmail.com",
+                pass: "rcmb xxzb lqmn uhpq"
+            }
+        });
+        const mailOptions = {
+            from: "yarishhh340@gmail.com",
+            to: email,
+            subject: "VERIFICATION MAIL",
+            html: `
+            <h2 style="color: #333;">OTP Verification</h2>
+            <p>Dear User,</p>
+            <p>Your one-time password (OTP) is:</p>
+            <p style="font-size: 24px; background-color: #ffffff; color: #000000; padding: 10px; border-radius: 5px; text-align: center;">
+                ${generatedOtp}
+            </p>
+            <p>Please, Don't share your OTP with anyone. It is valid for only 10 minutes.</p>
+            <p>Thank you for using EduConnect.</p>
+            <p>Best regards,</p>
+            <p><strong>The EduConnect Team</strong></p>
+            `
+        };
+        try {
+            await transporter.sendMail(mailOptions);
+            mailSent = true;
+        } catch (error) {
+            console.log(error);
+            mailSent = false;
+        }
+        if (!mailSent) {
+            return res.status(429).json({ message: "Failed to send otp" });
+        }
+    } catch (error) {
+        console.log(error);
+        return res.status(500).json({ message: "Internal server error" });
+    }
+};
+
+
+
 
 module.exports = {
     generateRandomPassword,
-    sendMailCredentials
+    sendMailCredentials,
+    sendOtp
+
 }
 

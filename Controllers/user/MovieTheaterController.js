@@ -1,7 +1,12 @@
 const MovieTheater = require('../../Models/movieTheater');
+const mongoose = require('mongoose');
 const MovieDetails = require('../../Models/movieDetails');
 const BankDetails = require('../../Models/BankDetails.js');
+const { body, validationResult } = require('express-validator');
+const otpStore = []
+const otpCache = new Map();
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
+const { sendOtp } = require('../../middleware/LoginMiddleware.js');
 const jwt = require("jsonwebtoken");
 const { generateToken } = require('../../middleware/authMiddleware');
 const bcrypt = require("bcryptjs");
@@ -60,8 +65,124 @@ module.exports = {
         }
     },
 
+    change_Password_otp : async (req, res) => {
+        try {
+            const { email } = req.body;
+            if (!email) {
+                return res.status(400).json({ message: "Email is required." });
+            }
+    
+            const userExists = await MovieTheater.findOne({ email });
+            if (!userExists) {
+                return res.status(404).json({ message: "User not found" });
+            }
+    
+            const otpSent = await sendOtp(req, res);
+            if (!otpSent) {
+                return res.status(429).json({ message: "otp sent" });
+            }
+    
+            const otpCache = {
+                otp: otpStore['otp'],
+                time: Date.now()
+            };
+            otpStore[email] = otpCache;
+    
+            return res.status(200).json({ message: "OTP sent successfully." });
+        } catch (error) {
+            console.error("Error during sending OTP:", error.message);
+            return res.status(500).json({ message: "Server error", error: error.message });
+        }
+    }
+    ,
+
+    verify_otp_movie: async (req, res) => {
+        try {
+
+            await body('otp')
+                .notEmpty().withMessage('OTP is required')
+                .run(req);
+
+            const errors = validationResult(req);
+            if (!errors.isEmpty()) {
+                return res.status(400).json({ errors: errors.array() });
+            }
+
+
+            if (!req.headers.authorization) {
+                return res.status(401).json({ error: 'Authorization header missing' });
+            }
+
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const movieTheaterId = decoded.id;
+
+            if (!mongoose.Types.ObjectId.isValid(movieTheaterId)) {
+                return res.status(400).json({ error: 'Invalid user ID' });
+            }
+
+
+            const Movie = await MovieTheater.findById(movieTheaterId);
+            if (!Movie) {
+                return res.status(404).json({ error: 'Movie not found' });
+            }
+            const otp = Movie.otp;
+
+            // if (!otp) {
+            //     return res.status(400).json({ error: 'OTP not found' });
+            // }
+            // if (otp !== req.body.otp) {
+            //     return res.status(400).json({ error: 'Invalid OTP' });
+            // }
+
+            // const { fcm_token } = req.body;
+            // if (fcm_token && Array.isArray(fcm_token)) {
+            //     user.fcm_token = fcm_token;
+            //     await user.save();
+            // } else if (fcm_token) {
+            //     user.fcm_token = [fcm_token];
+            //     await user.save();
+            // }
+            Movie.otp_status = 'Verified';
+            await Movie.save();
+
+            return res.status(200).json({
+                message: "OTP Verified",
+                userName: Movie.name,
+            });
+        } catch (error) {
+            return res.status(500).json({ error: 'Server error', message: error.message });
+        }
+    },
+
+    change_password: async (req, res) => {
+        try {
+            const { newPassword, re_enterNewPassword } = req.body;
+
+            if (!newPassword || !re_enterNewPassword) {
+                return res.status(400).json({ message: "Both password fields are required." });
+            }
+            if (newPassword !== re_enterNewPassword) {
+                return res.status(400).json({ message: "Passwords do not match." });
+            }
+
+            const movieTheaterId = req.movie.id;
+
+            const hashedPassword = await bcrypt.hash(newPassword, 10);
+
+            await MovieTheater.updateOne({ _id: movieTheaterId }, { password: hashedPassword });
+
+            return res.status(200).json({ message: "Password updated successfully." });
+        } catch (error) {
+            return res.status(500).json({ message: "An error occurred. Please try again later." });
+        }
+    },
+
+
+
     movie_Details: async (req, res) => {
         try {
+
             const defaultLogoUrl = 'https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/category/1732710930443.png';
             let logoUrl = defaultLogoUrl;
             if (req.file) {
