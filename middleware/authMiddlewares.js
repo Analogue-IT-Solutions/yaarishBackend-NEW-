@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 const User = require('../Models/userModel');
-const MovieTheater = require('../Models/movieTheater');
+
 
 
 const auth = async (req, res, next) => {
