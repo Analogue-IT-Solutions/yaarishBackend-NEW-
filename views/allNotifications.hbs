@@ -112,6 +112,17 @@
 {{#if error}}
 <p class="alert alert-danger">{{error}}</p>
 {{/if}}
+{{!-- <div class="notifications-list mt-4">
+    {{#each allNotifications}}
+    <div class="notification-item">
+        <h3>{{this.title}}</h3>
+        <p>{{this.message}}</p>
+        {{#if this.image}}
+        <img src="{{this.image}}" alt="Notification Image" class="notification-img">
+        {{/if}}
+    </div>
+    {{/each}}
+</div> --}}
 
 <div class="row p-2" style="margin: 0;">
     <div class="col-md-12">
@@ -124,18 +135,21 @@
                 <form action="/admin/add-notification" method="POST" enctype="multipart/form-data">
                     <div class="form-group">
                         <label for="title">Title</label>
-                        <input type="text" id="title" name="title" required class="form-control">
+                        <input type="text" id="title" name="title" minlength="1" maxlength="20" required
+                            class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="message">Message</label>
-                        <textarea id="message" name="message" required class="form-control"></textarea>
+                        <textarea id="message" name="message" minlength="10" maxlength="200" required
+                            class="form-control"></textarea>
                     </div>
                     <div class="form-group">
                         <label for="image">Image</label>
-                        <input type="file" id="image" name="image" class="form-control">
+                        <input type="file" id="image" name="image" accept=".jpg, .img, .jpeg, .png"
+                            class="form-control">
                     </div>
                     <div class="form-group text-center">
-                        <button type="submit">Add Notification</button>
+                        <button type="submit" style="background-color: black;">Add Notification</button>
                     </div>
                 </form>
 
@@ -149,17 +163,7 @@
                 {{/if}}
 
                 <!-- Display all notifications -->
-                <div class="notifications-list mt-4">
-                    {{#each allNotifications}}
-                    <div class="notification-item">
-                        <h3>{{this.title}}</h3>
-                        <p>{{this.message}}</p>
-                        {{#if this.image}}
-                        <img src="{{this.image}}" alt="Notification Image" class="notification-img">
-                        {{/if}}
-                    </div>
-                    {{/each}}
-                </div>
+
             </div>
         </div>
     </div>

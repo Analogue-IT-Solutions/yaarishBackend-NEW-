@@ -44,7 +44,6 @@ module.exports = {
                 .notEmpty().withMessage('Phone Number is required')
                 .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
                 .run(req);
-
             // await body('password')
             //     .notEmpty().withMessage('Password is required')
             //     .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long')
@@ -57,21 +56,16 @@ module.exports = {
                 req.flash('error', errors.array().map(err => err.msg).join(', '));
                 return res.redirect('/admin/movieTheater');
             }
-
             const { name, email, phone, Executive } = req.body;
-
             if (!name || !email || !phone || !Executive) {
                 req.flash('error', 'All fields are required');
                 return res.redirect('/admin/movieTheater');
             }
-
-
             const existingUser = await MovieTheater.findOne({ email });
             if (existingUser) {
                 req.flash('error', 'Movie theater admin with this email already exists');
                 return res.redirect('/admin/movieTheater');
             }
-
             const generatedPassword = await generateRandomPassword();
             const hashedPassword = await bcrypt.hash(generatedPassword, 10);
 
