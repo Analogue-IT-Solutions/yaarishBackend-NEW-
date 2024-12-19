@@ -1,10 +1,10 @@
 const mongoose = require("mongoose");
 
 const screenSchema = new mongoose.Schema({
-  screenNumber: {
+  screenNumber: [{
     type: String,
     required: true,
-  },
+  }],
   // resolution: {
   //   type: String,
   //   required: true,
