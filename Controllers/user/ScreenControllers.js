@@ -1,7 +1,7 @@
 const Screen = require('../../Models/screenModel');
 
 module.exports = {
-    createScreen : async (req, res) => {
+    AddScreen : async (req, res) => {
         try {
           const { screenNumber } = req.body;
           if (!screenNumber) {
