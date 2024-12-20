@@ -24,8 +24,8 @@ const authToken = async (req, res, next) => {
         const decodedId = decoded.id;
         const role = decoded.role; 
 
-        const userExists = await MovieTheater.findById(decodedId);
-        if (!userExists) {
+        const movie = await MovieTheater.findById(decodedId);
+        if (!movie) {
             return res.status(401).json({ message: "User not found" });
         }
 

@@ -5,6 +5,11 @@ const screenSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  movieTheaterId: {
+    type: mongoose.Schema.Types.ObjectId,
+    required: true,
+    ref: 'MovieTheater', // Reference to the movie theater collection
+  },
   // resolution: {
   //   type: String,
   //   required: true,

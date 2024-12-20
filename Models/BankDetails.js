@@ -1,4 +1,6 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+
 
 const bankDetailsSchema = new mongoose.Schema({
     bankName: {
@@ -26,10 +28,7 @@ const bankDetailsSchema = new mongoose.Schema({
         type: String,
         required: false
     },
-
-    Bank_Details : { type: Boolean, required: true, default: false },
 });
 
-const bankDetails = mongoose.model('bankDetails', bankDetailsSchema);
-
+const bankDetails = mongoose.model("bankDetails", bankDetailsSchema);
 module.exports = bankDetails;

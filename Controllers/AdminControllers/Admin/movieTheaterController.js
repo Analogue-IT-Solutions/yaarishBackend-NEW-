@@ -30,17 +30,17 @@ module.exports = {
 
     storeMovieTheater: async (req, res) => {
         try {
-            await body('name')
+            await body('Movie_theater_name')
                 .notEmpty().withMessage('Name is required')
                 .isLength({ min: 3 }).withMessage('Name must be at least 4 characters long')
                 .run(req);
 
-            await body('email')
+            await body('email_id')
                 .notEmpty().withMessage('Email is required')
                 .isEmail().withMessage('Valid email is required')
                 .run(req);
 
-            await body('phone')
+            await body('phone_number')
                 .notEmpty().withMessage('Phone Number is required')
                 .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
                 .run(req);
@@ -56,8 +56,8 @@ module.exports = {
                 req.flash('error', errors.array().map(err => err.msg).join(', '));
                 return res.redirect('/admin/movieTheater');
             }
-            const { name, email, phone, Executive } = req.body;
-            if (!name || !email || !phone || !Executive) {
+            const { Movie_theater_name, email_id, phone_number, Executive } = req.body;
+            if (!Movie_theater_name || !email_id || !phone_number || !Executive) {
                 req.flash('error', 'All fields are required');
                 return res.redirect('/admin/movieTheater');
             }
@@ -70,9 +70,9 @@ module.exports = {
             const hashedPassword = await bcrypt.hash(generatedPassword, 10);
 
             const newMovieTheater = new MovieTheater({
-                name,
-                email,
-                phone,
+                Movie_theater_name,
+                email_id,
+                phone_number,
                 password: hashedPassword,
                 role: 'movie_theater',
                 Executive,
@@ -80,7 +80,7 @@ module.exports = {
 
             await newMovieTheater.save();
 
-            await sendMailCredentials(email, name, generatedPassword);
+            await sendMailCredentials(email_id, Movie_theater_name, generatedPassword);
 
             req.flash('success', 'New admin added successfully');
             return res.redirect('/admin/movieTheater');

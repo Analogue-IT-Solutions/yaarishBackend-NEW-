@@ -23,18 +23,18 @@ module.exports = {
             }
 
             const movie = await MovieTheater.findOne();
-            if (!userExists) {
+            if (!movie) {
                 return res.status(404).json({ message: "User not found." });
             }
 
-            if (fcm_token) {
-                if (Array.isArray(fcm_token)) {
-                    userExists.fcm_token = fcm_token;
-                } else {
-                    userExists.fcm_token = [...(userExists.fcm_token || []), fcm_token];
-                }
-                await userExists.save();
-            }
+            // if (fcm_token) {
+            //     if (Array.isArray(fcm_token)) {
+            //         userExists.fcm_token = fcm_token;
+            //     } else {
+            //         userExists.fcm_token = [...(userExists.fcm_token || []), fcm_token];
+            //     }
+            //     await userExists.save();
+            // }
 
             const secretKey = process.env.JWT_SECRET;
             if (!secretKey) {
@@ -55,7 +55,7 @@ module.exports = {
             return res.status(200).json({
                 message: "Login successful",
                 user: {
-                    id: userExists._id,
+                    id: movie._id,
                     token
                 },
             });
@@ -224,22 +224,54 @@ module.exports = {
                 Bank_Details: req.body.Bank_Details || true,
                 status: req.body.status || 'Active'
             });
-
-            await bankDetails.save();
-
+            await bankDetails.save();   
             res.status(201).json({
                 message: 'Bank details created successfully!',
                 bankDetails
             });
         } catch (error) {
             console.error(error);
+    
             res.status(500).json({
                 message: 'Failed to create bank details.',
                 error: error.message
             });
         }
+    },
 
+    updateBankDetails : async (req, res) => {
+        try {
+            const bankDetails = await BankDetails.findById(req.params.id);
+    
+            if (!bankDetails) {
+                return res.status(404).json({
+                    message: 'Bank details not found.'
+                });
+            }
+    
+            if (req.body.bankName) bankDetails.bankName = req.body.bankName;
+            if (req.body.accountNumber) bankDetails.accountNumber = req.body.accountNumber;
+            if (req.body.accountType) bankDetails.accountType = req.body.accountType;
+            if (req.body.Branch) bankDetails.Branch = req.body.Branch;
+            if (req.body.IFSC_code) bankDetails.IFSC_code = req.body.IFSC_code;
+            if (req.body.Bank_Details !== undefined) bankDetails.Bank_Details = req.body.Bank_Details;
+            if (req.body.status) bankDetails.status = req.body.status;
+    
+            await bankDetails.save();
+    
+            res.status(200).json({
+                message: 'Bank details updated successfully!',
+                bankDetails
+            });
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({
+                message: 'Failed to update bank details.',
+                error: error.message
+            });
+        }
     }
+
 };
 
 
