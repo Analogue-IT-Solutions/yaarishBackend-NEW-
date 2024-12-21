@@ -45,125 +45,132 @@ module.exports = {
 
 
 	register: async (req, res) => {
-    try {
-		console.log(req.body);
-        // Validation steps/
-        await body('name')
-            .notEmpty().withMessage('Name is required')
-            .isLength({ min: 4 }).withMessage('Name must be at least 4 characters long')
-            .run(req);
+		try {
+			console.log(req.body);
+			// Validation steps/
+			await body('name')
+				.notEmpty().withMessage('Name is required')
+				.isLength({ min: 3, max: 20 }).withMessage('Name must be between 3 and 20 characters long')
+				.matches(/^[A-Za-z]+$/).withMessage('Name must contain only alphabets')
+				.run(req);
 
-        await body('email')
-            .notEmpty().withMessage('Email is required')
-            .isEmail().withMessage('Valid email is required')
-            .run(req);
+			await body('email')
+				.notEmpty().withMessage('Email is required')
+				.isEmail().withMessage('A valid email is required')
+				.isLength({ max: 254 }).withMessage('Email must not exceed 254 characters')
+				.matches(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
+				.withMessage('Invalid email format')
+				.run(req);
 
-        await body('phone')
-            .notEmpty().withMessage('Phone Number is required')
-            .matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
-            .run(req);
 
-        await body('role')
-            .notEmpty().withMessage('Role is required')
-            .isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, or admin')
-            .run(req);
+			await body('phone')
+				.notEmpty().withMessage('Phone number is required')
+				.isLength({ min: 10, max: 10 }).withMessage('Phone number must be exactly 10 digits')
+				.matches(/^[6-9]\d{9}$/).withMessage('Phone number must be a valid 10-digit Indian number starting with 6-9')
+				.run(req);
 
-        await body('country_id')
-            .optional({ checkFalsy: true })
-            .custom(async (value, { req }) => {
-                if (value && !mongoose.isValidObjectId(value)) {
-                    throw new Error('Invalid Country Id format');
-                }
 
-                const country = await Country.findById(value);
-                if (value && !country) {
-                    throw new Error('The specified Country Id does not exist');
-                }
+			await body('role')
+				.notEmpty().withMessage('Role is required')
+				.isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, or admin')
+				.run(req);
 
-                return true;
-            })
-            .run(req);
+			await body('country_id')
+				.optional({ checkFalsy: true })
+				.custom(async (value, { req }) => {
+					if (value && !mongoose.isValidObjectId(value)) {
+						throw new Error('Invalid Country Id format');
+					}
 
-        const errors = validationResult(req);
-        if (!errors.isEmpty()) {
-            return res.status(400).json({ errors: errors.array() });
-        }
+					const country = await Country.findById(value);
+					if (value && !country) {
+						throw new Error('The specified Country Id does not exist');
+					}
 
-        const { role, name, email, phone, password, country_id, fcm_token, icon, referralCode } = req.body;
-		console.log("Extracted fcm_token:", fcm_token);
-		// console.log(req.body);
+					return true;
+				})
+				.run(req);
 
-        const userExists = await User.findOne({ $or: [{ email }, { phone }] });
+			const errors = validationResult(req);
+			if (!errors.isEmpty()) {
+				return res.status(400).json({ errors: errors.array() });
+			}
 
-        if (userExists) {
-            // Check if the existing user has a different role
-            if (userExists.role !== 'service_provider' && role === 'service_provider') {
-                // Update the user role to service_provider
-                userExists.role = role;
-                userExists.fcm_token = fcm_token || userExists.fcm_token;
+			const { role, name, email, phone, password, country_id, fcm_token, icon, referralCode } = req.body;
+			console.log("Extracted fcm_token:", fcm_token);
+			// console.log(req.body);
 
-                await userExists.save();				 
-                const token = generateToken(userExists._id);
+			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
-                return res.status(200).json({
-                    message: "Service provider registered successfully",
-                    token,
-                    userId: userExists._id,
-                    country_id: userExists.country_id,
-                    fcm_token: userExists.fcm_token,
-                    referralCode: userExists.referralCode, 
-                });
-            } else {
-                return res.status(400).json({ message: "User already registered" });
-            }
-        } else {
-            // Proceed with the registration of a new user
-			// if (!fcm_token) {
-            //     return res.status(400).json({ message: "FCM Token is required" });
-            // }
+			if (userExists) {
+				// Check if the existing user has a different role
+				if (userExists.role !== 'service_provider' && role === 'service_provider') {
+					// Update the user role to service_provider
+					userExists.role = role;
+					userExists.fcm_token = fcm_token || userExists.fcm_token;
 
-			let hashedPassword = null;
-            if (password) {
-                hashedPassword = await bcrypt.hash(password, saltRounds);
-            }
+					await userExists.save();
+					const token = generateToken(userExists._id);
 
-            const otp = await sendOTP(phone);
-            const newUser = await User.create({
-                role,
-                name,
-                email,
-                phone,
-				 password: hashedPassword,
-                country_id,
-                icon,
-                otp,
-                status: 'Pending',
-                otp_status: 'Sent',
-                fcm_token,
-				referralCode
-            });
-console.log(newUser);
-            // Generate referral code
-            if (role === 'service_provider') {
-                const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
-                newUser.referralCode = referralCode;
-                await newUser.save(); 
-            }
-            const token = generateToken(newUser._id);
+					return res.status(200).json({
+						message: "Service provider registered successfully",
+						token,
+						userId: userExists._id,
+						country_id: userExists.country_id,
+						fcm_token: userExists.fcm_token,
+						referralCode: userExists.referralCode,
+					});
+				} else {
+					return res.status(400).json({ message: "User already registered" });
+				}
+			} else {
+				// Proceed with the registration of a new user
+				// if (!fcm_token) {
+				//     return res.status(400).json({ message: "FCM Token is required" });
+				// }
 
-            return res.status(200).json({
-                message: "Registration Successful",
-                token,
-                userId: newUser._id,
-                country_id: newUser.country_id,
-                fcm_token
-            });
-        }
-    } catch (error) {
-        return res.status(500).json({ message: "Internal Server Error", error: error.message });
-    }
-}
-,
+				let hashedPassword = null;
+				if (password) {
+					hashedPassword = await bcrypt.hash(password, saltRounds);
+				}
+
+				const otp = await sendOTP(phone);
+				const newUser = await User.create({
+					role,
+					name,
+					email,
+					phone,
+					password: hashedPassword,
+					country_id,
+					icon,
+					otp,
+					status: 'Pending',
+					otp_status: 'Sent',
+					fcm_token,
+					referralCode
+				});
+				console.log(newUser);
+				// Generate referral code
+				if (role === 'service_provider') {
+					const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
+					newUser.referralCode = referralCode;
+					await newUser.save();
+				}
+				const token = generateToken(newUser._id);
+
+				return res.status(200).json({
+					message: "Registration Successful",
+					token,
+					userId: newUser._id,
+					country_id: newUser.country_id,
+					fcm_token
+				});
+			}
+		} catch (error) {
+			return res.status(500).json({ message: "Internal Server Error", error: error.message });
+		}
+	}
+	,
 
 
 
@@ -221,9 +228,9 @@ console.log(newUser);
 				return res.status(404).json({ message: "User not found" });
 			}
 
-			
+
 			if (userExists.role !== 'service_provider' && role === 'service_provider') {
-				
+
 				userExists.role = role;
 				await userExists.save();
 			}
@@ -464,7 +471,7 @@ console.log(newUser);
 			await user.save();
 
 			return res.status(200).json({
-				message: "OTP Verified",
+				message: "OTP Verified Account Created Succesfully",
 				userName: user.name,
 			});
 		} catch (error) {
@@ -517,7 +524,7 @@ console.log(newUser);
 			return res.status(200).json({
 				user: {
 					...user.toObject(),
-					referralCode: user.referralCode || null, 
+					referralCode: user.referralCode || null,
 				},
 			});
 
@@ -632,12 +639,12 @@ console.log(newUser);
 			if (!token) {
 				return res.status(400).json({ message: "Token is missing" });
 			}
-	
+
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			await User.findByIdAndUpdate(userId, { authToken: null });
-	
+
 			req.session?.destroy((err) => {
 				if (err) {
 					console.error("Error destroying session:", err);
@@ -650,8 +657,8 @@ console.log(newUser);
 			res.status(500).json({ message: "Internal server error" });
 		}
 	}
-	
-	
+
+
 	,
 	getTermsAndConditions: async (req, res) => {
 		try {
@@ -669,22 +676,22 @@ console.log(newUser);
 			if (!token) {
 				return res.status(401).json({ message: "Authorization token is required" });
 			}
-	
+
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-			
+
 			if (
 				user.role === "user" &&
 				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
 			) {
 				return res.status(400).json({
 					message: "Complete all onboarding steps before switching roles",
-					
+
 				});
 			}
 
@@ -694,19 +701,19 @@ console.log(newUser);
 					message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
 				});
 			}
-	
+
 			if (!confirmSwitch) {
 				return res.status(200).json({
 					message: "Role switch canceled by user.",
 					role: user.role,
 				});
 			}
-	
-			
+
+
 			const updatedRole = user.role === "user" ? "service_provider" : "user";
 			user.role = updatedRole;
 			await user.save();
-	
+
 			res.status(200).json({
 				message: `Role successfully updated to ${updatedRole}`,
 				role: updatedRole,
@@ -717,14 +724,14 @@ console.log(newUser);
 	}
 
 
-	
-	
+
+
 
 	//// steps: {
-					// 	selectServices: user.selectServices,
-					// 	selectLocation: user.selectLocation,
-					// 	selectSubscription: user.selectSubscription,
-					// 	proofVerification: user.proofVerification,
-					// },
+	// 	selectServices: user.selectServices,
+	// 	selectLocation: user.selectLocation,
+	// 	selectSubscription: user.selectSubscription,
+	// 	proofVerification: user.proofVerification,
+	// },
 
 };
