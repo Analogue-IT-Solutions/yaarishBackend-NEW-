@@ -91,7 +91,7 @@ module.exports = {
 
         const { role, name, email, phone, password, country_id, fcm_token, icon, referralCode } = req.body;
 		console.log("Extracted fcm_token:", fcm_token);
-		console.log(req.body);
+		// console.log(req.body);
 
         const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
@@ -102,9 +102,7 @@ module.exports = {
                 userExists.role = role;
                 userExists.fcm_token = fcm_token || userExists.fcm_token;
 
-                await userExists.save();
-
-				 
+                await userExists.save();				 
                 const token = generateToken(userExists._id);
 
                 return res.status(200).json({
