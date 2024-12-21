@@ -49,15 +49,15 @@
                   {{#each allmovieTheater}}
                   <tr>
                     <td>{{inc @index}}</td>
-                    <td>{{this.name}}</td>
-                    <td>{{this.email}}</td>
-                    <td>{{this.phone}}</td>
+                    <td>{{this.Movie_theater_name}}</td>
+                    <td>{{this.email_id}}</td>
+                    <td>{{this.phone_number}}</td>
                     {{!-- <td>{{this.Executive}}</td> --}}
                     <td>{{this.status}}</td>
                     <td>
                       <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#updateModal"
-                        class="btn btn-md btn-info m-1" data-id="{{this._id}}" data-name="{{this.name}}"
-                        data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
+                        class="btn btn-md btn-info m-1" data-id="{{this._id}}" data-name="{{this.Movie_theater_name}}"
+                        data-email="{{this.email_id}}" data-phone="{{this.phone_number}}" data-status="{{this.status}}">
                         <i class="fa-solid fa-edit"></i>
                       </a>
                       <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
@@ -89,12 +89,12 @@
       <form action="/admin/storeMovie" method="post" enctype="multipart/form-data">
         <div class="modal-body">
           <label for="">Name</label>
-          <input type="text" class="form-control" name="name" placeholder="First Name" required maxlength="30"
+          <input type="text" class="form-control" name="Movie_theater_name" placeholder="First Name" required maxlength="30"
             minlength="3">
         </div>
         <div class="modal-body">
           <label for="email">Email</label>
-          <input type="text" class="form-control" name="email" id="email" placeholder="Email" required maxlength="50"
+          <input type="text" class="form-control" name="email_id" id="email" placeholder="Email" required maxlength="50"
             oninput="validateEmail(this)">
           <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
             example@domain.com).</small>
@@ -122,7 +122,7 @@
           <label for="phone">Mobile</label>
           <div class="input-group">
             <!-- Country Code Dropdown -->
-            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
+            <input type="tel" id="phone" class="form-control" name="phone_number" placeholder="Mobile Number"
               value="{{User.phone}}" required>
           </div>
         </div>
@@ -210,13 +210,13 @@
       <form action="/admin/update-movie/{{this._id}}" method="post" enctype="multipart/form-data">
         <div class="modal-body">
           <label for="">Name</label>
-          <input type="text" class="form-control" name="name" id="update-name" placeholder="Name" required
+          <input type="text" class="form-control" name="Movie_theater_name" id="update-name" placeholder="Name" required
             maxlength="30" minlength="3">
         </div>
 
         <div class="modal-body">
           <label for="">Email</label>
-          <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
+          <input type="text" class="form-control" name="email_id" id="update-email" placeholder="Email" required
             maxlength="50" oninput="validateEmail(this)">
           <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
             example@domain.com).</small>
@@ -243,7 +243,7 @@
         <div class="modal-body">
           <label for="update-phone">Mobile</label>
           <div class="input-group">
-            <input type="tel" class="form-control" id="update-phone" name="phone" placeholder="Phone Number" required>
+            <input type="tel" class="form-control" id="update-phone" name="phone_number" placeholder="Phone Number" required>
           </div>
         </div>
 
@@ -304,15 +304,15 @@
       var button = $(event.relatedTarget);
       var modal = $(this);
       var movieTheaterId = button.data('id');
-      var name = button.data('name');
-      var email = button.data('email');
-      var phone = button.data('phone');
+      var Movie_theater_name = button.data('Movie_theater_name');
+      var email_id = button.data('email_id');
+      var phone_number = button.data('phone_number');
       var status = button.data('status');
 
       modal.find('form').attr('action', '/admin/update-movie/' + movieTheaterId);
-      modal.find('#update-name').val(name);
-      modal.find('#update-email').val(email);
-      modal.find('#update-phone').val(phone);
+      modal.find('#update-name').val(Movie_theater_name);
+      modal.find('#update-email').val(email_id);
+      modal.find('#update-phone').val(phone_number);
       $(".statuss").val(status);
     });
 

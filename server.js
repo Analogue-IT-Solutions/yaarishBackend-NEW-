@@ -48,7 +48,7 @@ app.use(express.json({ limit: '50mb' }));
 
 
 const corsOptions = {
-  origin: "*", // Replace * with your actual frontend URL for production
+  origin: "*", 
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
   preflightContinue: false,
   optionsSuccessStatus: 204,
