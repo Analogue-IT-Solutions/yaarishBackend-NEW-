@@ -56,9 +56,9 @@
                                     {{#each allBooking}}
                                     <tr class="odd" data-status="{{this.status}}">
                                         <td>{{inc @index}}</td>
-                                        <td>{{this.User.name}}</td>
-                                        <td>{{this.User.phone}}</td>
-                                        <td>{{this.User.email}}</td>
+                                        <td>{{#if this.userId.name}}{{this.userId.name}}{{else}}----------{{/if}}</td>
+                                        <td>{{#if this.userId.phone}}{{this.userId.phone}}{{else}}----------{{/if}}</td>
+                                        <td>{{#if this.userId.email}}{{this.userId.email}}{{else}}----------{{/if}}</td>
                                         <td>{{#if
                                             this.categoryId.name}}{{this.categoryId.name}}{{else}}----------{{/if}}</td>
                                         <td>{{#if
@@ -92,15 +92,15 @@
 </div>
 </body>
 <script>
-     $(document).ready(function () {
+    $(document).ready(function () {
         $('#statusFilter, #serviceNameSearch').on('input', function () {
             const selectedStatus = $('#statusFilter').val().toLowerCase();
             const searchTerm = $('#serviceNameSearch').val().toLowerCase();
-            
+
             $('#example2 tbody tr').each(function () {
                 const rowStatus = $(this).data('status').toLowerCase();
                 const serviceName = $(this).data('service').toLowerCase();
-                if ((selectedStatus === "" || rowStatus === selectedStatus) && 
+                if ((selectedStatus === "" || rowStatus === selectedStatus) &&
                     (serviceName.includes(searchTerm) || searchTerm === "")) {
                     $(this).show();
                 } else {
