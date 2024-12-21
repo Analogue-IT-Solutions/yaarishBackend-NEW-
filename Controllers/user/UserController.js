@@ -46,8 +46,7 @@ module.exports = {
 
 	register: async (req, res) => {
 		try {
-			console.log(req.body);
-			// Validation steps/
+			// console.log(req.body);
 			await body('name')
 				.notEmpty().withMessage('Name is required')
 				.isLength({ min: 3, max: 20 }).withMessage('Name must be between 3 and 20 characters long')
@@ -103,9 +102,7 @@ module.exports = {
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
 
 			if (userExists) {
-				// Check if the existing user has a different role
 				if (userExists.role !== 'service_provider' && role === 'service_provider') {
-					// Update the user role to service_provider
 					userExists.role = role;
 					userExists.fcm_token = fcm_token || userExists.fcm_token;
 
@@ -124,16 +121,10 @@ module.exports = {
 					return res.status(400).json({ message: "User already registered" });
 				}
 			} else {
-				// Proceed with the registration of a new user
-				// if (!fcm_token) {
-				//     return res.status(400).json({ message: "FCM Token is required" });
-				// }
-
 				let hashedPassword = null;
 				if (password) {
 					hashedPassword = await bcrypt.hash(password, saltRounds);
 				}
-
 				const otp = await sendOTP(phone);
 				const newUser = await User.create({
 					role,
@@ -149,15 +140,13 @@ module.exports = {
 					fcm_token,
 					referralCode
 				});
-				console.log(newUser);
-				// Generate referral code
+				// console.log(newUser);
 				if (role === 'service_provider') {
 					const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
 					newUser.referralCode = referralCode;
 					await newUser.save();
 				}
 				const token = generateToken(newUser._id);
-
 				return res.status(200).json({
 					message: "Registration Successful",
 					token,
@@ -169,8 +158,7 @@ module.exports = {
 		} catch (error) {
 			return res.status(500).json({ message: "Internal Server Error", error: error.message });
 		}
-	}
-	,
+	},
 
 
 
@@ -188,19 +176,13 @@ module.exports = {
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-
-
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-
-
 			const updatedUser = await user.save();
-
 			return res.status(200).json({
 				message: "Proof verification details updated successfully",
 				user: updatedUser,
-
 			});
 		} catch (error) {
 			console.error("Error in updateProofVerification:", error.message);

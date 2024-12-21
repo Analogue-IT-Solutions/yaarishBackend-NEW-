@@ -163,28 +163,19 @@ module.exports = {
 	
 viewWallet: async (req, res) => {
 	try {
-	  // Get the authorization token from request headers
 	  const token = req.headers.authorization?.split(' ')[1];
 	  if (!token) {
 		return res.status(401).json({ message: "Authorization token is missing" });
 	  }
-  
-	  // Verify the token and extract user ID
 	  const user = jwt.verify(token, process.env.JWT_SECRET);
 	  const userId = user.id;
-  
-	  // Find user by ID
 	  const userdata = await User.findById(userId);
 	  if (!userdata) {
 		return res.status(404).json({ message: "User not found" });
 	  }
-  
-	  // Example paymentSuccess logic, this should be set elsewhere in the flow
-	  const paymentSuccess = true; // Example value
-	  const paymentAmount = 100; // Example payment amount
-	  const subscriptionId = "12345"; // Example subscription ID
-  
-	  // Find referrer by referral code (assuming userdata has referralCode field)
+	  const paymentSuccess = true;
+	  const paymentAmount = 100;
+	  const subscriptionId = "12345"; 
 	  const referrer = await User.findOne({ referralCode: userdata.referralCode });
   
 	  if (paymentSuccess) {
@@ -197,26 +188,22 @@ viewWallet: async (req, res) => {
 			description: `Referral bonus for referral code ${userdata.referralCode}`,
 			date: Date.now(),
 		  });
-		  await referrer.save(); // Save referrer data
+		  await referrer.save();
 		}
-  
-		// Debit the service provider's wallet (the user making the payment)
-		userdata.wallet -= paymentAmount; // Debit the user's wallet for payment
+		userdata.wallet -= paymentAmount; 
 		userdata.walletTransactions.push({
 		  amount: paymentAmount,
 		  type: "debit",
 		  description: `Subscription payment for subscription ID ${subscriptionId}`,
 		  date: Date.now(),
 		});
-		await userdata.save(); // Save user data
+		await userdata.save(); 
 	  }
-  
-	  // Send the wallet information with transactions (including referral bonuses)
 	  res.status(200).json({
-		wallet: {
-		  balance: userdata.wallet,
-		  walletTransactions: userdata.walletTransactions, // Include the transactions array
-		},
+		// wallet: {
+		  walletBalance: userdata.wallet,
+		  transactions: userdata.walletTransactions,
+		// },
 	  });
 	} catch (error) {
 	  console.error(error);
