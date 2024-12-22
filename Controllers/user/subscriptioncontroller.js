@@ -114,7 +114,7 @@ module.exports = {
 			const subscriptions = await Subscription.find({ status: 'Active' })
 				.select(['name', 'days', 'price', 'discount', 'status']);
 
-				await User.findByIdAndUpdate(id, { selectSubscription: true });
+			
 
 			return res.status(200).json({
 				data: subscriptions.map(subscription => ({
@@ -443,6 +443,8 @@ viewWallet: async (req, res) => {
 			if (!order) {
 				return res.status(400).send('Payment validation failed: Order not found!');
 			}
+
+			await User.findByIdAndUpdate(id, { selectSubscription: true });
 	
 			if (status === 'success') {
 				await Order.findByIdAndUpdate(order._id, { status: 'success' });

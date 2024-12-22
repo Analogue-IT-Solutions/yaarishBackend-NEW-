@@ -49,7 +49,7 @@ module.exports = {
   },
 
   select_location: async (req, res) => {
-    console.log(req.body);
+    // console.log(req.body);
     const addresses = req.body;
 
     try {

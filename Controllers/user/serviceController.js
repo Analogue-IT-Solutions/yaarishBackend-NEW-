@@ -71,7 +71,7 @@ module.exports = {
 			  icon: category.icon
 			}))
 		  });
-		  console.log(selectedCategory.categories); 
+		//   console.log(selectedCategory.categories); 
 		  await selectedCategory.save();
 		  const updatedUser = await User.findById(userId);
 		  if (!updatedUser) {
