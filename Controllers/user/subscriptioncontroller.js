@@ -9,12 +9,9 @@ const User = require('../../Models/userModel');
 module.exports = {
 	get_plans: async (req, res) => {
 		try {
-			// Extract and verify the user token
 			const token = req.headers.authorization.split(' ')[1];
 			const user = jwt.verify(token, process.env.JWT_SECRET);
 			const { id } = user;
-
-			// Fetch user data and country
 			const userData = await User.findById(id).populate('country_id');
 			const countryCode = userData.country_id.code; // Example: "+91"
 
@@ -117,6 +114,8 @@ module.exports = {
 			const subscriptions = await Subscription.find({ status: 'Active' })
 				.select(['name', 'days', 'price', 'discount', 'status']);
 
+				await User.findByIdAndUpdate(id, { selectSubscription: true });
+
 			return res.status(200).json({
 				data: subscriptions.map(subscription => ({
 					...subscription.toObject(), // Convert MongoDB document to plain object
@@ -179,9 +178,8 @@ viewWallet: async (req, res) => {
 	  const referrer = await User.findOne({ referralCode: userdata.referralCode });
   
 	  if (paymentSuccess) {
-		// Credit the referrer's wallet (if referral exists)
 		if (referrer) {
-		  referrer.wallet += paymentAmount; // Credit the referrer's wallet
+		  referrer.wallet += paymentAmount; 
 		  referrer.walletTransactions.push({
 			amount: paymentAmount,
 			type: "credit",
@@ -217,8 +215,6 @@ viewWallet: async (req, res) => {
 		try {
 			const baseUrl = `${req.protocol}://${req.get('host')}`;
 			const { subscriptionId, referralCode } = req.body;
-
-			// Extract and verify the token
 			const token = req.headers.authorization?.split(' ')[1];
 			if (!token) {
 				return res.status(401).json({ message: "Authorization token is missing" });

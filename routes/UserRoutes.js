@@ -13,7 +13,7 @@ const SubscriptionController = require('../Controllers/user/subscriptioncontroll
 const CurrencyController = require('../Controllers/user/currencyController');
 const BannerController = require('../Controllers/user/bannerController');
 // const RefferalController = require('../Controllers/user/referalControllers');
-const { verifyServiceProviderDocs, allowProfileSwitch } = require('../middleware/ProfileMiddleware');
+// const { verifyServiceProviderDocs, allowProfileSwitch } = require('../middleware/ProfileMiddleware');
 const NotificationController = require("../Controllers/user/NotificationsController");
 
 
@@ -37,10 +37,10 @@ router.patch('/update-profile', auth, UserControllers.update_profile)
 router.post('/proof-varification', auth, UserControllers.proof_verification);
 
 
-//switch profile
-router.post("/switch-profile", auth, allowProfileSwitch, UserControllers.switchProfile);
-router.get("/dashboard", auth, UserControllers.getUserDashboard);
-router.get("/service-provider/dashboard", auth, verifyServiceProviderDocs, UserControllers.getServiceProviderDashboard);
+// //switch profile
+// router.post("/switch-profile", auth, allowProfileSwitch, UserControllers.switchProfile);
+// router.get("/dashboard", auth, UserControllers.getUserDashboard);
+// router.get("/service-provider/dashboard", auth, verifyServiceProviderDocs, UserControllers.getServiceProviderDashboard);
 
 
 

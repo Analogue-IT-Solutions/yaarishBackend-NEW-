@@ -179,6 +179,11 @@ module.exports = {
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
+
+
+			user.proofVerification = true;
+
+
 			const updatedUser = await user.save();
 			return res.status(200).json({
 				message: "Proof verification details updated successfully",

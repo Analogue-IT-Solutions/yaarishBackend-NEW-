@@ -67,6 +67,18 @@ module.exports = {
 
       const savedAddresses = await Address.insertMany(formattedAddresses);
 
+      const token = req.headers.authorization.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const userId = decoded.id;
+  
+      User.findByIdAndUpdate(userId, { selectLocation: true }, { new: true })
+        .then(updatedUser => {
+          if (!updatedUser) {
+            console.warn("User not found during selectLocation update");
+          }
+        })
+        .catch(err => console.error("Error updating selectLocation:", err.message));
+
       return res.status(201).json({
         message: 'Addresses added successfully',
         addresses: savedAddresses

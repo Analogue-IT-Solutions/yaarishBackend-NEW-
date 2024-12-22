@@ -167,19 +167,6 @@
               value="{{User.phone}}" required maxlength="10" pattern="[0-9]{10}">
           </div>
         </div>
-        {{!-- <div class="modal-body">
-          <label for="">Password</label>
-          <div class="input-group">
-            <input type="password" class="form-control" name="password" placeholder="Enter Password here" required
-              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,10}$"
-              title="Password must be 8-10 characters long, include at least one uppercase letter, one lowercase letter, one number, and one special character."
-              id="password">
-            <button type="button" class="btn btn-outline-secondary"
-              onclick="togglePasswordVisibility('password', this)">
-              <i class="fas fa-eye"></i>
-            </button>
-          </div>
-        </div> --}}
         <div class="modal-body">
           <label for="">Password</label>
           <div class="input-group">
@@ -271,21 +258,16 @@
         </div>
 
         <script>
-          var input = document.querySelector("#update-phone");
-          var iti = window.intlTelInput(input, {
-            initialCountry: "auto",
-            separateDialCode: true,
-            preferredCountries: ['us', 'gb', 'ca'],
-          });
+          const updatePhoneInput = document.querySelector("#update-phone");
+const itiUpdate = window.intlTelInput(updatePhoneInput, {
+  initialCountry: "auto",
+  separateDialCode: true,
+  preferredCountries: ['us', 'gb', 'ca'],
+});
 
-
-          input.addEventListener("input", function () {
-
-            this.value = this.value.replace(/[^0-9]/g, '');
-            if (this.value.length > 10) {
-              this.value = this.value.slice(0, 10);
-            }
-          });
+// Update the input field with saved data
+updatePhoneInput.value = savedData.phone; // Set the phone number
+itiUpdate.setCountry(savedData.countryCode);
         </script>
 
 
@@ -325,12 +307,24 @@
 
 <script>
 
-  var input = document.querySelector("#phone");
-  var iti = window.intlTelInput(input, {
-    initialCountry: "auto",
-    separateDialCode: true,
-    preferredCountries: ['us', 'gb', 'ca'],
-  });
+  var phoneInput = document.querySelector("#phone");
+var iti = window.intlTelInput(phoneInput, {
+  initialCountry: "auto",
+  separateDialCode: true,
+  preferredCountries: ['us', 'gb', 'ca'],
+});
+
+phoneInput.addEventListener("countrychange", function () {
+  var selectedCountry = iti.getSelectedCountryData();
+  var combinedDetails = {
+    dialCode: selectedCountry.dialCode,
+    countryCode: selectedCountry.iso2,
+    countryName: selectedCountry.name,
+  };
+
+  console.log(combinedDetails);
+});
+
 
 
   input.addEventListener("input", function (e) {
