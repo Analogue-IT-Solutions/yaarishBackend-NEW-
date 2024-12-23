@@ -17,8 +17,6 @@ module.exports = {
             }
     
             console.log('Found Movie Theater:', existingMovieTheater);
-    
-            // Remove this check if not necessary
             const existingScreen = await Screen.findOne({ movieTheaterId });
             console.log('Existing Screen:', existingScreen);
     

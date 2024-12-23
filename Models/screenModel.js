@@ -8,35 +8,11 @@ const screenSchema = new mongoose.Schema({
   movieTheaterId: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
-    ref: 'MovieTheater', // Reference to the movie theater collection
+    ref: 'MovieTheater', 
   },
-  // resolution: {
-  //   type: String,
-  //   required: true,
-  //   enum: ['720p', '1080p', '1440p', '4K'],
-  // },
-  // aspectRatio: {
-  //   type: String,
-  //   required: true,
-  //   enum: ['16:9', '21:9', '4:3'],
-  // },
-  // size: {
-  //   type: String,
-  //   required: true,
-  // },
-  isActive: {
-    type: Boolean,
-    default: true,
-  },
-  createdAt: {
-    type: Date,
-    default: Date.now,
-  },
-  updatedAt: {
-    type: Date,
-    default: Date.now,
-  },
-});
+  layout: { type: mongoose.Schema.Types.ObjectId, ref: 'SeatLayout', required: true }, 
+}, { timestamps: true });
+
 
 const Screen = mongoose.model('Screen', screenSchema);
 

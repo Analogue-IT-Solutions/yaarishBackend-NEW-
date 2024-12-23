@@ -81,11 +81,11 @@ let otpStore = {}
 
 const sendOtp = async (req, res) => {
     try {
-        const { email } = req.body;
+        const { email_id } = req.body;
 
         const generatedOtp = isGeneratedOtp();
         otpStore['otp'] = generatedOtp;
-        otpStore['email'] = email;
+        otpStore['email_id'] = email_id;
         otpStore['time'] = Date.now();
 
         let mailSent = false;
@@ -98,7 +98,7 @@ const sendOtp = async (req, res) => {
         });
         const mailOptions = {
             from: "yarishhh340@gmail.com",
-            to: email,
+            to: email_id,
             subject: "VERIFICATION MAIL",
             html: `
             <h2 style="color: #333;">OTP Verification</h2>

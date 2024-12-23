@@ -1,24 +1,40 @@
 const express = require("express");
 const router = express.Router();
 
-const MovieController = require('../Controllers/user/MovieTheaterController');
+const MovieTheaterController = require('../Controllers/user/MovieTheaterController');
 const authToken = require('../middleware/movieTheaterMiddleware');
 const ScreenController = require('../Controllers/user/ScreenControllers');
+const SeatLayoutController = require('../Controllers/user/seatLayoutController');
+const MovieController = require('../Controllers/user/MovieController');
 
 
 //movie/
-router.post('/login', MovieController.login);;
-router.post('/Movie_details', authToken, MovieController.movie_Details);
-router.post('/Bank_details', authToken, MovieController.bank_Details);
-router.patch('/update-bank/:id', authToken, MovieController.updateBankDetails);
-router.post('/passord-verification', authToken, MovieController.change_Password_otp);
-router.post('/verify-otp-movie', authToken, MovieController.verify_otp_movie);
-router.post ('/change-password', authToken, MovieController.change_password);
+router.post('/register', MovieTheaterController.register_movie);
+router.post('/login', MovieTheaterController.login);
+router.post('/Movie_details', authToken, MovieTheaterController.movie_Details);
+router.post('/Bank_details', authToken, MovieTheaterController.bank_Details);
+router.patch('/update-bank/:id', authToken, MovieTheaterController.updateBankDetails);
+router.post('/passord-verification', authToken, MovieTheaterController.change_Password_otp);
+router.post('/verify-otp-movie', authToken, MovieTheaterController.verify_otp_movie);
+router.post ('/change-password', authToken, MovieTheaterController.change_password);
 
 //Screen
 router.post('/create-screen',authToken, ScreenController.AddScreen);
 router.patch('/update-screen/:id', authToken,ScreenController.updateScreen);
 router.get('/get-screens',authToken, ScreenController.getScreens );
+
+
+
+//Seat Layout
+router.post('/save',authToken, SeatLayoutController.saveLayout); 
+router.get('/:layoutId',authToken,SeatLayoutController.getLayout); 
+
+
+//Movie
+router.post("/add",authToken, MovieController.addMovie);
+router.put("/update/:id",authToken, MovieController.editMovie);
+router.get("/get-movies",authToken, MovieController.getAllMovies);
+router.get("/screen/:screenId",authToken, MovieController.getMoviesByScreen);
 
 
 

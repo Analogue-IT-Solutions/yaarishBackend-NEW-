@@ -31,9 +31,9 @@ adminRouter.post('/update-executive/:id', executiveController.updateExecutive);
 adminRouter.get('/delete-executive/:id', executiveController.deleteExecutive);
 
 adminRouter.get('/movieTheater', movieTheaterController.movie_theater);
-adminRouter.post('/storeMovie', movieTheaterController.storeMovieTheater);
-adminRouter.post('/update-movie/:id', movieTheaterController.updateMovieTheater);
-adminRouter.get('/delete-movie/:id', movieTheaterController.deleteMovieTheater);
+// adminRouter.post('/storeMovie', movieTheaterController.storeMovieTheater);
+// adminRouter.post('/update-movie/:id', movieTheaterController.updateMovieTheater);
+// adminRouter.get('/delete-movie/:id', movieTheaterController.deleteMovieTheater);
 adminRouter.post("/update-admin/:id", adminController.updateAdmin);
 adminRouter.get("/delete-admin/:id", adminController.deleteAdmin);
 adminRouter.post("/updateprofile/:id", adminController.update_profile);

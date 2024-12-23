@@ -10,9 +10,40 @@ const { sendOtp } = require('../../middleware/LoginMiddleware.js');
 const jwt = require("jsonwebtoken");
 const { generateToken } = require('../../middleware/authMiddleware');
 const bcrypt = require("bcryptjs");
+const nodemailer = require('nodemailer');const { generateRandomPassword } = require('../../middleware/LoginMiddleware.js');
+const { sendMailCredentials } = require('../../middleware/LoginMiddleware.js');
 
 module.exports = {
 
+
+    register_movie: async (req, res) => {
+        try {
+            const { Movie_theater_name, email_id, phone_number, Executive, fcm_token } = req.body;
+    
+            const existingUser = await MovieTheater.findOne({ email_id });
+            if (existingUser) {
+                return res.status(400).json({ message: 'Movie theater already registered with this email ID.' });
+            }    
+            const generatedPassword = await generateRandomPassword();
+            const hashedPassword = await bcrypt.hash(generatedPassword, 10);   
+            const newMovieTheater = new MovieTheater({
+                Movie_theater_name,
+                email_id,
+                phone_number,
+                password: hashedPassword,
+                role: 'movie_theater',
+                Executive,
+                fcm_token: Array.isArray(fcm_token) ? fcm_token : [fcm_token],
+            });   
+            await newMovieTheater.save();
+            await sendMailCredentials(email_id, Movie_theater_name, generatedPassword);    
+            res.status(201).json({ message: 'Movie theater registered successfully.' });
+        } catch (error) {
+            console.error('Error in register_movie:', error);
+            res.status(500).json({ message: 'An error occurred while registering the movie theater.' });
+        }
+    },
+    
 
     login: async (req, res) => {
         try {
@@ -27,14 +58,14 @@ module.exports = {
                 return res.status(404).json({ message: "User not found." });
             }
 
-            // if (fcm_token) {
-            //     if (Array.isArray(fcm_token)) {
-            //         userExists.fcm_token = fcm_token;
-            //     } else {
-            //         userExists.fcm_token = [...(userExists.fcm_token || []), fcm_token];
-            //     }
-            //     await userExists.save();
-            // }
+            if (fcm_token) {
+                if (Array.isArray(fcm_token)) {
+                    movie.fcm_token = fcm_token;
+                } else {
+                    movie.fcm_token = [...(movie.fcm_token || []), fcm_token];
+                }
+                await movie.save();
+            }
 
             const secretKey = process.env.JWT_SECRET;
             if (!secretKey) {
@@ -67,12 +98,12 @@ module.exports = {
 
     change_Password_otp : async (req, res) => {
         try {
-            const { email } = req.body;
-            if (!email) {
+            const { email_id } = req.body;
+            if (!email_id) {
                 return res.status(400).json({ message: "Email is required." });
             }
     
-            const userExists = await MovieTheater.findOne({ email });
+            const userExists = await MovieTheater.findOne({ email_id });
             if (!userExists) {
                 return res.status(404).json({ message: "User not found" });
             }
@@ -86,7 +117,7 @@ module.exports = {
                 otp: otpStore['otp'],
                 time: Date.now()
             };
-            otpStore[email] = otpCache;
+            otpStore[email_id] = otpCache;
     
             return res.status(200).json({ message: "OTP sent successfully." });
         } catch (error) {
@@ -101,40 +132,31 @@ module.exports = {
 
             await body('otp')
                 .notEmpty().withMessage('OTP is required')
-                .run(req);
-
+                .run(req);  
             const errors = validationResult(req);
             if (!errors.isEmpty()) {
                 return res.status(400).json({ errors: errors.array() });
             }
-
-
             if (!req.headers.authorization) {
                 return res.status(401).json({ error: 'Authorization header missing' });
             }
-
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const movieTheaterId = decoded.id;
-
             if (!mongoose.Types.ObjectId.isValid(movieTheaterId)) {
                 return res.status(400).json({ error: 'Invalid user ID' });
             }
-
-
             const Movie = await MovieTheater.findById(movieTheaterId);
             if (!Movie) {
                 return res.status(404).json({ error: 'Movie not found' });
             }
             const otp = Movie.otp;
-
             // if (!otp) {
             //     return res.status(400).json({ error: 'OTP not found' });
             // }
             // if (otp !== req.body.otp) {
             //     return res.status(400).json({ error: 'Invalid OTP' });
             // }
-
             // const { fcm_token } = req.body;
             // if (fcm_token && Array.isArray(fcm_token)) {
             //     user.fcm_token = fcm_token;
@@ -145,7 +167,6 @@ module.exports = {
             // }
             Movie.otp_status = 'Verified';
             await Movie.save();
-
             return res.status(200).json({
                 message: "OTP Verified",
                 userName: Movie.name,
@@ -165,13 +186,9 @@ module.exports = {
             if (newPassword !== re_enterNewPassword) {
                 return res.status(400).json({ message: "Passwords do not match." });
             }
-
             const movieTheaterId = req.movie.id;
-
             const hashedPassword = await bcrypt.hash(newPassword, 10);
-
             await MovieTheater.updateOne({ _id: movieTheaterId }, { password: hashedPassword });
-
             return res.status(200).json({ message: "Password updated successfully." });
         } catch (error) {
             return res.status(500).json({ message: "An error occurred. Please try again later." });
