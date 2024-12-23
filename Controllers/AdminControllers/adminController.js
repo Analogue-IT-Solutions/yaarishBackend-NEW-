@@ -165,11 +165,6 @@ module.exports = {
                 req.flash("error", "Booking not found");
                 return res.redirect("/admin/bookings");
             }
-            // console.log(booking);
-
-
-
-
             return res.render("viewBooking", {
                 User: booking.userId,
                 Booking: booking,
