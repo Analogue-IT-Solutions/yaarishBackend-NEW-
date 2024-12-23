@@ -2,6 +2,9 @@ const bcrypt = require("bcryptjs");
 
 const User = require("../../Models/userModel");
 
+const sendOtp = require('../../middleware/LoginMiddleware');
+
+const otpsend= require('../../middleware/otp');
 
 module.exports = {
     index: async (req, res) => {
@@ -68,9 +71,148 @@ module.exports = {
         } catch (error) {
             //console.log(error);
             req.flash("error", "Internal server error");
-            return res.redirect("/auth/login");
+            return res.redirect("/auth/post-forgotpassword");
         }
     },
+
+    postforgotpassword: async (req, res) => {
+        try {
+           
+            const { email } = req.body;
+            const user = await User.findOne({ email });
+            // console.log(user);
+            if (!user) {
+                console.log("invalid user")
+                req.flash('error', 'Invalid email');
+                return res.redirect('/auth/forgotpassword');
+            }
+            
+            const otp = await otpsend.sendOTP(email);
+            user.otp = otp.otp;
+            console.log(otp.otp);
+            user.otpExpire = Date.now() + 300000; // 5 minutes
+            user.otp_status="send"
+            await user.save();
+            req.flash('success', 'OTP sent to your email');
+            res.redirect('/auth/verify/' + user.email);
+        } catch (error) {
+            console.error('Error sending email:', error);
+            req.flash('error', 'Internal server error');
+            res.redirect('/admin/forgotpassword');
+        }
+    },
+
+
+    verifyget: async (req, res) => {
+        const email = req.params.email;
+        // console.log(email);
+        res.render('enterotp', {
+            title: 'Verify OTP',
+            email
+        });
+    },
+    verify: async (req, res) => {
+        try {
+            console.log("verify");
+            const email = req.body.email;
+            console.log("email",email);
+            const user = await User.findOne({ email });
+            if (!user) {
+                req.flash('error', 'Invalid email');
+                return res.redirect('/admin/forgotpassword');
+            }
+            const otp = req.body.otp;
+            if (otp !== user.otp) {
+                req.flash('error', 'Invalid OTP');
+                return res.redirect('/admin/verify/' + user.email);
+            }
+            if (user.otpExpire < Date.now()) {
+                req.flash('error', 'OTP expired');
+                return res.redirect('/admin/verify/' + user.email);
+            }
+            user.otpstatus = 'verified';
+            await user.save();
+            req.flash('success', 'OTP verified');
+            res.redirect('/admin/resetpassword/' + user._id);
+        } catch (error) {
+            console.error('Error sending email123456:', error);
+            req.flash('error', 'Internal server error');
+            res.redirect('/admin/forgotpassword');
+        }
+    },
+
+    resendotp: async (req, res) => {
+        try {
+            const email = req.query.email;
+            const user = await User.findOne({ email });
+            if (!user) {
+                req.flash('error', 'Invalid email');
+                return res.redirect('/admin/forgotpassword');
+            }
+            const otp = await otpsend.sendOTP(email);
+            user.otp = otp.otp;
+            user.otpExpire = Date.now() + 300000; // 5 minutes
+            user.otpstatus = 'send';
+            await user.save();
+            req.flash('success', 'OTP sent to your email');
+            res.redirect('/admin/verify/' + user.email);
+        }
+        catch (error) {
+            console.error('Error sending email:', error);
+            req.flash('error', 'Internal server error');
+            res.redirect('/admin/forgotpassword');
+        }
+    },
+
+
+    resetpasswordget: async (req, res) => {
+        const { id } = req.params;
+        res.render('resetpassword', {
+            title: 'Reset Password',
+            id
+        });
+    },
+    resetpassword: async (req, res) => {
+        try {
+            const { id } = req.params;
+            const user = await User.findById(id);
+            if (!user) {
+                req.flash('error', 'Invalid email');
+                return res.redirect('/admin/forgotpassword');
+            }
+            if (user.status === 'Admin') {
+                req.flash('error', 'You Dont have permission to access this page');
+                return res.redirect('/admin/login');
+            }
+            const password = req.body.password;
+            const confirmPassword = req.body.confirmPassword;
+            if (password !== confirmPassword) {
+                req.flash('error', 'Password not match');
+                return res.redirect('/admin/resetpassword/' + user._id);
+            }
+            if (user.otpstatus !== 'verified') {
+                req.flash('error', 'OTP not verified');
+                return res.redirect('/admin/verify/' + user.email);
+            }
+            const hashedPassword = await bcrypt.hash(password, 10);
+            user.password = hashedPassword;
+            user.otpstatus = 'reset';
+            await user.save();
+            req.flash('success', 'Password reset successfully');
+            res.redirect('/admin/login');
+
+        } catch (error) {
+            console.error('Error sending email:', error);
+            req.flash('error', 'Internal server error');
+            res.redirect('/admin/forgotpassword');
+        }
+    },
+
+
+
+
+
+
     ServiceProviderPrivacyPolicy: async (req, res) => {
         const allSettings = await Setting.findOne();
         // //console.log(allSettings);

@@ -181,6 +181,56 @@ module.exports = {
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
 
 
+			let verificationResults = {};
+			if (aadhar_no) {
+			  try {
+				const aadharResponse = await axios.post(process.env.AUTHBRIDGE_AADHAR_URL, {
+				  aadhar_no,
+				}, {
+				  headers: {
+					'Authorization': `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
+					'Content-Type': 'application/json',
+				  },
+				});
+				verificationResults.aadhar = aadharResponse.data;
+			  } catch (error) {
+				console.error('Error verifying Aadhar:', error.message);
+				verificationResults.aadhar = { success: false, error: error.message };
+			  }
+			}
+			if (passport_no) {
+			  try {
+				const passportResponse = await axios.post(process.env.AUTHBRIDGE_PASSPORT_URL, {
+				  passport_no,
+				}, {
+				  headers: {
+					'Authorization': `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
+					'Content-Type': 'application/json',
+				  },
+				});
+				verificationResults.passport = passportResponse.data;
+			  } catch (error) {
+				console.error('Error verifying Passport:', error.message);
+				verificationResults.passport = { success: false, error: error.message };
+			  }
+			}
+			if (drivers_license_no) {
+			  try {
+				const licenseResponse = await axios.post(process.env.AUTHBRIDGE_LICENSE_URL, {
+				  drivers_license_no,
+				}, {
+				  headers: {
+					'Authorization': `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
+					'Content-Type': 'application/json',
+				  },
+				});
+				verificationResults.driversLicense = licenseResponse.data;
+			  } catch (error) {
+				console.error('Error verifying Driving License:', error.message);
+				verificationResults.driversLicense = { success: false, error: error.message };
+			  }
+			}
+
 			user.proofVerification = true;
 
 

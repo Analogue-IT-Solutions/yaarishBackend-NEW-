@@ -80,12 +80,12 @@ module.exports = {
             }
 
             const settings = await Settings.findOne();
-        if (!settings || settings.initialAmount === undefined) {
-            return res.status(500).json({ message: 'Initial amount not found in settings.' });
-        }
+            if (!settings || settings.initialAmount === undefined) {
+                return res.status(500).json({ message: 'Initial amount not found in settings.' });
+            }
 
-        
-        const totalAmount = settings.initialAmount * parsedServiceIds.length;
+
+            const totalAmount = settings.initialAmount * parsedServiceIds.length;
 
             let bookingDate = await BookingDate.findOne({ date: date });
             if (!bookingDate) {
@@ -93,7 +93,7 @@ module.exports = {
                 bookingDate = await newDate.save();
             }
 
-           
+
             const booking = await Booking.create({
                 userId: new mongoose.Types.ObjectId(userId),
                 serviceId: parsedServiceIds.map(id => new mongoose.Types.ObjectId(id)),
@@ -104,7 +104,7 @@ module.exports = {
                 paymentStatus: 'pending',
                 serviceMenCount,
                 date: bookingDate._id,
-                TotalAmount: totalAmount 
+                TotalAmount: totalAmount
             });
 
             return res.status(201).json({
@@ -137,9 +137,9 @@ module.exports = {
 
             if (userdata && userdata.fcm_token.length > 0) {
                 const notificationMessage = `You have a Booking request for ${booking.servicename} on ${booking.date} at ${booking.time}.`;
-                const additionalData = { 
+                const additionalData = {
                     type: 'booking_request',
-                    bookingId: booking._id 
+                    bookingId: booking._id
                 };
                 for (const token of userdata.fcm_token) {
                     await notification.sendWelcomeNotification(
@@ -180,28 +180,28 @@ module.exports = {
         try {
             const baseUrl = `${req.protocol}://${req.get('host')}`;
             const { bookingId } = req.body;
-    
-           
+
+
             const booking = await Booking.findById(bookingId)
                 .populate({
                     path: 'serviceId',
                     select: 'name',
                 })
                 .populate('userId', 'email phone name');
-    
-            
-    
+
+
+
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
 
             const payuConfig = {
-				merchantKey: '8606337',
-				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
-				authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
-			};
-    
-            
+                merchantKey: '8606337',
+                salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
+                authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
+            };
+
+
             const bookingIdStr = booking._id ? booking._id.toString() : 'N/A';
             const totalAmount = booking.TotalAmount || '0';
             const serviceNames = booking.serviceId.map(service => service.name).join(', ') || 'Unknown Service';
@@ -209,14 +209,14 @@ module.exports = {
             const userEmail = booking.userId?.email || 'Unknown Email';
             const userPhone = booking.userId?.phone || 'Unknown Phone';
             const userName = booking.userId?.name || 'Unknown Name';
-    
-            
+
+
             const txnid = `Txn${Date.now()}`;
-    
-           
+
+
             const hashString = `${payuConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceNames}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
             const hash = crypto.createHash('sha512').update(hashString).digest('hex');
-    
+
             const payUData = {
                 key: payuConfig.merchantKey,
                 txnid: txnid,
@@ -230,7 +230,7 @@ module.exports = {
                 hash: hash,
                 service_provider: "payu_paisa"
             };
-    
+
             return res.status(200).json({
                 message: 'Payment initiation data generated.',
                 paymentURL: payuConfig.authUrl,
@@ -374,19 +374,19 @@ module.exports = {
                 });
             }
 
-            
+
             const currentTime = new Date();
 
-            
+
             const bookingDateTime = new Date(booking.date.date);
             const [hour, minute] = booking.timeId.time.split(':').map(Number);
             bookingDateTime.setHours(hour);
             bookingDateTime.setMinutes(minute);
 
-           
+
             const cancelThreshold = new Date(bookingDateTime.getTime() - 2 * 60 * 60 * 1000);
 
-            
+
             if (currentTime > cancelThreshold && currentTime <= bookingDateTime) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
@@ -399,7 +399,7 @@ module.exports = {
             if (serviceProvider && serviceProvider.fcm_token && user.fcm_token.length > 0) {
                 const notificationMessage = `You are invited to ${booking.status} on ${booking.date} at ${booking.time}.`;
                 const additionalData = { name: serviceProvider ? serviceProvider.name : 'serviceProvider' };
-    
+
                 for (const token of user.fcm_token) {
                     await notification.sendWelcomeNotification(
                         token,
@@ -460,8 +460,8 @@ module.exports = {
 
             const formattedBookings = await Promise.all(
                 declinedBookings.map(async (booking) => {
-                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;                   
-                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };                 
+                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;
+                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };
                     const time = booking.timeId ? booking.timeId.time : null;
 
                     return {
@@ -586,10 +586,20 @@ module.exports = {
 
     getUpcomingBookings: async (req, res) => {
         try {
+
+            // Extract and verify token
+            if (!req.headers.authorization) {
+                return res.status(401).json({ success: false, message: 'Authorization token is required' });
+            }
+
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const userId = decoded.id;
             const now = moment();
 
 
             const bookings = await Booking.find({
+                userId,
                 $or: [
                     {
                         $expr: {
@@ -722,7 +732,7 @@ module.exports = {
                     );
                 }
             }
-        
+
 
             await booking.save();
 
@@ -735,7 +745,7 @@ module.exports = {
             return res.status(500).json({ message: 'Server error', error: error.message });
         }
     },
- 
+
     getAcceptedBookings: async (req, res) => {
         try {
             const token = req.headers.authorization.split(' ')[1];
@@ -1158,13 +1168,13 @@ module.exports = {
 
             if (user && user.fcm_token && user.fcm_token.length > 0) {
                 const notificationMessage = `Your service request has been completed. Service was provided by ${serviceProvider ? serviceProvider.name : 'the service provider'} on ${booking.date} at ${booking.time}.`;
-    
+
                 const additionalData = {
                     serviceProviderName: serviceProvider ? serviceProvider.name : 'Service Provider',
                     bookingDate: booking.date,
                     bookingTime: booking.time
                 };
-    
+
                 for (const token of user.fcm_token) {
                     await notification.sendWelcomeNotification(
                         token,
@@ -1174,7 +1184,7 @@ module.exports = {
                     );
                 }
             }
-        
+
 
             await booking.save();
 
@@ -1214,21 +1224,21 @@ module.exports = {
 
             const formattedBookings = await Promise.all(
                 completedBookings.map(async (booking) => {
-                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;                   
-                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };                 
+                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;
+                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };
                     const time = booking.timeId ? booking.timeId.time : null;
                     return {
                         bookingId: booking._id,
                         time: time || undefined,
-                    userId: booking.userId ? booking.userId._id : undefined,
-                    userName: userData ? userData.name : undefined,
-                    userPhone: userData ? userData.phone : undefined,
-                    userEmail: userData ? userData.email : undefined,
-                    categoryName: booking.categoryId ? booking.categoryId.name : undefined,
-                    categoryIcon: booking.categoryId ? booking.categoryId.icon : undefined,
+                        userId: booking.userId ? booking.userId._id : undefined,
+                        userName: userData ? userData.name : undefined,
+                        userPhone: userData ? userData.phone : undefined,
+                        userEmail: userData ? userData.email : undefined,
+                        categoryName: booking.categoryId ? booking.categoryId.name : undefined,
+                        categoryIcon: booking.categoryId ? booking.categoryId.icon : undefined,
                         services: booking.serviceId,
-                        address: address.address, 
-                        latitude: address.latitude, 
+                        address: address.address,
+                        latitude: address.latitude,
                         longitude: address.longitude,
                         date: moment(booking.date.date).format('YYYY-MM-DD'),
                         status: booking.status,
