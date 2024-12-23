@@ -168,10 +168,7 @@ module.exports = {
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-
 			const { aadhar_no, passport_no, drivers_license_no } = req.body;
-
-
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
@@ -179,8 +176,6 @@ module.exports = {
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-
-
 			let verificationResults = {};
 			if (aadhar_no) {
 			  try {

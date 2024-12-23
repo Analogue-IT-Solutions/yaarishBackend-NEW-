@@ -35,7 +35,7 @@ const UserSchema = new mongoose.Schema({
             date: { type: Date, default: Date.now },
         },
     ],
-    referralCode: { type: String, unique: true, required: false }, 
+    referralCode: { type: String, unique: true, required: false },
     referredBy: { type: String },
     referralUsed: { type: Boolean, default: false },
 
@@ -44,7 +44,8 @@ const UserSchema = new mongoose.Schema({
         ref: 'Address',
         required: false
     },
-    photo: { type: String, required: false },
+    photo: { type: String, required: false, default: "/admin/images/dummy.png" },
+
     status: { type: String, required: false, default: 'Active' },
     otp: { type: String },
     otp_status: { type: String, required: false },
@@ -64,14 +65,14 @@ const UserSchema = new mongoose.Schema({
     selectServices: { type: Boolean },
     selectLocation: { type: Boolean },
     selectSubscription: { type: Boolean },
-    proofVerification: { type: Boolean},
+    proofVerification: { type: Boolean },
     services: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Service'
     }],
     fcm_token: { type: [String], default: [] },
 
-}, { 
+}, {
     timestamps: true
 });
 
