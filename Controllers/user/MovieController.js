@@ -4,7 +4,9 @@ const Screen = require("../../Models/screenModel");
 module.exports = {
   addMovie: async (req, res) => {
     try {
-      const { MovieName, type, duration, censorship, language, showTimings } = req.body;
+      const { MovieName, type, duration, censorship, language, showTimings,
+        TicketPrice
+       } = req.body;
       const screenIds = showTimings.map(show => show.screenId);
       const screens = await Screen.find({ _id: { $in: screenIds } });
       if (screens.length !== screenIds.length) {
@@ -16,6 +18,7 @@ module.exports = {
         duration,
         censorship,
         language,
+        TicketPrice,
         showTimings,
       });
       await movie.save();
@@ -24,11 +27,29 @@ module.exports = {
       res.status(500).json({ message: "Error adding movie.", error });
     }
   },
+
+  addCrewDetails : async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { castDetails, crewDetails } = req.body;
+      const movie = await Movie.findById(id);
+      if (!movie) {
+        return res.status(404).json({ message: "Movie not found." });
+      }
+      movie.castDetails = castDetails || movie.castDetails;
+      movie.crewDetails = crewDetails || movie.crewDetails;
+      await movie.save();
+      res.status(200).json({ message: "Details added successfully.", movie });
+    } catch (error) {
+      res.status(500).json({ message: "Error adding details.", error });
+    }
+
+  },
   
   editMovie: async (req, res) => {
     try {
       const { id } = req.params;
-      const { MovieName, type, duration, censorship, language, showTimings } = req.body;
+      const { MovieName, type, duration, censorship, language, showTimings, TicketPrice } = req.body;
 
       const movie = await Movie.findById(id);
       if (!movie) {
@@ -40,6 +61,7 @@ module.exports = {
       movie.censorship = censorship || movie.censorship;
       movie.language = language || movie.language;
       movie.showTimings = showTimings || movie.showTimings;
+      movie.TicketPrice = TicketPrice || movie.TicketPrice;
 
       await movie.save();
       res.status(200).json({ message: "Movie updated successfully.", movie });

@@ -4,7 +4,10 @@ const movieSchema = new mongoose.Schema({
   MovieName: { type: String, required: true }, 
   type: { type: String, required: true },
   duration: { type: Number, required: true },
-  censorship: { type: String, required: true }, 
+  censorship: { type: String, required: true },
+  castDetails: { type: String, required: true },
+  crewDetails: { type: String, required: true },
+  TicketPrice: { type: Number, required: true }, 
   language: { type: String, required: true }, 
   showTimings: [
     {

@@ -33,6 +33,7 @@ router.get('/:layoutId',authToken,SeatLayoutController.getLayout);
 //Movie
 router.post("/add",authToken, MovieController.addMovie);
 router.put("/update/:id",authToken, MovieController.editMovie);
+router.put("/add-crew-details/:id",authToken, MovieController.addCrewDetails);
 router.get("/get-movies",authToken, MovieController.getAllMovies);
 router.get("/screen/:screenId",authToken, MovieController.getMoviesByScreen);
 

@@ -7,6 +7,7 @@ const jwt = require("jsonwebtoken");
 module.exports = {
   addAddress: async (req, res) => {
     try {
+      
       const { address = "", latitude = "", longitude = "" } = req.body;
       const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
@@ -119,18 +120,31 @@ module.exports = {
 
   getAddress: async (req, res) => {
     const { addressId } = req.params;
+
     try {
-      const address = await Address.findById(addressId).populate('user').exec();
-      if (address) {
-        return res.status(200).json(address);
-      } else {
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({ message: 'Authorization token is missing' });
+      } 
+      const token = authHeader.split(' ')[1];
+      if (!token) {
+        return res.status(401).json({ message: 'Token is missing' });
+      } 
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const userId = decoded.id;  
+      const address = await Address.findById(addressId).populate('user').exec(); 
+      if (!address) {
         return res.status(404).json({ message: 'Address not found' });
+      }  
+      if (address.user._id.toString() !== userId) {
+        return res.status(403).json({ message: 'Access denied: This address does not belong to the current user' });
       }
+      return res.status(200).json(address);
+  
     } catch (error) {
       return res.status(500).json({ message: 'Error fetching address', error: error.message });
     }
   },
-
   //     updateAddress: async (req, res) => {
   //       const { addressId } = req.params;
 
@@ -151,8 +165,10 @@ module.exports = {
 
   getAllAddresses: async (req, res) => {
     try {
-
-      const addresses = await Address.find();
+      const token = req.headers.authorization.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const userId = decoded.id;
+      const addresses = await Address.find({ user: userId });
       return res.status(200).json({
         success: true,
         data: addresses
@@ -164,10 +180,8 @@ module.exports = {
 
   deleteAddress: async (req, res) => {
     const { addressId } = req.params;
-
     try {
       const deletedAddress = await Address.findByIdAndDelete(addressId);
-
       if (deletedAddress) {
         return res.status(200).json({ message: 'Address deleted successfully' });
 
