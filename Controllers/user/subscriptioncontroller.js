@@ -172,42 +172,20 @@ module.exports = {
 			if (!userdata) {
 				return res.status(404).json({ message: "User not found" });
 			}
-			const paymentSuccess = true;
-			const paymentAmount = 100;
-			const subscriptionId = "12345";
-			const referrer = await User.findOne({ referralCode: userdata.referralCode });
-
-			if (paymentSuccess) {
-				if (referrer) {
-					referrer.wallet += paymentAmount;
-					referrer.walletTransactions.push({
-						amount: paymentAmount,
-						type: "credit",
-						description: `Referral bonus for referral code ${userdata.referralCode}`,
-						date: Date.now(),
-					});
-					await referrer.save();
-				}
-				userdata.wallet -= paymentAmount;
-				userdata.walletTransactions.push({
-					amount: paymentAmount,
-					type: "debit",
-					description: `Subscription payment for subscription ID ${subscriptionId}`,
-					date: Date.now(),
-				});
-				await userdata.save();
-			}
+	
 			res.status(200).json({
-				// wallet: {
 				walletBalance: userdata.wallet,
 				transactions: userdata.walletTransactions,
-				// },
 			});
 		} catch (error) {
 			console.error(error);
 			res.status(500).json({ message: "Internal server error" });
 		}
 	}
+	
+	
+	
+	
 
 	,
 
@@ -420,63 +398,76 @@ module.exports = {
 	paymentSuccess: async (req, res) => {
 		try {
 			const { txnid, status, hash } = req.body;
-
+	
 			if (!txnid || !status || !hash) {
 				return res.status(400).send('Missing required fields!');
 			}
-
+	
 			const payuConfig = {
 				merchantKey: '8606337',
 				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
 				authUrl: 'https://test.payu.in/_payment',
 			};
-
+	
 			const hashString = `${payuConfig.salt}|${status}|||||||||||${txnid}|${payuConfig.merchantKey}`;
 			const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
-			// console.log(hash)
-			// console.log(expectedHash);
 			if (hash !== expectedHash) {
 				return res.status(400).send('Invalid hash!');
 			}
-
+	
 			const order = await Order.findOne({ txnId: txnid });
 			if (!order) {
 				return res.status(400).send('Payment validation failed: Order not found!');
 			}
-
-			await User.findByIdAndUpdate(id, { selectSubscription: true });
-
+	
 			if (status === 'success') {
 				await Order.findByIdAndUpdate(order._id, { status: 'success' });
-
+	
 				const user = await User.findById(order.userId);
 				if (!user) {
 					return res.status(400).send('User not found!');
 				}
-
-				await User.findByIdAndUpdate(user._id, { subscription_status: true });
-
+	
 				const subscription = await Subscription.findById(order.subscriptionId);
 				if (!subscription) {
 					return res.status(400).send('Subscription not found!');
 				}
-
+	
 				const subscriptionDays = subscription.days;
 				const currentDate = new Date();
 				const subscriptionEnd = new Date(currentDate);
 				subscriptionEnd.setDate(subscriptionEnd.getDate() + subscriptionDays);
-
-				await User.findByIdAndUpdate(user._id, { subscription_end: subscriptionEnd });
-
+	
+				await User.findByIdAndUpdate(user._id, {
+					subscription_status: true,
+					subscription_end: subscriptionEnd,
+				});
+	
+				const settings = await Settings.findOne({}, 'referalAmount').lean();
+				const referralAmount = settings?.referalAmount || 0;
+				const referrer = await User.findOne({ referralCode: user.referralCode });
+	
+				if (referralAmount > 0 && referrer) {
+					referrer.wallet += referralAmount;
+					referrer.walletTransactions.push({
+						amount: referralAmount,
+						type: "credit",
+						description: `Referral bonus for referral code ${user.referralCode}`,
+						date: Date.now(),
+					});
+					await referrer.save();
+				}
+	
 				return res.status(200).send('Payment successful!');
 			}
-
+	
 			return res.status(400).send('Payment not successful, status: ' + status);
 		} catch (error) {
 			console.error(error);
 			return res.status(500).send('An error occurred while processing the payment.');
 		}
 	}
+	
 
 
 	,
