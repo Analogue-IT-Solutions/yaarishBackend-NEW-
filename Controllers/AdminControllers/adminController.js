@@ -257,7 +257,7 @@ module.exports = {
             user.updatedAt = new Date();
             await user.save();
 
-            req.flash("success", "User details updated successfully");
+            req.flash("success", "Admin updated successfully");
             return res.redirect(`/admin/profile`);
         } catch (error) {
             console.error("Error in update_profile:", error);
@@ -268,7 +268,7 @@ module.exports = {
     Admin: async (req, res) => {
         try {
             const sessionEmail = req.session.admin.email;
-            const users = await User.find({ role: 'admin', email: { $ne: sessionEmail } });
+            const users = await User.find({ role: 'admin', email: { $ne: sessionEmail } }).sort({ createdAt: -1 });
             // //console.log(users)
 
             return res.render("Admin", {
