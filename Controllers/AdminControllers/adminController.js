@@ -408,11 +408,13 @@ module.exports = {
     oneUser: async (req, res) => {
         try {
             const userId = req.params.id;
-            const user = await User.findById(userId).populate('country_id').populate({
+            const user = await User.findById(userId)
+            .populate('country_id') 
+            .populate({
                 path: 'address',
-                select: 'address latitude longitude',
-            });
-
+                select: 'address latitude longitude', 
+            })
+            .populate('referralCode');
             // console.log(user)
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 

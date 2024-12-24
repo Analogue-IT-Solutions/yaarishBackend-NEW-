@@ -164,11 +164,11 @@ module.exports = {
 
 	proof_verification: async (req, res) => {
 		try {
-
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
 			const { aadhar_no, passport_no, drivers_license_no } = req.body;
+	
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
@@ -176,69 +176,87 @@ module.exports = {
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-			let verificationResults = {};
+	
+			let verificationResults = { aadhar: null, passport: null, driversLicense: null };
 			if (aadhar_no) {
-			  try {
-				const aadharResponse = await axios.post(process.env.AUTHBRIDGE_AADHAR_URL, {
-				  aadhar_no,
-				}, {
-				  headers: {
-					'Authorization': `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
-					'Content-Type': 'application/json',
-				  },
-				});
-				verificationResults.aadhar = aadharResponse.data;
-			  } catch (error) {
-				console.error('Error verifying Aadhar:', error.message);
-				verificationResults.aadhar = { success: false, error: error.message };
-			  }
+				try {
+					const aadharResponse = await axios.post(
+						process.env.AUTHBRIDGE_AADHAR_URL,
+						{ aadhar_no },
+						{
+							headers: {
+								Authorization: `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
+								'Content-Type': 'application/json',
+							},
+						}
+					);
+					verificationResults.aadhar = { success: true, data: aadharResponse.data };
+				} catch (error) {
+					console.error('Error verifying Aadhar:', error.message);
+					verificationResults.aadhar = { success: false, error: error.message };
+				}
 			}
 			if (passport_no) {
-			  try {
-				const passportResponse = await axios.post(process.env.AUTHBRIDGE_PASSPORT_URL, {
-				  passport_no,
-				}, {
-				  headers: {
-					'Authorization': `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
-					'Content-Type': 'application/json',
-				  },
-				});
-				verificationResults.passport = passportResponse.data;
-			  } catch (error) {
-				console.error('Error verifying Passport:', error.message);
-				verificationResults.passport = { success: false, error: error.message };
-			  }
+				try {
+					const passportResponse = await axios.post(
+						process.env.AUTHBRIDGE_PASSPORT_URL,
+						{ passport_no },
+						{
+							headers: {
+								Authorization: `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
+								'Content-Type': 'application/json',
+							},
+						}
+					);
+					verificationResults.passport = { success: true, data: passportResponse.data };
+				} catch (error) {
+					console.error('Error verifying Passport:', error.message);
+					verificationResults.passport = { success: false, error: error.message };
+				}
 			}
 			if (drivers_license_no) {
-			  try {
-				const licenseResponse = await axios.post(process.env.AUTHBRIDGE_LICENSE_URL, {
-				  drivers_license_no,
-				}, {
-				  headers: {
-					'Authorization': `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
-					'Content-Type': 'application/json',
-				  },
-				});
-				verificationResults.driversLicense = licenseResponse.data;
-			  } catch (error) {
-				console.error('Error verifying Driving License:', error.message);
-				verificationResults.driversLicense = { success: false, error: error.message };
-			  }
+				try {
+					const licenseResponse = await axios.post(
+						process.env.AUTHBRIDGE_LICENSE_URL,
+						{ drivers_license_no },
+						{
+							headers: {
+								Authorization: `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
+								'Content-Type': 'application/json',
+							},
+						}
+					);
+					verificationResults.driversLicense = { success: true, data: licenseResponse.data };
+				} catch (error) {
+					console.error('Error verifying Driving License:', error.message);
+					verificationResults.driversLicense = { success: false, error: error.message };
+				}
 			}
-
-			user.proofVerification = true;
-
-
+			const allVerified = Object.values(verificationResults).every(
+				(result) => result?.success === true
+			);
+			user.proofVerification = allVerified;
+			user.sp_authenticated = allVerified;
 			const updatedUser = await user.save();
-			return res.status(200).json({
-				message: "Proof verification details updated successfully",
-				user: updatedUser,
-			});
+			if (allVerified) {
+				return res.status(200).json({
+					message: "Proof verification successful",
+					verificationResults,
+					user: updatedUser,
+				});
+			} else {
+				return res.status(200).json({
+					message: "Proof verification partially successful or failed",
+					verificationResults,
+					user: updatedUser,
+				});
+			}
 		} catch (error) {
-			console.error("Error in updateProofVerification:", error.message);
+			console.error("Error in proof_verification:", error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
-	},
+	}
+	,
 
 
 	login: async (req, res) => {

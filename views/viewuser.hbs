@@ -52,6 +52,13 @@
                                     {{#if User.address.address}}{{User.address.address}}{{else}}--------{{/if}}
                                 </p>
                             </li>
+                            <li class="list-group-item">
+                                <b>Referral Code</b>
+                                <p class="float-right">
+                                    {{#if User.referralCode}}{{User.referralCode}}{{else}}--------{{/if}}
+                                </p>
+                            </li>
+
 
                             {{!-- <li class="list-group-item">
                                 <b>Address</b>
@@ -122,6 +129,14 @@
                                                     class="text-danger"></span></label>
                                             <textarea class="form-control" readonly
                                                 rows="1">{{User.address.address}}</textarea>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label class="col-form-label">Referral Code <span
+                                                    class="text-danger"></span></label>
+                                            <textarea class="form-control" readonly
+                                                rows="1">{{User.referralCode}}</textarea>
                                         </div>
                                     </div>
                                 </div>

@@ -61,6 +61,7 @@ const UserSchema = new mongoose.Schema({
         type: String,
         default: false
     },
+    sp_authenticated: { type: Boolean, default: false },
 
     selectServices: { type: Boolean },
     selectLocation: { type: Boolean },
