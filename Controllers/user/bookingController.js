@@ -509,18 +509,18 @@ module.exports = {
         try {
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
-
+    
             const bookingDates = await BookingDate.find({
                 date: { $gte: today, $lte: endOfDay }
             });
-
+    
             if (bookingDates.length === 0) {
                 return res.status(400).json({
                     success: false,
                     message: "No bookings found for today.",
                 });
             }
-
+    
             const bookings = await Booking.find({
                 date: { $in: bookingDates.map(bookingDate => bookingDate._id) }
             })
@@ -544,39 +544,36 @@ module.exports = {
                 })
                 .populate('userId')
                 .exec();
-
-
+    
             const formattedBookings = await Promise.all(
                 bookings.map(async (booking) => {
-                    // console.log(booking);
-                    const userData = await User.findById(booking.userId._id);
+                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;
+    
                     return {
                         bookingId: booking._id,
-                        time: booking.timeId.time,
-                        // userData : {
-                        userId: booking.userId._id,
-                        userName: userData.name,
-                        userPhone: userData.phone,
-                        userEmail: userData.email,
-                        // },
-                        categoryName: booking.categoryId.name,
-                        categoryIcon: booking.categoryId.icon,
-                        services: booking.serviceId,
-                        address: booking.addressId.address,
-                        latitude: booking.addressId.latitude,
-                        longitude: booking.addressId.longitude,
-                        date: moment(booking.date.date).format('YYYY-MM-DD'),
+                        time: booking.timeId ? booking.timeId.time : null,
+                        userId: booking.userId ? booking.userId._id : null,
+                        userName: userData ? userData.name : "Unknown User",
+                        userPhone: userData ? userData.phone : "N/A",
+                        userEmail: userData ? userData.email : "N/A",
+                        categoryName: booking.categoryId ? booking.categoryId.name : "Uncategorized",
+                        categoryIcon: booking.categoryId ? booking.categoryId.icon : "default-icon.png",
+                        services: booking.serviceId || [],
+                        address: booking.addressId ? booking.addressId.address : "Address not available",
+                        latitude: booking.addressId ? booking.addressId.latitude : "0",
+                        longitude: booking.addressId ? booking.addressId.longitude : "0",
+                        date: booking.date ? moment(booking.date.date).format('YYYY-MM-DD') : null,
                         status: booking.status,
                     };
                 })
             );
-            // console.log(formattedBookings)
+    
             const response = {
                 success: true,
                 totalBookings: formattedBookings.length,
                 bookings: formattedBookings
             };
-
+    
             return res.status(200).json(response);
         } catch (error) {
             console.error("Error fetching today's bookings:", error);
