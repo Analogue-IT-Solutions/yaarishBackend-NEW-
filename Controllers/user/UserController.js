@@ -91,6 +91,16 @@ module.exports = {
 					return true;
 				})
 				.run(req);
+				await body('referralCode')
+            .optional({ checkFalsy: true })
+            .custom(async (value) => {
+                const userWithReferral = await User.findOne({ referralCode: value });
+                if (!userWithReferral) {
+                    throw new Error('Invalid referral code');
+                }
+                return true;
+            })
+            .run(req);
 
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
