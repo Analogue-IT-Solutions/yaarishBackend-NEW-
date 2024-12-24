@@ -114,17 +114,17 @@ module.exports = {
 			const subscriptions = await Subscription.find({ status: 'Active' })
 				.select(['name', 'days', 'price', 'discount', 'status']);
 
-			
-
 			return res.status(200).json({
 				data: subscriptions.map(subscription => ({
 					...subscription.toObject(), // Convert MongoDB document to plain object
+					price: subscription.price.toString(), // Convert price to string
 					currency: currency.code,
 					symbol: currency.symbol
 				})),
 				currency: currency.code,
 				symbol: currency.symbol
 			});
+
 
 		} catch (error) {
 			return res.status(500).json({ message: 'Server error', error: error.message });
@@ -133,83 +133,83 @@ module.exports = {
 
 	getSubscriptionById: async (req, res) => {
 		try {
-    const token = req.headers.authorization.split(' ')[1];
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    const serviceProviderId = decoded.id;
-    const { id } = req.params;
+			const token = req.headers.authorization.split(' ')[1];
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const serviceProviderId = decoded.id;
+			const { id } = req.params;
 
-    const subscription = await Subscription.findById(id);
-    if (!subscription) {
-      return res.status(404).json({ message: 'Subscription not found' });
-    }
+			const subscription = await Subscription.findById(id);
+			if (!subscription) {
+				return res.status(404).json({ message: 'Subscription not found' });
+			}
 
-    const serviceProvider = await User.findById(serviceProviderId);
-    if (!serviceProvider) {
-      return res.status(404).json({ message: 'Service provider not found' });
-    }
+			const serviceProvider = await User.findById(serviceProviderId);
+			if (!serviceProvider) {
+				return res.status(404).json({ message: 'Service provider not found' });
+			}
 
-    serviceProvider.subscribed = true;
-    await serviceProvider.save();
+			serviceProvider.subscribed = true;
+			await serviceProvider.save();
 
-    return res.status(200).json({
-      message: 'Subscription Retrived',
-	  subscriptionDetails: subscription,
-    });
-  } catch (error) {
-    return res.status(500).json({ message: 'Error processing subscription', error: error.message });
-  }
-},
-	
-viewWallet: async (req, res) => {
-	try {
-	  const token = req.headers.authorization?.split(' ')[1];
-	  if (!token) {
-		return res.status(401).json({ message: "Authorization token is missing" });
-	  }
-	  const user = jwt.verify(token, process.env.JWT_SECRET);
-	  const userId = user.id;
-	  const userdata = await User.findById(userId);
-	  if (!userdata) {
-		return res.status(404).json({ message: "User not found" });
-	  }
-	  const paymentSuccess = true;
-	  const paymentAmount = 100;
-	  const subscriptionId = "12345"; 
-	  const referrer = await User.findOne({ referralCode: userdata.referralCode });
-  
-	  if (paymentSuccess) {
-		if (referrer) {
-		  referrer.wallet += paymentAmount; 
-		  referrer.walletTransactions.push({
-			amount: paymentAmount,
-			type: "credit",
-			description: `Referral bonus for referral code ${userdata.referralCode}`,
-			date: Date.now(),
-		  });
-		  await referrer.save();
+			return res.status(200).json({
+				message: 'Subscription Retrived',
+				subscriptionDetails: subscription,
+			});
+		} catch (error) {
+			return res.status(500).json({ message: 'Error processing subscription', error: error.message });
 		}
-		userdata.wallet -= paymentAmount; 
-		userdata.walletTransactions.push({
-		  amount: paymentAmount,
-		  type: "debit",
-		  description: `Subscription payment for subscription ID ${subscriptionId}`,
-		  date: Date.now(),
-		});
-		await userdata.save(); 
-	  }
-	  res.status(200).json({
-		// wallet: {
-		  walletBalance: userdata.wallet,
-		  transactions: userdata.walletTransactions,
-		// },
-	  });
-	} catch (error) {
-	  console.error(error);
-	  res.status(500).json({ message: "Internal server error" });
+	},
+
+	viewWallet: async (req, res) => {
+		try {
+			const token = req.headers.authorization?.split(' ')[1];
+			if (!token) {
+				return res.status(401).json({ message: "Authorization token is missing" });
+			}
+			const user = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = user.id;
+			const userdata = await User.findById(userId);
+			if (!userdata) {
+				return res.status(404).json({ message: "User not found" });
+			}
+			const paymentSuccess = true;
+			const paymentAmount = 100;
+			const subscriptionId = "12345";
+			const referrer = await User.findOne({ referralCode: userdata.referralCode });
+
+			if (paymentSuccess) {
+				if (referrer) {
+					referrer.wallet += paymentAmount;
+					referrer.walletTransactions.push({
+						amount: paymentAmount,
+						type: "credit",
+						description: `Referral bonus for referral code ${userdata.referralCode}`,
+						date: Date.now(),
+					});
+					await referrer.save();
+				}
+				userdata.wallet -= paymentAmount;
+				userdata.walletTransactions.push({
+					amount: paymentAmount,
+					type: "debit",
+					description: `Subscription payment for subscription ID ${subscriptionId}`,
+					date: Date.now(),
+				});
+				await userdata.save();
+			}
+			res.status(200).json({
+				// wallet: {
+				walletBalance: userdata.wallet,
+				transactions: userdata.walletTransactions,
+				// },
+			});
+		} catch (error) {
+			console.error(error);
+			res.status(500).json({ message: "Internal server error" });
+		}
 	}
-  }
-  
-  ,
+
+	,
 
 	initiatePayment: async (req, res) => {
 		try {
@@ -337,7 +337,7 @@ viewWallet: async (req, res) => {
 				return res.status(404).json({ message: "Subscription not found" });
 			}
 
-			
+
 
 			const payuConfig = {
 				merchantKey: '8606337',
@@ -349,7 +349,7 @@ viewWallet: async (req, res) => {
 
 			const paymentAmount = 100; // You would get the actual amount from the subscription service
 			const paymentSuccess = true; // Assuming the payment was successful
-	
+
 			if (paymentSuccess) {
 				// Credit the referrer's wallet (if referral exists)
 				if (referrer) {
@@ -362,7 +362,7 @@ viewWallet: async (req, res) => {
 					});
 					await referrer.save(); // Save referrer data
 				}
-	
+
 				// Debit the service provider's wallet (the user making the payment)
 				userdata.wallet -= paymentAmount; // Debit the user's wallet for payment
 				userdata.walletTransactions.push({
@@ -400,7 +400,7 @@ viewWallet: async (req, res) => {
 				surl: `${baseUrl}/payu/success`,
 				furl: `${baseUrl}/payu/failure`,
 				hash,
-				production: '1', 
+				production: '1',
 				currency: currency.code
 			};
 
@@ -420,17 +420,17 @@ viewWallet: async (req, res) => {
 	paymentSuccess: async (req, res) => {
 		try {
 			const { txnid, status, hash } = req.body;
-	
+
 			if (!txnid || !status || !hash) {
 				return res.status(400).send('Missing required fields!');
 			}
-	
+
 			const payuConfig = {
 				merchantKey: '8606337',
 				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
 				authUrl: 'https://test.payu.in/_payment',
 			};
-	
+
 			const hashString = `${payuConfig.salt}|${status}|||||||||||${txnid}|${payuConfig.merchantKey}`;
 			const expectedHash = crypto.createHash('sha512').update(hashString).digest('hex');
 			// console.log(hash)
@@ -438,46 +438,46 @@ viewWallet: async (req, res) => {
 			if (hash !== expectedHash) {
 				return res.status(400).send('Invalid hash!');
 			}
-	
+
 			const order = await Order.findOne({ txnId: txnid });
 			if (!order) {
 				return res.status(400).send('Payment validation failed: Order not found!');
 			}
 
 			await User.findByIdAndUpdate(id, { selectSubscription: true });
-	
+
 			if (status === 'success') {
 				await Order.findByIdAndUpdate(order._id, { status: 'success' });
-	
+
 				const user = await User.findById(order.userId);
 				if (!user) {
 					return res.status(400).send('User not found!');
 				}
-	
+
 				await User.findByIdAndUpdate(user._id, { subscription_status: true });
-	
+
 				const subscription = await Subscription.findById(order.subscriptionId);
 				if (!subscription) {
 					return res.status(400).send('Subscription not found!');
 				}
-	
+
 				const subscriptionDays = subscription.days;
 				const currentDate = new Date();
 				const subscriptionEnd = new Date(currentDate);
 				subscriptionEnd.setDate(subscriptionEnd.getDate() + subscriptionDays);
-	
+
 				await User.findByIdAndUpdate(user._id, { subscription_end: subscriptionEnd });
-	
+
 				return res.status(200).send('Payment successful!');
 			}
-	
+
 			return res.status(400).send('Payment not successful, status: ' + status);
 		} catch (error) {
 			console.error(error);
 			return res.status(500).send('An error occurred while processing the payment.');
 		}
 	}
-	
+
 
 	,
 	paymentfailure: async (req, res) => {
