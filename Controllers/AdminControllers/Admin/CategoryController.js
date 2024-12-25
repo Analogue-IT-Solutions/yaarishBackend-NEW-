@@ -38,7 +38,7 @@ module.exports = {
 		try {
 			const { name } = req.body;
 			if (!name) {
-				req.flash('error', "Category name must contain only letters and be between 3 to 30 characters.");
+				req.flash('error', "Service name is required.");
 				return res.redirect('/admin/category');
 			}
 			const categoryPicture = req.files ? req.files.categoryPicture : null;
@@ -63,7 +63,7 @@ module.exports = {
 
 	getCategories: async (req, res) => {
 		try {
-			const categories = await Category.find();
+			const categories = await Category.find().sort({ createdAt:-1 });
 			return res.status(200).json({ categories });
 		} catch (error) {
 			console.log(error);
@@ -73,7 +73,7 @@ module.exports = {
 
 	updateCategory: async (req, res) => {
 		try {
-			console.log(req.body)
+			// console.log(req.body)
 			const categoryId = req.params.id;
 			const { name, Status } = req.body;
 			const categoryIcon = req.files ? req.files.categoryPicture : null;
@@ -106,7 +106,7 @@ module.exports = {
 	
 			await category.save();
 	
-			req.flash('success', "Category updated successfully");
+			req.flash('success', "Service updated successfully");
 			return res.redirect('/admin/category');
 		} catch (error) {
 			console.log(error);
@@ -121,14 +121,14 @@ module.exports = {
 			const categoryId = req.params.id;
 	
 			if (!categoryId) {
-				req.flash("error", "Invalid category ID");
+				req.flash("error", "Invalid service ID");
 				return res.redirect("/admin/category");
 			}
 	
 			const category = await Category.findById(categoryId);
 	
 			if (!category) {
-				req.flash("error", "Category not found");
+				req.flash("error", "Service not found");
 				return res.redirect("/admin/category");
 			}
 	

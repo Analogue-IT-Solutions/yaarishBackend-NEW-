@@ -4,7 +4,7 @@ const User = require('../../../Models/userModel');
 module.exports = {
 
 	allSubscription: async (req, res) => {
-		const Subscriptions = await Subscription.find();
+		const Subscriptions = await Subscription.find().sort({ createdAt: -1 });
 		return res.render('Subscriptions', {
 			allSubscriptions: Subscriptions,
 			success: req.flash("success"),
@@ -59,7 +59,7 @@ module.exports = {
 				req.flash('error', "error while creating subscription");
 				return res.redriect('/admin/subscription');
 			}
-			req.flash('success', "subscription added successfully");
+			req.flash('success', "Subscription added successfully");
 			return res.redirect('/admin/subscription');
 		} catch (error) {
 			//console.log(error);
@@ -74,7 +74,8 @@ module.exports = {
 	update: async (req, res) => {
 		try {
 			const subscriptionId = req.params.id;
-			const { name, price, discount, status } = req.body;
+			const { name, price,duration, discount, status } = req.body;
+			console.log()
 
 			if (!subscriptionId) {
 				req.flash('error', "Invalid subscription Id");
@@ -96,8 +97,8 @@ module.exports = {
 
 			await subscription.save();
 
-			req.flash('success', "subscription updated successfully");
-			return res.redirect('/admin/subscription');
+			req.flash('success', "Subscription updated successfully");
+			return res.redirect(`/admin/subscriptions/${subscriptionId}`);
 
 
 		} catch (error) {
@@ -124,7 +125,7 @@ module.exports = {
 
 			}
 			await Subscription.findByIdAndDelete(id);
-			req.flash("success", "subscription successfully deleted");
+			req.flash("success", "Subscription successfully deleted");
 			return res.redirect("/admin/subscription");
 		} catch (error) {
 			//console.log(error);

@@ -95,7 +95,7 @@
         </div>
     </div>
 </div>
-{{!-- <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModal" aria-hidden="true">
+<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModal" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -130,61 +130,7 @@
             </form>
         </div>
     </div>
-</div> --}}
-
-<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModal" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 style="color: black; font-weight: bold;">Update Service</h3>
-            </div>
-            <form id="updateForm" action="/admin/update-category/{{this._id}}" method="post"
-                enctype="multipart/form-data">
-                <div class="modal-body">
-                    <label for="categoryName">Service</label>
-                    <input type="text" class="form-control" id="service" name="name" placeholder="Title" required>
-                    <div id="error-message" style="color: red; font-size: 12px; display: none;">
-                        Name should contain between 3 and 40 characters.
-                    </div>
-                </div>
-                <div class="modal-body">
-                    <label for="icon">Service Image</label><br>
-                    <input type="file" class="modal-file" id="icon" name="categoryPicture" accept=".jpg,.jpeg,.png"><br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.</small>
-                    <div id="iconError" class="text-danger" style="color: red; display: none;">Please upload a valid
-                        image file (.jpg, .jpeg, .png).</div>
-                </div>
-
-                <div class="modal-body">
-                    <label for="status">Status</label>
-                    <select name="Status" id="categoryStatus" class="form-control">
-                        <option value="Active">Active</option>
-                        <option value="Inactive">Inactive</option>
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success">Update</button>
-                </div>
-            </form>
-        </div>
-    </div>
 </div>
-
-<script>
-    document.getElementById('updateForm').addEventListener('submit', function (e) {
-        const serviceInput = document.getElementById('service');
-        const errorMessage = document.getElementById('error-message');
-
-        if (serviceInput.value.length < 3 || serviceInput.value.length > 40) {
-            e.preventDefault(); // Prevent form submission
-            errorMessage.style.display = 'block';
-        } else {
-            errorMessage.style.display = 'none';
-        }
-    });
-</script>
-
-
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModal" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
