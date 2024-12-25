@@ -86,7 +86,7 @@ adminRouter.get('/category/:id',CategoryController.oneCategory);
 //service
 adminRouter.get('/service',ServiceController.allServices);
 // adminRouter.get('/service/:status',ServiceController.by_status);
-adminRouter.post('/store-service',ServiceController.addService);
+adminRouter.post('/store-service/:id',ServiceController.addService);
 adminRouter.post('/update-service/:id',ServiceController.update);
 adminRouter.get('/delete-service/:id',ServiceController.delete);
 
