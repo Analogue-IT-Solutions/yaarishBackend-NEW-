@@ -149,10 +149,15 @@
       </div>
       <form action="/admin/store-Admin" method="post" enctype="multipart/form-data" onsubmit="changeButtonState()">
         <div class="modal-body">
-          <label for="">Name</label>
-          <input type="text" class="form-control" name="name" placeholder="First Name" required maxlength="30"
-            minlength="3">
+          <label for="name">Name</label>
+          <input type="text" class="form-control" id="name" name="name" placeholder="First Name" required maxlength="30"
+            minlength="3" pattern="^[a-zA-Z\s]+$">
+          <small id="nameError" class="text-danger" style="display: none;">Name should only contain letters and spaces
+            (3-30 characters).</small>
         </div>
+
+
+
         <div class="modal-body">
           <label for="email">Email</label>
           <input type="text" class="form-control" name="email" id="email" placeholder="Email" required maxlength="50"
@@ -164,7 +169,9 @@
           <label for="phone">Mobile</label>
           <div class="input-group">
             <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
-              value="{{User.phone}}" required maxlength="10" pattern="[0-9]{10}">
+              value="{{User.phone}}" required maxlength="10" pattern="[0-9]{6,9}">
+            <span id="phone-error2" class="text-danger" style="display: none;">Phone number should be between 6 and 9
+              digits.</span>
           </div>
         </div>
         <div class="modal-body">
@@ -219,28 +226,40 @@
       </div>
       <form action="/admin/update-admin/{{this._id}}" method="post" enctype="multipart/form-data">
         <div class="modal-body">
-          <label for="">Name</label>
+          <label for="update-name">Name</label>
           <input type="text" class="form-control" name="name" id="update-name" placeholder="Name" required
-            maxlength="30" minlength="3">
+            maxlength="30" minlength="3" pattern="^[a-zA-Z\s]+$" oninput="validateName(this)">
+          <small id="nameError" class="text-danger" style="display: none;">
+            Name should only contain letters and spaces (3-30 characters).
+          </small>
         </div>
 
         <div class="modal-body">
-          <label for="">Email</label>
+          <label for="update-email">Email</label>
           <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
             maxlength="50" oninput="validateEmail(this)">
-          <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
-            example@domain.com).</small>
+          <small id="emailError" class="text-danger" style="display: none;">
+            Please enter a valid email address (e.g., example@domain.com).
+          </small>
         </div>
 
         <script>
+          function validateName(input) {
+            const nameRegex = /^[a-zA-Z\s]{3,30}$/;
+            const errorElement = document.getElementById('nameError');
+
+            if (!nameRegex.test(input.value)) {
+              errorElement.style.display = 'block';
+            } else {
+              errorElement.style.display = 'none';
+            }
+          }
+
           function validateEmail(input) {
-
             input.value = input.value.toLowerCase();
-
 
             const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
             const errorElement = document.getElementById('emailError');
-
 
             if (!emailRegex.test(input.value)) {
               errorElement.style.display = 'block';
@@ -250,25 +269,69 @@
           }
         </script>
 
+
         <div class="modal-body">
-          <label for="update-phone">Mobile</label>
+          <label for="phone">Mobile</label>
           <div class="input-group">
-            <input type="tel" class="form-control" id="update-phone" name="phone" placeholder="Phone Number" required>
+            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
+              value="{{User.phone}}" required maxlength="9" pattern="[0-9]{6,9}">
+            <span id="phone-error2" class="text-danger" style="display: none;">
+              Phone number should be between 6 and 9 digits.
+            </span>
           </div>
         </div>
 
         <script>
-          const updatePhoneInput = document.querySelector("#update-phone");
-const itiUpdate = window.intlTelInput(updatePhoneInput, {
-  initialCountry: "auto",
-  separateDialCode: true,
-  preferredCountries: ['us', 'gb', 'ca'],
-});
+          // Phone number validation
+          document.getElementById('phone').addEventListener('input', function () {
+            const phone = document.getElementById('phone');
+            const errorMessage = document.getElementById('phone-error2');
 
-// Update the input field with saved data
-updatePhoneInput.value = savedData.phone; // Set the phone number
-itiUpdate.setCountry(savedData.countryCode);
+            // Check if the phone number matches the pattern of 6–9 digits
+            const phonePattern = /^[0-9]{6,9}$/;
+
+            if (!phonePattern.test(phone.value)) {
+              // Show the error message and add an invalid class if invalid
+              errorMessage.style.display = 'block';
+              phone.classList.add('is-invalid');
+            } else {
+              // Hide the error message and remove the invalid class if valid
+              errorMessage.style.display = 'none';
+              phone.classList.remove('is-invalid');
+            }
+          });
         </script>
+
+        <script>
+          // International Telephone Input initialization
+          const updatePhoneInput = document.querySelector("#phone"); // Updated selector
+          const savedData = {
+            phone: "{{User.phone}}", // Replace with dynamic server-side rendering data
+            countryCode: "{{User.countryCode}}" // Replace with server-side data
+          };
+
+          const itiUpdate = window.intlTelInput(updatePhoneInput, {
+            initialCountry: "auto",
+            separateDialCode: true,
+            preferredCountries: ['us', 'gb', 'ca'],
+            geoIpLookup: function (callback) {
+              fetch('https://ipinfo.io/json?token=<YOUR_TOKEN>') // Replace <YOUR_TOKEN> with your token
+                .then(response => response.json())
+                .then(data => callback(data.country))
+                .catch(() => callback('us')); // Default to 'us' if lookup fails
+            }
+          });
+
+          // Update the input field with saved data
+          if (savedData.phone) {
+            updatePhoneInput.value = savedData.phone; // Set the phone number
+          }
+          if (savedData.countryCode) {
+            itiUpdate.setCountry(savedData.countryCode); // Set the country code
+          }
+        </script>
+
+
 
 
         </script>
@@ -304,26 +367,39 @@ itiUpdate.setCountry(savedData.countryCode);
 
 </body>
 
+<script>
+  const nameInput = document.getElementById('name');
+  const errorMessage = document.getElementById('nameError');
+
+  nameInput.addEventListener('input', function () {
+    const namePattern = /^[a-zA-Z\s]{3,30}$/;
+    if (!namePattern.test(nameInput.value)) {
+      errorMessage.style.display = 'block'; // Show the error message
+    } else {
+      errorMessage.style.display = 'none'; // Hide the error message
+    }
+  });
+</script>
 
 <script>
 
   var phoneInput = document.querySelector("#phone");
-var iti = window.intlTelInput(phoneInput, {
-  initialCountry: "auto",
-  separateDialCode: true,
-  preferredCountries: ['us', 'gb', 'ca'],
-});
+  var iti = window.intlTelInput(phoneInput, {
+    initialCountry: "auto",
+    separateDialCode: true,
+    preferredCountries: ['us', 'gb', 'ca'],
+  });
 
-phoneInput.addEventListener("countrychange", function () {
-  var selectedCountry = iti.getSelectedCountryData();
-  var combinedDetails = {
-    dialCode: selectedCountry.dialCode,
-    countryCode: selectedCountry.iso2,
-    countryName: selectedCountry.name,
-  };
+  phoneInput.addEventListener("countrychange", function () {
+    var selectedCountry = iti.getSelectedCountryData();
+    var combinedDetails = {
+      dialCode: selectedCountry.dialCode,
+      countryCode: selectedCountry.iso2,
+      countryName: selectedCountry.name,
+    };
 
-  console.log(combinedDetails);
-});
+    console.log(combinedDetails);
+  });
 
 
 

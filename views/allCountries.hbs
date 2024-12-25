@@ -100,19 +100,19 @@
             <form id="addCountryForm" action="/admin/store-country" method="post" enctype="multipart/form-data"
                 onsubmit="return handleFormSubmit()">
                 <div class="modal-body">
-                    <label for="">Country Name</label>
-                    <input type="text" class="form-control" name="name" placeholder="Country Name" required>
-                </div>
-                <div class="modal-body">
-                    <label for="">Country Code</label>
-                    <input type="number" class="form-control" name="code" minlength="1" maxlength="5"
+                    <label for="countryCode">Country Code</label>
+                    <input type="number" class="form-control" id="countryCode" name="code" minlength="1" maxlength="5"
                         placeholder="Country code" required>
+                    <div id="countryCodeError" class="text-danger" style="color: red; display: none;">Please enter a
+                        valid country code (1-5 digits).</div>
                 </div>
                 <div class="modal-body">
-                    <label for="">Icon</label>
-                    <input type="file" class="form-control" name="countryPicture" placeholder="file"
+                    <label for="countryIcon">Icon</label>
+                    <input type="file" class="form-control" id="countryIcon" name="countryPicture" placeholder="file"
                         accept=".jpg, .jpeg, .png" required>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.</small>
+                    <div id="countryIconError" class="text-danger" style="color: red; display: none;">Please upload a
+                        valid image file (.jpg, .jpeg, .png).</div>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" id="submitBtn" class="btn btn-success"
@@ -259,6 +259,40 @@
 </script>
 {{!-- update modal --}}
 
+
+<script>
+    const form = document.getElementById('countryForm');
+    const countryCodeInput = document.getElementById('countryCode');
+    const countryIconInput = document.getElementById('countryIcon');
+    const countryCodeError = document.getElementById('countryCodeError');
+    const countryIconError = document.getElementById('countryIconError');
+
+    form.addEventListener('submit', (event) => {
+        let isValid = true;
+
+        // Validate Country Code
+        const code = countryCodeInput.value;
+        if (!code || code.length < 1 || code.length > 5) {
+            countryCodeError.style.display = 'block';
+            isValid = false;
+        } else {
+            countryCodeError.style.display = 'none';
+        }
+
+        // Validate Icon
+        const file = countryIconInput.files[0];
+        if (!file || !['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+            countryIconError.style.display = 'block';
+            isValid = false;
+        } else {
+            countryIconError.style.display = 'none';
+        }
+
+        if (!isValid) {
+            event.preventDefault(); // Prevent form submission if validation fails
+        }
+    });
+</script>
 <script>
     $(document).ready(function () {
         $('#updateModal').on('show.bs.modal', function (event) {

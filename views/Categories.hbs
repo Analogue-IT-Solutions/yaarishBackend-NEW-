@@ -73,16 +73,21 @@
             <div class="modal-header">
                 <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Service</h5>
             </div>
-            <form action="/admin/store-category" method="post" enctype="multipart/form-data">
+            <form action="/admin/store-category" method="post" enctype="multipart/form-data" id="serviceForm"
+                novalidate>
                 <div class="modal-body">
-                    <label for="">Service</label>
-                    <input type="text" class="form-control" name="name" placeholder="Title" required>
+                    <label for="serviceName">Service</label>
+                    <input type="text" class="form-control" id="serviceName" name="name" placeholder="Title" required>
+                    <div id="serviceNameError" class="text-danger" style="color: red; display: none;">Service name must
+                        be at least 3 characters long.</div>
                 </div>
                 <div class="modal-body">
-                    <label for="Category Picture">Icon</label><br>
-                    <input type="file" class="modal-file" name="categoryPicture" required id="categoryPicture"
+                    <label for="categoryPicture">Icon</label><br>
+                    <input type="file" class="modal-file" id="categoryPicture" name="categoryPicture" required
                         accept=".jpg,.jpeg,.png"><br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.</small>
+                    <div id="categoryPictureError" class="text-danger" style="color: red; display: none;">Please upload
+                        a valid image file (.jpg, .jpeg, .png).</div>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success"
@@ -100,13 +105,18 @@
             </div>
             <form action="/admin/update-category/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="">Category</label>
-                    <input type="text" class="form-control" name="name" placeholder="Title" required>
+                    <label for="categoryName">Category</label>
+                    <input type="text" class="form-control" id="categoryName" name="name" placeholder="Title" required>
+                    <div id="categoryNameError" class="text-danger" style="color: red; display: none;">Please enter a
+                        valid category name.</div>
                 </div>
                 <div class="modal-body">
-                    <label for="icon"></label><br>
-                    <input type="file" class="modal-file" name="categoryPicture" id="icon" accept=".jpg,.jpeg,.png"><br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                    <label for="icon">Icon</label><br>
+                    <input type="file" class="modal-file" id="icon" name="categoryPicture" accept=".jpg,.jpeg,.png"
+                        required><br>
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.</small>
+                    <div id="iconError" class="text-danger" style="color: red; display: none;">Please upload a valid
+                        image file (.jpg, .jpeg, .png).</div>
                 </div>
 
                 <div class="modal-body">
@@ -151,20 +161,72 @@
 </script>
 
 <script>
- $(document).ready(function () {
-    $('#updateModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget); 
-        var modal = $(this);      
-        var categoryId = button.data('id');
-        var categoryTitle = button.data('categorytitle');
-        var categoryStatus = button.data('categorystatus');         
-        modal.find('form').attr('action', '/admin/update-category/' + categoryId);       
-        modal.find('input[name="name"]').val(categoryTitle);
-        modal.find('select[name="Status"]').val(categoryStatus);
+    $(document).ready(function () {
+        $('#updateModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var modal = $(this);
+            var categoryId = button.data('id');
+            var categoryTitle = button.data('categorytitle');
+            var categoryStatus = button.data('categorystatus');
+            modal.find('form').attr('action', '/admin/update-category/' + categoryId);
+            modal.find('input[name="name"]').val(categoryTitle);
+            modal.find('select[name="Status"]').val(categoryStatus);
+        });
     });
-});
 
 </script>
+
+<script>
+    // Get form elements
+    const serviceNameInput = document.getElementById('serviceName');
+    const serviceNameError = document.getElementById('serviceNameError');
+    const categoryPictureInput = document.getElementById('categoryPicture');
+    const categoryPictureError = document.getElementById('categoryPictureError');
+    const form = document.getElementById('serviceForm');
+
+    // Validate Service Name while typing
+    serviceNameInput.addEventListener('input', () => {
+        if (serviceNameInput.value.trim().length < 3) {
+            serviceNameError.style.display = 'block';
+        } else {
+            serviceNameError.style.display = 'none';
+        }
+    });
+
+    // Validate Category Picture when a file is selected
+    categoryPictureInput.addEventListener('change', () => {
+        const file = categoryPictureInput.files[0];
+        if (!file || !['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+            categoryPictureError.style.display = 'block';
+        } else {
+            categoryPictureError.style.display = 'none';
+        }
+    });
+
+    // Validate inputs before submitting the form
+    form.addEventListener('submit', (event) => {
+        let isValid = true;
+
+        // Final validation for Service Name
+        if (serviceNameInput.value.trim().length < 3) {
+            serviceNameError.style.display = 'block';
+            isValid = false;
+        }
+
+        // Final validation for Category Picture
+        const file = categoryPictureInput.files[0];
+        if (!file || !['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
+            categoryPictureError.style.display = 'block';
+            isValid = false;
+        }
+
+        if (!isValid) {
+            event.preventDefault(); // Prevent form submission if validation fails
+        }
+    });
+</script>
+
+
 
 {{!--
 <script>

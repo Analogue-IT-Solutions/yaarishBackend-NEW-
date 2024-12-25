@@ -96,28 +96,40 @@
             <form action="/admin/store-subscription" method="post" enctype="multipart/form-data"
                 id="addSubscriptionForm" onsubmit="return validateFile()">
                 <div class="modal-body">
-                    <label for="">Subscription Name</label>
-                    <input type="text" class="form-control" name="name" placeholder="Subscription Name" required
-                        maxlength="30" minlength="3">
+                    <label for="subscriptionName">Subscription Name</label>
+                    <input type="text" class="form-control" id="subscriptionName" name="name"
+                        placeholder="Subscription Name" required maxlength="30" minlength="3">
+                    <div id="subscriptionNameError" class="text-danger" style="color: red; display: none;">Subscription
+                        name must be between 3 and 30 characters long.</div>
                 </div>
 
                 <div class="modal-body">
-                    <label for="">Duration (days)</label>
-                    <input type="number" class="form-control" name="days" placeholder="Subscription Duration" required
+                    <label for="subscriptionDuration">Duration (days)</label>
+                    <input type="number" class="form-control" id="subscriptionDuration" name="days"
+                        placeholder="Subscription Duration" required
                         oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    <div id="subscriptionDurationError" class="text-danger" style="color: red; display: none;">Please
+                        enter a valid duration (positive integer).</div>
                 </div>
 
                 <div class="modal-body">
-                    <label for="">Price</label>
-                    <input type="number" class="form-control" name="price" placeholder="Subscription Price" required
+                    <label for="subscriptionPrice">Price</label>
+                    <input type="number" class="form-control" id="subscriptionPrice" name="price"
+                        placeholder="Subscription Price" required
                         oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <div id="subscriptionPriceError" class="text-danger" style="color: red; display: none;">Please enter
+                        a valid price (positive number).</div>
                 </div>
 
                 <div class="modal-body">
-                    <label for="">Discount(%)</label>
-                    <input type="number" class="form-control" name="discount" placeholder="Subscription Discount"
-                        required oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <label for="subscriptionDiscount">Discount (%)</label>
+                    <input type="number" class="form-control" id="subscriptionDiscount" name="discount"
+                        placeholder="Subscription Discount" required
+                        oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <div id="subscriptionDiscountError" class="text-danger" style="color: red; display: none;">Please
+                        enter a valid discount percentage (0-100).</div>
                 </div>
+
 
                 <div class="modal-body">
                     <label for="">Status</label>
@@ -158,21 +170,38 @@
             </div>
             <form action="/admin/update-subscription/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="Country Name">Subscription Name</label><br>
-                    <input type="text" class="form-control" name="name" required maxlength="30" minlength="3">
+                    <label for="subscriptionName">Subscription Name</label><br>
+                    <input type="text" class="form-control" id="subscriptionName" name="name" required maxlength="30"
+                        minlength="3" placeholder="Subscription Name">
+                    <div id="subscriptionNameError" class="text-danger" style="color: red; display: none;">Subscription
+                        name must be between 3 and 30 characters long.</div>
                 </div>
+
                 <div class="modal-body">
-                    <label for="">Duration (days)</label>
-                    <input type="number" class="form-control days" name="days" placeholder="Subscription Duration">
+                    <label for="subscriptionDuration">Duration (days)</label>
+                    <input type="number" class="form-control days" id="subscriptionDuration" name="days"
+                        placeholder="Subscription Duration" required
+                        oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                    <div id="subscriptionDurationError" class="text-danger" style="color: red; display: none;">Please
+                        enter a valid duration (positive integer).</div>
                 </div>
+
                 <div class="modal-body">
-                    <label for="">Subscription Price</label>
-                    <input type="number" class="form-control price" name="price" placeholder="Subscription Price">
+                    <label for="subscriptionPrice">Subscription Price</label>
+                    <input type="number" class="form-control price" id="subscriptionPrice" name="price"
+                        placeholder="Subscription Price" required
+                        oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <div id="subscriptionPriceError" class="text-danger" style="color: red; display: none;">Please enter
+                        a valid price (positive number).</div>
                 </div>
+
                 <div class="modal-body">
-                    <label for="">Subscription Discount(%)</label>
-                    <input type="number" class="form-control discount" name="discount"
-                        placeholder="Subscription Discount">
+                    <label for="subscriptionDiscount">Subscription Discount (%)</label>
+                    <input type="number" class="form-control discount" id="subscriptionDiscount" name="discount"
+                        placeholder="Subscription Discount" required
+                        oninput="this.value = this.value.replace(/[^0-9.]/g, '')">
+                    <div id="subscriptionDiscountError" class="text-danger" style="color: red; display: none;">Please
+                        enter a valid discount percentage (0-100).</div>
                 </div>
                 <div class="modal-body">
                     <label for="status">Status</label>
@@ -230,6 +259,122 @@
             $('.discount').val(discount)
             $('.status').val(status)
         });
+    });
+</script>
+
+<script>
+    // Show error function
+    function showError(element, errorId, message) {
+        const errorElement = document.getElementById(errorId);
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        errorElement.style.color = 'red';  // Ensure red color for error message
+        element.classList.add('is-invalid'); // Add red border
+    }
+
+    // Hide error function
+    function hideError(element, errorId) {
+        const errorElement = document.getElementById(errorId);
+        errorElement.style.display = 'none';
+        element.classList.remove('is-invalid'); // Remove red border
+    }
+
+    // Subscription Name Validation
+    const subscriptionNameInput = document.getElementById('subscriptionName');
+    subscriptionNameInput.addEventListener('input', function() {
+        if (subscriptionNameInput.value.length < 3 || subscriptionNameInput.value.length > 30) {
+            showError(subscriptionNameInput, 'subscriptionNameError', 'Subscription name must be between 3 and 30 characters long.');
+        } else {
+            hideError(subscriptionNameInput, 'subscriptionNameError');
+        }
+    });
+
+    // Subscription Duration Validation
+    const subscriptionDurationInput = document.getElementById('subscriptionDuration');
+    subscriptionDurationInput.addEventListener('input', function() {
+        if (subscriptionDurationInput.value <= 0 || !Number.isInteger(Number(subscriptionDurationInput.value))) {
+            showError(subscriptionDurationInput, 'subscriptionDurationError', 'Please enter a valid duration (positive integer).');
+        } else {
+            hideError(subscriptionDurationInput, 'subscriptionDurationError');
+        }
+    });
+
+    // Subscription Price Validation
+    const subscriptionPriceInput = document.getElementById('subscriptionPrice');
+    subscriptionPriceInput.addEventListener('input', function() {
+        if (subscriptionPriceInput.value <= 0) {
+            showError(subscriptionPriceInput, 'subscriptionPriceError', 'Please enter a valid price (positive number).');
+        } else {
+            hideError(subscriptionPriceInput, 'subscriptionPriceError');
+        }
+    });
+
+    /// Subscription Discount Validation
+    const subscriptionDiscountInput = document.getElementById('subscriptionDiscount');
+    subscriptionDiscountInput.addEventListener('input', function() {
+        if (subscriptionDiscountInput.value < 0 || subscriptionDiscountInput.value > 100) {
+            showError(subscriptionDiscountInput, 'subscriptionDiscountError', 'Please enter a valid discount percentage (0-100).');
+        } else {
+            hideError(subscriptionDiscountInput, 'subscriptionDiscountError');
+        }
+    });
+</script>
+
+<script>
+    // Show error function
+    function showError(element, errorId, message) {
+        const errorElement = document.getElementById(errorId);
+        errorElement.textContent = message;
+        errorElement.style.display = 'block';
+        errorElement.style.color = 'red';  // Ensure red color for error message
+        element.classList.add('is-invalid'); // Add red border
+    }
+
+    // Hide error function
+    function hideError(element, errorId) {
+        const errorElement = document.getElementById(errorId);
+        errorElement.style.display = 'none';
+        element.classList.remove('is-invalid'); // Remove red border
+    }
+
+    // Subscription Name Validation
+    const subscriptionNameInput = document.getElementById('subscriptionName');
+    subscriptionNameInput.addEventListener('input', function () {
+        if (subscriptionNameInput.value.length < 3 || subscriptionNameInput.value.length > 30) {
+            showError(subscriptionNameInput, 'subscriptionNameError', 'Subscription name must be between 3 and 30 characters long.');
+        } else {
+            hideError(subscriptionNameInput, 'subscriptionNameError');
+        }
+    });
+
+    // Subscription Duration Validation
+    const subscriptionDurationInput = document.getElementById('subscriptionDuration');
+    subscriptionDurationInput.addEventListener('input', function () {
+        if (subscriptionDurationInput.value <= 0 || !Number.isInteger(Number(subscriptionDurationInput.value))) {
+            showError(subscriptionDurationInput, 'subscriptionDurationError', 'Please enter a valid duration (positive integer).');
+        } else {
+            hideError(subscriptionDurationInput, 'subscriptionDurationError');
+        }
+    });
+
+    // Subscription Price Validation
+    const subscriptionPriceInput = document.getElementById('subscriptionPrice');
+    subscriptionPriceInput.addEventListener('input', function () {
+        if (subscriptionPriceInput.value <= 0) {
+            showError(subscriptionPriceInput, 'subscriptionPriceError', 'Please enter a valid price (positive number).');
+        } else {
+            hideError(subscriptionPriceInput, 'subscriptionPriceError');
+        }
+    });
+
+    // Subscription Discount Validation
+    const subscriptionDiscountInput = document.getElementById('subscriptionDiscount');
+    subscriptionDiscountInput.addEventListener('input', function () {
+        if (subscriptionDiscountInput.value < 0 || subscriptionDiscountInput.value > 100) {
+            showError(subscriptionDiscountInput, 'subscriptionDiscountError', 'Please enter a valid discount percentage (0-100).');
+        } else {
+            hideError(subscriptionDiscountInput, 'subscriptionDiscountError');
+        }
     });
 </script>
 
