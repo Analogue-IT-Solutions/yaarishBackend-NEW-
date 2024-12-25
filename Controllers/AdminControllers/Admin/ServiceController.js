@@ -138,18 +138,17 @@ module.exports = {
 	delete: async (req, res) => {
 		try {
 			const serviceId = req.params.id;
-
-
-			if (!serviceId) {
-				req.flash("error", "Invalid Service ID");
-				return res.redirect('admin/service');
+			const categoryId = req.body.categoryId;
+			if (!serviceId || !categoryId) {
+				req.flash("error", "Invalid Service ID or Category ID");
+				return res.redirect(`/admin/category`);
 			}
 
 			const service = await Service.findById(serviceId);
 
 			if (!service) {
-				req.flash("error", "Category not found");
-				return res.redirect('admin/service');
+				req.flash("error", "Service details not found");
+				return res.redirect(`/admin/category/${categoryId}`);
 			}
 
 			if (service.icon) {
@@ -164,12 +163,12 @@ module.exports = {
 			await Service.findByIdAndDelete(serviceId);
 
 			req.flash("success", "service successfully deleted");
-			return res.redirect('admin/service');
+			return res.redirect(`/admin/category/${categoryId}`);
 
 		} catch (error) {
 			//console.log(error);
 			req.flash("error", "Internal server error");
-			return res.redirect('admin/service');
+			return res.redirect(`/admin/dashboard`);
 		}
 	}
 
