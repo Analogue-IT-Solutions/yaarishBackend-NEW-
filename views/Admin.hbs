@@ -8,9 +8,14 @@
     width: 470px;
   }
 
-  #update-phone {
-    padding-left: 50px;
-    width: 470px;
+  .no-spinner::-webkit-inner-spin-button,
+  .no-spinner::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .no-spinner {
+    -moz-appearance: textfield;
   }
 </style>
 <title>Admins</title>
@@ -53,13 +58,13 @@
                     <td>{{this.phone}}</td>
                     <td>{{this.status}}</td>
                     <td>
-                      <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#updateModal"
-                        class="btn btn-md btn-info m-1" data-id="{{this._id}}" data-name="{{this.name}}"
-                        data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
-                        <i class="fa-solid fa-edit"></i>
-                      </a>
                       <a href="/admin/Admin/{{this._id}}" class="btn btn-md btn-info m-1">
                         <i class="fa-solid fa-eye"></i>
+                      </a>
+                      <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#updateModal"
+                        class="btn btn-md btn-warning m-1" data-id="{{this._id}}" data-name="{{this.name}}"
+                        data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
+                        <i class="fa-solid fa-edit"></i>
                       </a>
                       {{!-- <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                         data-bs-target="#deleteModal" class="btn btn-md btn-danger m-1">
@@ -79,67 +84,6 @@
 </div>
 
 <!-- Add Modal -->
-{{!-- <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
-  <div class="modal-dialog">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="addModalLabel" style="color: black; font-weight: bold; font-size: 40px;">Add Admin
-        </h5>
-      </div>
-      <form action="/admin/store-Admin" method="post" enctype="multipart/form-data">
-        <div class="modal-body">
-          <label for="">Name</label>
-          <input type="text" class="form-control" name="name" placeholder="First Name" required maxlength="30"
-            minlength="3">
-        </div>
-        <div class="modal-body">
-          <label for="email">Email</label>
-          <input type="text" class="form-control" name="email" id="email" placeholder="Email" required maxlength="50"
-            oninput="validateEmail(this)">
-          <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
-            example@domain.com).</small>
-        </div>
-        <div class="modal-body">
-          <label for="phone">Mobile</label>
-          <div class="input-group">
-            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
-              value="{{User.phone}}" required maxlength="10" pattern="[0-9]{10}">
-          </div>
-        </div>
-        <div class="modal-body">
-          <label for="">Password</label>
-          <div class="input-group">
-            <input type="password" class="form-control" name="password" placeholder="Enter Password here" required
-              minlength="8" maxlength="10"
-              pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,10}$"
-              title="Password must be 8-10 characters long, include at least one uppercase letter, one lowercase letter, one number, and one special character."
-              id="password">
-            <button type="button" class="btn btn-outline-secondary"
-              onclick="togglePasswordVisibility('password', this)">
-              <i class="fas fa-eye"></i>
-            </button>
-          </div>
-        </div>
-
-        <div class="modal-body">
-          <label for="">Confirm Password</label>
-          <div class="input-group">
-            <input type="password" class="form-control" name="confirmPassword" placeholder="Enter Password here"
-              required id="confirmPassword">
-            <button type="button" class="btn btn-outline-secondary"
-              onclick="togglePasswordVisibility('confirmPassword', this)">
-              <i class="fas fa-eye"></i>
-            </button>
-          </div>
-        </div>
-        <div class="modal-footer">
-          <button type="submit" class="btn btn-success">Add Admin
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-</div> --}}
 <div class="modal fade" id="addModal" tabindex="-1" aria-labelledby="addModalLabel" aria-hidden="true">
   <div class="modal-dialog">
     <div class="modal-content">
@@ -167,12 +111,12 @@
         </div>
         <div class="modal-body">
           <label for="phone">Mobile</label>
-          <div class="input-group">
-            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
-              value="{{User.phone}}" required maxlength="10" pattern="[0-9]{6,9}">
-            <span id="phone-error2" class="text-danger" style="display: none;">Phone number should be between 6 and 9
-              digits.</span>
-          </div>
+          {{!-- <div class="input-group"> --}}
+            <input type="number" class="form-control no-spinner" name="phone" placeholder="Mobile Number"
+              value="{{User.phone}}" required>
+            <span id="phone-error2" class="text-danger" style="display: none;">Phone number required.</span>
+            {{!--
+          </div> --}}
         </div>
         <div class="modal-body">
           <label for="">Password</label>
@@ -269,72 +213,11 @@
           }
         </script>
 
-
         <div class="modal-body">
           <label for="phone">Mobile</label>
-          <div class="input-group">
-            <input type="tel" id="phone" class="form-control" name="phone" placeholder="Mobile Number"
-              value="{{User.phone}}" required maxlength="9" pattern="[0-9]{6,9}">
-            <span id="phone-error2" class="text-danger" style="display: none;">
-              Phone number should be between 6 and 9 digits.
-            </span>
-          </div>
+          <input type="tel" id="update-phone" class="form-control" name="phone" placeholder="Mobile Number"
+            value="{{User.phone}}" required>
         </div>
-
-        <script>
-          // Phone number validation
-          document.getElementById('phone').addEventListener('input', function () {
-            const phone = document.getElementById('phone');
-            const errorMessage = document.getElementById('phone-error2');
-
-            // Check if the phone number matches the pattern of 6–9 digits
-            const phonePattern = /^[0-9]{6,9}$/;
-
-            if (!phonePattern.test(phone.value)) {
-              // Show the error message and add an invalid class if invalid
-              errorMessage.style.display = 'block';
-              phone.classList.add('is-invalid');
-            } else {
-              // Hide the error message and remove the invalid class if valid
-              errorMessage.style.display = 'none';
-              phone.classList.remove('is-invalid');
-            }
-          });
-        </script>
-
-        <script>
-          // International Telephone Input initialization
-          const updatePhoneInput = document.querySelector("#phone"); // Updated selector
-          const savedData = {
-            phone: "{{User.phone}}", // Replace with dynamic server-side rendering data
-            countryCode: "{{User.countryCode}}" // Replace with server-side data
-          };
-
-          const itiUpdate = window.intlTelInput(updatePhoneInput, {
-            initialCountry: "auto",
-            separateDialCode: true,
-            preferredCountries: ['us', 'gb', 'ca'],
-            geoIpLookup: function (callback) {
-              fetch('https://ipinfo.io/json?token=<YOUR_TOKEN>') // Replace <YOUR_TOKEN> with your token
-                .then(response => response.json())
-                .then(data => callback(data.country))
-                .catch(() => callback('us')); // Default to 'us' if lookup fails
-            }
-          });
-
-          // Update the input field with saved data
-          if (savedData.phone) {
-            updatePhoneInput.value = savedData.phone; // Set the phone number
-          }
-          if (savedData.countryCode) {
-            itiUpdate.setCountry(savedData.countryCode); // Set the country code
-          }
-        </script>
-
-
-
-
-        </script>
         <div class="modal-body">
           <label for="status" class="col-sm-3 col-form-label text-end">Status</label>
           <select name="status" id="status" class="form-control statuss">
@@ -472,6 +355,7 @@
       modal.find('#update-email').val(email);
       modal.find('#update-phone').val(phone);
       $(".statuss").val(status);
+      { { !--$(".update-phone").val(phone); --} }
     });
 
     // Delete modal functionality
