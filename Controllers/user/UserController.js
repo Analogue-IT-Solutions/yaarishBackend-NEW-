@@ -4,6 +4,8 @@ const dotenv = require("dotenv").config();
 const axios = require('axios');
 const Country = require('../../Models/Country');
 const { generateToken, isAuthenticated, isAdmin, isUnAuthenticated, validPhoneNumber, isValidPassword, validEmail } = require('../../middleware/authMiddleware');
+
+const sendEmailOTP = require('../../middleware/emailandotpMiddleware.js');
 const { body, validationResult } = require('express-validator');
 const termsAndConditions = require('../../Models/settings');
 const jwt = require("jsonwebtoken");
@@ -91,16 +93,16 @@ module.exports = {
 					return true;
 				})
 				.run(req);
-				await body('referralCode')
-            .optional({ checkFalsy: true })
-            .custom(async (value) => {
-                const userWithReferral = await User.findOne({ referralCode: value });
-                if (!userWithReferral) {
-                    throw new Error('Invalid referral code');
-                }
-                return true;
-            })
-            .run(req);
+			await body('referralCode')
+				.optional({ checkFalsy: true })
+				.custom(async (value) => {
+					const userWithReferral = await User.findOne({ referralCode: value });
+					if (!userWithReferral) {
+						throw new Error('Invalid referral code');
+					}
+					return true;
+				})
+				.run(req);
 
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
@@ -137,7 +139,19 @@ module.exports = {
 				if (password) {
 					hashedPassword = await bcrypt.hash(password, saltRounds);
 				}
-				const otp = await sendOTP(phone);
+				let otp;
+				if (/^[6-9]\d{9}$/.test(phone)) {
+					otp = await sendOTP(phone);
+				} else {
+					const foreignUser = await User.findOne({ phone });
+					if (foreignUser && foreignUser.email) {
+						otp = await sendOTP(null, foreignUser.email);
+					} else {
+						return res.status(400).json({ message: "Foreign number must be associated with an email." });
+					}
+				}
+
+
 				const newUser = await User.create({
 					role,
 					name,
@@ -263,24 +277,22 @@ module.exports = {
 				errors.push({ msg: 'Role should be assigned' });
 			}
 			const phoneRegex = /^[6-9]\d{9}$/;
-			if (!phone || !phoneRegex.test(phone)) {
-				errors.push({ msg: 'Phone Number must be a valid 10-digit Indian number starting with 6-9' });
+			const isForeignNumber = !phoneRegex.test(phone);
+			if (!phone) {
+				errors.push({ msg: 'Phone Number is required' });
 			}
 			if (errors.length > 0) {
 				return res.status(400).json({ errors });
 			}
 			const userExists = await User.findOne({ phone });
+
 			if (!userExists) {
 				return res.status(404).json({ message: "User not found" });
 			}
-
-
 			if (userExists.role !== 'service_provider' && role === 'service_provider') {
-
 				userExists.role = role;
 				await userExists.save();
 			}
-
 			if (fcm_token && Array.isArray(fcm_token)) {
 				userExists.fcm_token = fcm_token;
 				await userExists.save();
@@ -288,24 +300,48 @@ module.exports = {
 				userExists.fcm_token = [fcm_token];
 				await userExists.save();
 			}
+			if (isForeignNumber) {
+				if (!userExists.email) {
+					return res.status(400).json({ message: "No email associated with this phone number" });
+				}
 
-			const otp = await sendOTP(phone);
-			userExists.otp = otp;
-			userExists.otp_status = 'Pending';
-			await userExists.save();
+				const otp = generateOTP();
+				const emailSent = await sendEmailOTP(userExists.email, otp);
 
+				if (!emailSent) {
+					return res.status(500).json({ message: "Failed to send OTP to email" });
+				}
 
-			return res.status(200).json({
-				message: "OTP sent successfully",
-				userName: userExists.name,
-				userId: userExists._id,
-				fcm_token: userExists.fcm_token,
-			});
+				userExists.otp = otp;
+				userExists.otp_status = 'Pending';
+				await userExists.save();
+
+				return res.status(200).json({
+					message: "OTP sent to email successfully",
+					userName: userExists.name,
+					userId: userExists._id,
+					fcm_token: userExists.fcm_token,
+				});
+			} else {
+				const otp = await sendOTP(phone);
+				userExists.otp = otp;
+				userExists.otp_status = 'Pending';
+				await userExists.save();
+
+				return res.status(200).json({
+					message: "OTP sent successfully",
+					userName: userExists.name,
+					userId: userExists._id,
+					fcm_token: userExists.fcm_token,
+				});
+			}
 		} catch (error) {
 			console.error('Error during login:', error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
-	},
+	}
+
+	,
 	verify_login_otp: async (req, res) => {
 		try {
 			const { otp, phone, fcm_token } = req.body;

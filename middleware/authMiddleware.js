@@ -191,3 +191,5 @@ exports.validEmail = async (email) => {
 //     await file.mv(`./images/${destination}/${filename}`); //  winnerPicture.mv("images/winners/1717223132312.png")
 //     return `images/${destination}/${filename}`; //images/winners/1717223132312.png
 // };
+
+
