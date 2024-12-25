@@ -21,7 +21,7 @@ const isValidCategoryName = (name) => {
 
 module.exports = {
     allCountries: async (req, res) => {
-        const allCountries = await Country.find();
+        const allCountries = await Country.find().sort({ createdAt:-1 });
         //console.log("All countries:", allCountries);
         return res.render('allCountries', {
             allCountries: allCountries,

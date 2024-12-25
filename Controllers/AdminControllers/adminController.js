@@ -389,7 +389,7 @@ module.exports = {
 
     User: async (req, res) => {
         try {
-            const users = await User.find({ role: 'user' });
+            const users = await User.find({ role: 'user' }).sort({ createdAt: -1 });
             // //console.log(users)
 
             return res.render("User", {
@@ -421,7 +421,6 @@ module.exports = {
                 req.flash("error", "User not found");
                 return res.redirect("/admin/User");
             }
-
             return res.render("viewuser", {
                 User: user,
                 bookings: bookings,

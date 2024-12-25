@@ -152,7 +152,7 @@ module.exports = {
 				return res.redirect("/admin/category");
 			}
 	
-			req.flash("success", "Category successfully deleted");
+			req.flash("success", "Successfully deleted");
 			return res.redirect("/admin/category");
 		} catch (error) {
 			console.error("Error in delete:", error);

@@ -215,9 +215,10 @@
 
         <div class="modal-body">
           <label for="phone">Mobile</label>
-          <input type="tel" id="update-phone" class="form-control" name="phone" placeholder="Mobile Number"
+          <input type="number" id="update-phone" class="form-control no-spinner" name="phone" placeholder="Mobile Number"
             value="{{User.phone}}" required>
         </div>
+
         <div class="modal-body">
           <label for="status" class="col-sm-3 col-form-label text-end">Status</label>
           <select name="status" id="status" class="form-control statuss">
@@ -355,7 +356,6 @@
       modal.find('#update-email').val(email);
       modal.find('#update-phone').val(phone);
       $(".statuss").val(status);
-      { { !--$(".update-phone").val(phone); --} }
     });
 
     // Delete modal functionality

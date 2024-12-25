@@ -1,6 +1,21 @@
 {{>header}}
 <title>Admin Details</title>
+<style>
+    #phone {
+        padding-left: 50px;
+        width: 470px;
+    }
 
+    .no-spinner::-webkit-inner-spin-button,
+    .no-spinner::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .no-spinner {
+        -moz-appearance: textfield;
+    }
+</style>
 {{!-- User details content section --}}
 <section class="content">
     <div class="container-fluid">
@@ -48,7 +63,8 @@
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Details</a></li>
+                            <li class="nav-item"><a class="nav-link active" href="#details"
+                                    data-toggle="tab">Details</a></li>
                             {{!-- <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">Booked
                                     Services</a></li> --}}
                         </ul>
@@ -195,12 +211,8 @@
                 <div class="modal-body">
                     <label for="phone">Mobile</label>
                     <div class="input-group">
-                        <input type="tel" id="update-phone" class="form-control" name="phone"
-                            placeholder="Mobile Number" value="{{User.phone}}" required maxlength="9"
-                            pattern="[0-9]{6,9}">
-                        <span id="phone-error2" class="text-danger" style="display: none;">
-                            Phone number should be between 6 and 9 digits.
-                        </span>
+                        <input type="number" id="update-phone" class="form-control no-spinner" name="phone"
+                            placeholder="Mobile Number" value="{{User.phone}}" required>
                     </div>
                 </div>
 
