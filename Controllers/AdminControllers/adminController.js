@@ -357,7 +357,7 @@ module.exports = {
 
 
             const admin = await User.findById(userId)
-                .select('name email phone')
+                // .select('name email phone')
                 .populate('role')
             // .populate({
             //     path: 'permissions',
@@ -516,7 +516,7 @@ module.exports = {
             }
 
             req.flash("success", "Admin updated successfully");
-            return res.redirect("/admin/Admin");
+            return res.redirect(`/admin/Admin/${userId}`);
         } catch (error) {
             //console.log(error);
             req.flash("error", "Internal server error");
