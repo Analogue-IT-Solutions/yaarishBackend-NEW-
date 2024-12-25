@@ -509,18 +509,18 @@ module.exports = {
         try {
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
-    
+
             const bookingDates = await BookingDate.find({
                 date: { $gte: today, $lte: endOfDay }
             });
-    
+
             if (bookingDates.length === 0) {
                 return res.status(400).json({
                     success: false,
                     message: "No bookings found for today.",
                 });
             }
-    
+
             const bookings = await Booking.find({
                 date: { $in: bookingDates.map(bookingDate => bookingDate._id) }
             })
@@ -544,11 +544,11 @@ module.exports = {
                 })
                 .populate('userId')
                 .exec();
-    
+
             const formattedBookings = await Promise.all(
                 bookings.map(async (booking) => {
                     const userData = booking.userId ? await User.findById(booking.userId._id) : null;
-    
+
                     return {
                         bookingId: booking._id,
                         time: booking.timeId ? booking.timeId.time : null,
@@ -567,13 +567,13 @@ module.exports = {
                     };
                 })
             );
-    
+
             const response = {
                 success: true,
                 totalBookings: formattedBookings.length,
                 bookings: formattedBookings
             };
-    
+
             return res.status(200).json(response);
         } catch (error) {
             console.error("Error fetching today's bookings:", error);
@@ -1266,22 +1266,33 @@ module.exports = {
 
     getBookingCounts: async (req, res) => {
         try {
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const userId = decoded.id;
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
             const now = moment().toDate();
-
-            const completedCount = await Booking.countDocuments({ status: 'completed' });
-
+            const completedCount = await Booking.countDocuments({
+                status: 'completed',
+                userId
+            });
+    
             const todaysBookingDates = await BookingDate.find({
                 date: { $gte: today, $lte: endOfDay }
             });
+    
             const todaysCount = await Booking.countDocuments({
+                userId,
                 date: { $in: todaysBookingDates.map(date => date._id) }
             });
-
-            const declinedCount = await Booking.countDocuments({ status: 'declined' });
-
+    
+            const declinedCount = await Booking.countDocuments({
+                status: 'declined',
+                userId
+            });
+    
             const upcomingCount = await Booking.countDocuments({
+                userId,
                 $or: [
                     {
                         $expr: {
@@ -1302,8 +1313,6 @@ module.exports = {
                     }
                 ]
             });
-
-            // Construct the response with counts as strings
             const response = {
                 success: true,
                 counts: {
@@ -1313,15 +1322,16 @@ module.exports = {
                     upcoming: upcomingCount.toString()
                 }
             };
-
+    
             return res.status(200).json(response);
         } catch (error) {
             console.error("Error fetching booking counts:", error);
             return res.status(500).json({ success: false, message: 'Internal Server Error', error: error.message });
         }
-    },
+    }
+    ,
 
-
+//
     getUpcomingBookingsForServiceProvider: async (req, res) => {
         try {
             const token = req.headers.authorization.split(' ')[1];
