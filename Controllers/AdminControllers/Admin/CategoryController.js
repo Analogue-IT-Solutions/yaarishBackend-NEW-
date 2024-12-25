@@ -37,7 +37,7 @@ module.exports = {
 	addCategory: async (req, res) => {
 		try {
 			const { name } = req.body;
-			if (!name || !isValidCategoryName(name)) {
+			if (!name) {
 				req.flash('error', "Category name must contain only letters and be between 3 to 30 characters.");
 				return res.redirect('/admin/category');
 			}
@@ -52,7 +52,7 @@ module.exports = {
 				return res.redirect("/admin/category");
 			}
 			await Category.create({ name: name, icon: picturePicturePath, status: 'Active' });
-			req.flash("success", "Category and image uploaded successfully");
+			req.flash("success", "Service Added successfully");
 			return res.redirect("/admin/category");
 		} catch (error) {
 			console.log(error);
@@ -119,29 +119,39 @@ module.exports = {
 	deleteCategory: async (req, res) => {
 		try {
 			const categoryId = req.params.id;
-
+	
 			if (!categoryId) {
 				req.flash("error", "Invalid category ID");
 				return res.redirect("/admin/category");
 			}
-
+	
 			const category = await Category.findById(categoryId);
-
+	
 			if (!category) {
 				req.flash("error", "Category not found");
 				return res.redirect("/admin/category");
 			}
-
+	
 			if (category.icon) {
 				const deleteParams = {
 					Bucket: "test-bucket-jonnas",
 					Key: category.icon.split('/').pop()
 				};
-				await s3.deleteObject(deleteParams).promise();
+				try {
+					await s3.deleteObject(deleteParams).promise();
+				} catch (s3Error) {
+					console.error("Error deleting icon from S3:", s3Error);
+					// You can choose to continue or handle the error differently
+				}
 			}
-
-			await Category.findByIdAndDelete(categoryId);
-
+	
+			const deleteResult = await Category.findByIdAndDelete(categoryId);
+	
+			if (!deleteResult) {
+				req.flash("error", "Failed to delete category");
+				return res.redirect("/admin/category");
+			}
+	
 			req.flash("success", "Category successfully deleted");
 			return res.redirect("/admin/category");
 		} catch (error) {

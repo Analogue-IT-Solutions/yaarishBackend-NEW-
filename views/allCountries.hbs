@@ -100,12 +100,21 @@
             <form id="addCountryForm" action="/admin/store-country" method="post" enctype="multipart/form-data"
                 onsubmit="return handleFormSubmit()">
                 <div class="modal-body">
+                    <label for="name">Country Name</label><br>
+                    <input type="text" class="form-control" name="name" id="name" placeholder="Country Name" required
+                        oninput="validateCountryName()">
+                    <div id="countryNameError" class="text-danger" style="color: red; display: none;">Country name must
+                        be at least 3 characters long.</div>
+                </div>
+
+                <div class="modal-body">
                     <label for="countryCode">Country Code</label>
                     <input type="number" class="form-control" id="countryCode" name="code" minlength="1" maxlength="5"
                         placeholder="Country code" required>
                     <div id="countryCodeError" class="text-danger" style="color: red; display: none;">Please enter a
                         valid country code (1-5 digits).</div>
                 </div>
+
                 <div class="modal-body">
                     <label for="countryIcon">Icon</label>
                     <input type="file" class="form-control" id="countryIcon" name="countryPicture" placeholder="file"
@@ -261,6 +270,19 @@
 
 
 <script>
+    function validateCountryName() {
+        const countryName = document.getElementById('name').value;
+        const countryNameField = document.getElementById('name');
+        
+        // Check if the input has at least 3 characters
+        if (countryName.trim().length < 3) {
+            countryNameField.classList.add('input-error'); // Add red border
+            document.getElementById('countryNameError').style.display = 'block'; // Show error message
+        } else {
+            countryNameField.classList.remove('input-error'); // Remove red border
+            document.getElementById('countryNameError').style.display = 'none'; // Hide error message
+        }
+    }
     const form = document.getElementById('countryForm');
     const countryCodeInput = document.getElementById('countryCode');
     const countryIconInput = document.getElementById('countryIcon');

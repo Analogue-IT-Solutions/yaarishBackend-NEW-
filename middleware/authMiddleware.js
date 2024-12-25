@@ -43,7 +43,7 @@ exports.isAdmin = async (req, res, next) => {
     }
     const admin = await User.findOne({ _id: req.session.admin._id, role: "admin" });
     if (!admin) {
-        req.flash("error", "Unauthorized user...");
+        req.flash("error", "You don't have admin access...");
         return res.redirect("/auth/login");
     }
     if (admin.status === "Inactive") {

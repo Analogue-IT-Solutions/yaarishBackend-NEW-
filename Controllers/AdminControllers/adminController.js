@@ -72,12 +72,10 @@ module.exports = {
 
     dashboardData: async (req, res) => {
         try {
-
-            const adminsCount = await User.countDocuments();
-            const usersCount = await User.countDocuments();
-            const serviceProvidersCount = await User.countDocuments();
-            const movieTheatersCount = await User.countDocuments();
-
+            const adminsCount = await User.countDocuments({ role: 'admin' });
+            const usersCount = await User.countDocuments({ role: 'user' });
+            const serviceProvidersCount = await User.countDocuments({ role: 'service_provider' });
+            const movieTheatersCount = await User.countDocuments({ role: 'movie_theater' });
 
             const dashboardData = {
                 Admins: adminsCount,
@@ -85,7 +83,6 @@ module.exports = {
                 ServiceProviders: serviceProvidersCount,
                 MovieTheaters: movieTheatersCount
             };
-
 
             res.render('dashboard', {
                 success: req.flash('success'),
@@ -98,7 +95,8 @@ module.exports = {
             req.flash('error', 'Failed to load dashboard data');
             res.redirect('/error');
         }
-    },
+    }
+    ,
 
     Profile: async (req, res) => {
         try {
@@ -409,12 +407,12 @@ module.exports = {
         try {
             const userId = req.params.id;
             const user = await User.findById(userId)
-            .populate('country_id') 
-            .populate({
-                path: 'address',
-                select: 'address latitude longitude', 
-            })
-            .populate('referralCode');
+                .populate('country_id')
+                .populate({
+                    path: 'address',
+                    select: 'address latitude longitude',
+                })
+                .populate('referralCode');
             // console.log(user)
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 

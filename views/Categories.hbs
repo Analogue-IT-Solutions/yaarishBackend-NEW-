@@ -73,21 +73,22 @@
             <div class="modal-header">
                 <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Service</h5>
             </div>
-            <form action="/admin/store-category" method="post" enctype="multipart/form-data" id="serviceForm"
-                novalidate>
+            <form action="/admin/store-category" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="serviceName">Service</label>
-                    <input type="text" class="form-control" id="serviceName" name="name" placeholder="Title" required>
-                    <div id="serviceNameError" class="text-danger" style="color: red; display: none;">Service name must
-                        be at least 3 characters long.</div>
+                    <label for="service">Service</label>
+                    <input type="text" class="form-control" name="name" id="service" placeholder="Title" required>
+                    <div id="error-message" style="color: red; font-size: 12px; display: none;">
+                        Name should contain at least 3 characters
+                    </div>
                 </div>
+
+
+
                 <div class="modal-body">
-                    <label for="categoryPicture">Icon</label><br>
-                    <input type="file" class="modal-file" id="categoryPicture" name="categoryPicture" required
+                    <label for="Category Picture">Icon</label><br>
+                    <input type="file" class="modal-file" name="categoryPicture" required id="categoryPicture"
                         accept=".jpg,.jpeg,.png"><br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.</small>
-                    <div id="categoryPictureError" class="text-danger" style="color: red; display: none;">Please upload
-                        a valid image file (.jpg, .jpeg, .png).</div>
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success"
@@ -177,56 +178,22 @@
 </script>
 
 <script>
-    // Get form elements
-    const serviceNameInput = document.getElementById('serviceName');
-    const serviceNameError = document.getElementById('serviceNameError');
-    const categoryPictureInput = document.getElementById('categoryPicture');
-    const categoryPictureError = document.getElementById('categoryPictureError');
-    const form = document.getElementById('serviceForm');
+    const serviceInput = document.getElementById("service");
+    const errorMessage = document.getElementById("error-message");
 
-    // Validate Service Name while typing
-    serviceNameInput.addEventListener('input', () => {
-        if (serviceNameInput.value.trim().length < 3) {
-            serviceNameError.style.display = 'block';
+    serviceInput.addEventListener("input", function () {
+        // Check if the length of the input is less than 3 characters
+        if (serviceInput.value.length < 3 && serviceInput.value.trim() !== "") {
+            errorMessage.style.display = "block";  // Show error message
+            serviceInput.style.borderColor = "red"; // Apply red border color
         } else {
-            serviceNameError.style.display = 'none';
+            errorMessage.style.display = "none";  // Hide error message if valid
+            serviceInput.style.borderColor = "";  // Remove red border color if valid
         }
     });
 
-    // Validate Category Picture when a file is selected
-    categoryPictureInput.addEventListener('change', () => {
-        const file = categoryPictureInput.files[0];
-        if (!file || !['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
-            categoryPictureError.style.display = 'block';
-        } else {
-            categoryPictureError.style.display = 'none';
-        }
-    });
 
-    // Validate inputs before submitting the form
-    form.addEventListener('submit', (event) => {
-        let isValid = true;
-
-        // Final validation for Service Name
-        if (serviceNameInput.value.trim().length < 3) {
-            serviceNameError.style.display = 'block';
-            isValid = false;
-        }
-
-        // Final validation for Category Picture
-        const file = categoryPictureInput.files[0];
-        if (!file || !['image/jpeg', 'image/png', 'image/jpg'].includes(file.type)) {
-            categoryPictureError.style.display = 'block';
-            isValid = false;
-        }
-
-        if (!isValid) {
-            event.preventDefault(); // Prevent form submission if validation fails
-        }
-    });
 </script>
-
-
 
 {{!--
 <script>

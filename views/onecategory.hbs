@@ -105,32 +105,27 @@
             </div>
             <form action="/admin/store-service" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="serviceName">Service</label>
-                    <input type="text" class="form-control" id="serviceName" name="name" placeholder="Title" required>
-                    <div id="serviceNameError" class="text-danger" style="color: red; display: none;">Service name must
-                        be at least 3 characters long.</div>
+                    <label for="">Sub Service</label>
+                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="Title" required>
+                    <div id="sub-error-message" style="color: red; font-size: 12px; display: none;">
+                        Name should contain at least 3 characters
+                    </div>
                 </div>
 
                 <div class="modal-body">
-                    <label for="category">Service Category</label>
-                    <select name="category" class="form-control" id="category" required>
-                        <option value="">Select a category</option>
+                    <label for="">Service</label>
+                    <select name="category" class="form-control" id="category">
                         <option value="{{category._id}}">{{category.name}}</option>
                     </select>
-                    <div id="categoryError" class="text-danger" style="color: red; display: none;">Please select a
-                        service category.</div>
                 </div>
-
                 <div class="modal-body">
-                    <label for="categoryPicture">Icon</label><br>
-                    <input type="file" class="modal-file" id="categoryPicture" name="categoryPicture" required
-                        accept=".jpg,.jpeg,.png">
-                    <br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.</small>
-                    <div id="categoryPictureError" class="text-danger" style="color: red; display: none;">Please upload
-                        a valid image file (.jpg, .jpeg, .png).</div>
-                </div>
+                    <label for="service Icon">Icon</label><br>
+                    <input type="file" class="modal-file" name="servicePicture" required id="icon_path"
+                        accept=".jpg,.jpeg,.png"><br>
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
 
+
+                </div>
                 {{!-- <div class="modal-body">
                     <label for="preference" class="form-check-label" style="font-weight: bold;">Preference</label>
                     <div class="form-check">
@@ -156,26 +151,25 @@
             </div>
             <form action="/admin/update-service/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="subService">Sub Service</label>
-                    <input type="text" class="form-control" id="subService" name="name" placeholder="Title" required>
-                    <div id="subServiceError" class="text-danger" style="color: red; display: none;">Sub Service name
-                        must be at least 3 characters long.</div>
+                    <label for="">Sub Service</label>
+                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="Title" required>
+                    <div id="sub-error-message" style="color: red; font-size: 12px; display: none;">
+                        Name should contain at least 3 characters
+                    </div>
                 </div>
 
+
                 <div class="modal-body">
-                    <label for="service" class="col-form-label">Service:</label>
-                    <input type="text" class="form-control" id="service" placeholder="{{category.name}}"
-                        value="{{category.name}}" disabled required>
+                    <label for="name" class="col-form-label">Service:</label>
+                    <input type="text" class="form-control" placeholder="{{category.name}}" value="{{category.name}}"
+                        disabled required>
                     <input type="hidden" class="form-control" name="category" value="{{category._id}}" required>
                 </div>
-
                 <div class="modal-body">
-                    <label for="icon_path">Icon</label><br>
+                    <label for="icon"></label><br>
                     <input type="file" class="modal-file" name="servicePicture" id="icon_path"
                         accept=".jpg,.jpeg,.png"><br>
-                    <small id="iconHint">Recommended dimensions: 400x400 px, 512x512 px, etc.</small>
-                    <div id="iconError" class="text-danger" style="color: red; display: none;">Please upload a valid
-                        image file (.jpg, .jpeg, .png).</div>
+                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                 </div>
 
                 <div class="modal-body">
@@ -262,56 +256,23 @@
 
 
 </script>
+
 <script>
-    // Function to show error message and apply red border
-    function showError(element, errorId, message) {
-        const errorElement = document.getElementById(errorId);
-        errorElement.textContent = message;
-        errorElement.style.display = 'block';
-        errorElement.style.color = 'red';  // Ensure red color for error message
+    const subServiceInput = document.getElementById("sub-service");
+    const subErrorMessage = document.getElementById("sub-error-message");
 
-        // Add Bootstrap invalid class to make border red
-        element.classList.add('is-invalid'); // Add red border style
-    }
-
-    // Function to hide error message and remove red border
-    function hideError(element, errorId) {
-        const errorElement = document.getElementById(errorId);
-        errorElement.style.display = 'none';
-        element.classList.remove('is-invalid'); // Remove red border style
-    }
-
-    // Service Name Validation (text field)
-    const serviceNameInput = document.getElementById('serviceName');
-    serviceNameInput.addEventListener('input', function () {
-        if (serviceNameInput.value.length < 3) {
-            showError(serviceNameInput, 'serviceNameError', 'Service name must be at least 3 characters long.');
+    subServiceInput.addEventListener("input", function () {
+        // Check if the length of the input is less than 3 characters
+        if (subServiceInput.value.length < 3 && subServiceInput.value.trim() !== "") {
+            subErrorMessage.style.display = "block";  // Show error message
+            subServiceInput.style.borderColor = "red"; // Apply red border color
         } else {
-            hideError(serviceNameInput, 'serviceNameError');
+            subErrorMessage.style.display = "none";  // Hide error message if valid
+            subServiceInput.style.borderColor = "";  // Remove red border color if valid
         }
     });
 
-    // Service Category Validation (select field)
-    const categorySelect = document.getElementById('category');
-    categorySelect.addEventListener('change', function () {
-        if (!categorySelect.value) {
-            showError(categorySelect, 'categoryError', 'Please select a service category.');
-        } else {
-            hideError(categorySelect, 'categoryError');
-        }
-    });
 
-    // Icon Validation (file input)
-    const fileInput = document.getElementById('categoryPicture');
-    fileInput.addEventListener('change', function () {
-        const allowedExtensions = ['.jpg', '.jpeg', '.png'];
-        const fileName = fileInput.value;
-        if (!fileName || !allowedExtensions.some(ext => fileName.endsWith(ext))) {
-            showError(fileInput, 'categoryPictureError', 'Please upload a valid image file (.jpg, .jpeg, .png).');
-        } else {
-            hideError(fileInput, 'categoryPictureError');
-        }
-    });
 </script>
 
 <script>

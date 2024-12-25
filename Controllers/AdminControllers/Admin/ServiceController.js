@@ -64,7 +64,7 @@ module.exports = {
 				status: 'Active'
 			});
 
-			req.flash("success", "Service and image uploaded successfully");
+			req.flash("success", "Sub-Service added successfully");
 			return res.redirect(`/admin/category/${category}`);
 		} catch (error) {
 			console.log(error);
