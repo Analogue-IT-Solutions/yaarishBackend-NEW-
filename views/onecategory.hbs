@@ -106,7 +106,8 @@
             <form action="/admin/store-service/{{category._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="">Sub Service</label>
-                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="Title" required>
+                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="Title" required
+                        maxlength="40">
                     <div id="sub-error-message" style="color: red; font-size: 12px; display: none;">
                         Name should contain at least 3 characters
                     </div>
