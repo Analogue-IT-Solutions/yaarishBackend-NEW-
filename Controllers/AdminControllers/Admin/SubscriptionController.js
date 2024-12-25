@@ -74,8 +74,8 @@ module.exports = {
 	update: async (req, res) => {
 		try {
 			const subscriptionId = req.params.id;
-			const { name, price,duration, discount, status } = req.body;
-			console.log()
+			const { name, price,days, discount, status } = req.body;
+			console.log(days);
 
 			if (!subscriptionId) {
 				req.flash('error', "Invalid subscription Id");
@@ -92,6 +92,7 @@ module.exports = {
 
 			subscription.name = name || subscription.name;
 			subscription.price = price || subscription.price;
+			subscription.days = days || subscription.days;
 			subscription.discount = discount || subscription.discount;
 			subscription.status = status || subscription.status;
 

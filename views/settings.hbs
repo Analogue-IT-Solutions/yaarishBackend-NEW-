@@ -3,15 +3,15 @@
     /* For Webkit browsers (Chrome, Safari, Edge) */
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
+        -webkit-appearance: none;
+        margin: 0;
     }
 
     /* For Firefox */
     input[type="number"] {
-      -moz-appearance: textfield;
+        -moz-appearance: textfield;
     }
-  </style>
+</style>
 <link rel="stylesheet" href="/admin/css/summernote-bs4.min.css">
 <title>Settings</title>
 <section class="content">
@@ -53,7 +53,7 @@
                             </div>
                             <div class="form-group">
                                 <label>
-                                    <h5><b>About Us</b></h5>
+                                    <h5><b>About App</b></h5>
                                 </label>
                                 <textarea name="serviceProviderAboutUs" id="summernote4"
                                     class="form-control">{{{allSettings.serviceProviderAboutUs}}}</textarea>
@@ -86,7 +86,7 @@
                             </div>
                             <div class="form-group">
                                 <label>
-                                    <h5><b>About Us</b></h5>
+                                    <h5><b>About App</b></h5>
                                 </label>
                                 <textarea name="userAboutUs" id="summernote8"
                                     class="form-control">{{{allSettings.userAboutUs}}}</textarea>
@@ -97,7 +97,9 @@
                                         <label>
                                             <h5><b>Email</b></h5>
                                         </label>
-                                        <input type="email" name="email" class="form-control" value="{{{allSettings.email}}}">
+                                        <input type="email" name="email" class="form-control"
+                                            value="{{{allSettings.email}}}"
+                                            oninput="this.value = this.value.toLowerCase()">
                                     </div>
                                 </div>
 
@@ -106,8 +108,14 @@
                                         <label>
                                             <h5><b>Phone</b></h5>
                                         </label>
-                                        <input type="number" name="phone" class="form-control" value="{{{allSettings.phone}}}"
-                                            max="9999999999">
+                                        {{!-- <input type="tel" name="phone" class="form-control"
+                                            value="{{{allSettings.phone}}}" pattern="^[7-9][0-9]{9}$" maxlength="10"
+                                            required> --}}
+                                        <input type="tel" name="phone" class="form-control"
+                                            value="{{{allSettings.phone}}}" pattern="^[7-9][0-9]{9}$" maxlength="10"
+                                            required placeholder="Enter 10-digit phone number"
+                                            title="Phone number must start with 7, 8, or 9, followed by 9 digits">
+
                                     </div>
                                 </div>
                                 <div class="col-md-4">
