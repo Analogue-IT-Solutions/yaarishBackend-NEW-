@@ -924,44 +924,47 @@ module.exports = {
     },
     getBookingHistory: async (req, res) => {
         try {
-            const bookings = await Booking.find()
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const userId = decoded.id;
+    
+            const bookings = await Booking.find({ userId })
                 .populate({
                     path: 'serviceId',
-                    select: 'name description price'
+                    select: 'name description price',
                 })
                 .populate({
                     path: 'serviceProviderId',
-                    select: 'name contact status'
+                    select: 'name contact status',
                 })
                 .populate({
                     path: 'timeId',
-                    select: 'time -_id'
+                    select: 'time -_id',
                 })
                 .populate({
                     path: 'date',
-                    select: 'date -_id'
+                    select: 'date -_id',
                 });
-
+    
             if (!bookings || bookings.length === 0) {
                 return res.status(404).json({ message: 'No bookings found' });
             }
-
-
+    
             const activeBookings = bookings.filter(booking => booking.status !== 'canceled');
             const canceledBookings = bookings.filter(booking => booking.status === 'canceled');
-
-
+    
             const bookingHistory = {
                 activeBookings,
                 canceledBookings,
             };
-
+    
             return res.status(200).json(bookingHistory);
         } catch (error) {
             console.error('Error fetching booking history:', error);
             return res.status(500).json({ message: 'Error fetching booking history', error: error.message });
         }
-    },
+    }
+    ,
 
 
     getBookingById: async (req, res) => {
