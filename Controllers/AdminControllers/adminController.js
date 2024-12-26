@@ -182,6 +182,7 @@ module.exports = {
 
     update_profile: async (req, res) => {
         try {
+            console.log(req.body)
             const userId = req.params.id;
             const { name, email, phone } = req.body;
             const profilePicture = req.files ? req.files.profilePicture : null;

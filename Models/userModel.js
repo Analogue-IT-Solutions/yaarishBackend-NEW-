@@ -24,7 +24,7 @@ const UserSchema = new mongoose.Schema({
         default: 'user'
     },
 
-    country_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Country', required: true },
+    country_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Country', required: false },
 
     wallet: { type: Number, required: true, default: 0 },
     walletTransactions: [
