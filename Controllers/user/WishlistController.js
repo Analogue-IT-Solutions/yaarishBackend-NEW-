@@ -41,15 +41,16 @@ module.exports = {
             if (!serviceId) {
                 return res.status(400).json({ message: 'serviceId is required.' });
             }
-    
+            console.log(serviceId)
+            
             const validStatuses = ['pending', 'accepted', 'declined'];
             if (status && !validStatuses.includes(status)) {
                 return res.status(400).json({ message: 'Invalid status value.' });
             }
     
-            // if (!mongoose.Types.ObjectId.isValid(serviceId)) {
-            //     return res.status(400).json({ message: `Invalid service ID: ${serviceId}` });
-            // }
+            if (!mongoose.Types.ObjectId.isValid(serviceId)) {
+                return res.status(400).json({ message: `Invalid service ID: ${serviceId}` });
+            }
     
             const service = await Service.findById(serviceId);
             if (!service) {
