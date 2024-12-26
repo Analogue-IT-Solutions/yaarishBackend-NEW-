@@ -20,7 +20,7 @@ const sendOTP = async (email) => {
   });
 
   const mailOptions = {
-    from: '"yaarish" <saikiranuppalapati2@gmail.com>', // sender address
+    from: '"yaarish" <yarishhh340@gmail.com>', // sender address
     to: email, // receiver's email
     subject: 'Your OTP Code',
     html: `

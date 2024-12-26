@@ -77,30 +77,35 @@ module.exports = {
 
     postforgotpassword: async (req, res) => {
         try {
-
-            const { email } = req.body;
-            const user = await User.findOne({ email });
-            // console.log(user);
-            if (!user) {
-                console.log("invalid user")
-                req.flash('error', 'Invalid email');
-                return res.redirect('/auth/forgotpassword');
-            }
-
-            const otp = await otpsend.sendOTP(email);
-            user.otp = otp.otp;
-            console.log(otp.otp);
-            user.otpExpire = Date.now() + 300000; // 5 minutes
-            user.otp_status = "send"
-            await user.save();
-            req.flash('success', 'OTP sent to your email');
-            res.redirect('/auth/verify/' + user.email);
+          const { email } = req.body;
+          const user = await User.findOne({ email });
+      
+          if (!user) {
+            req.flash('error', 'Invalid email');
+            return res.redirect('/auth/forgotpassword');
+          }
+      
+          const otpResponse = await otpsend.sendOTP(email);
+      
+          if (!otpResponse.success) {
+            console.error('Error sending OTP:', otpResponse.error);
+            req.flash('error', 'Failed to send OTP');
+            return res.redirect('/auth/forgotpassword');
+          }
+      
+          user.otp = otpResponse.otp;
+          user.otpExpire = Date.now() + 300000; // 5 minutes
+          user.otp_status = "sent";
+          await user.save();
+      
+          req.flash('success', 'OTP sent to your email');
+          res.redirect('/auth/verify/' + user.email);
         } catch (error) {
-            console.error('Error sending email:', error);
-            req.flash('error', 'Internal server error');
-            res.redirect('/admin/forgotpassword');
+          console.error('Error in forgot password handler:', error);
+          req.flash('error', 'Internal server error');
+          res.redirect('/auth/forgotpassword');
         }
-    },
+      },
 
 
     verifyget: async (req, res) => {
