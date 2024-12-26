@@ -26,6 +26,34 @@ const SettingsSchema = new mongoose.Schema({
     timestamps: true,
 });
 
+SettingsSchema.methods.getPrivacyPolicy = function() {
+    return {
+        userPrivacyPolicy: this.userPrivacyPolicy,
+        serviceProviderPrivacyPolicy: this.serviceProviderPrivacyPolicy
+    };
+};
+
+SettingsSchema.methods.getRefundPolicy = function() {
+    return {
+        userRefundPolicy: this.userRefundPolicy,
+        serviceProviderRefundPolicy: this.serviceProviderRefundPolicy
+    };
+};
+
+SettingsSchema.methods.getTermsAndConditions = function() {
+    return {
+        userTermsAndConditions: this.userTermsAndConditions,
+        serviceProviderTermsAndConditions: this.serviceProviderTermsAndConditions
+    };
+};
+
+SettingsSchema.methods.getAboutUs = function() {
+    return {
+        userAboutUs: this.userAboutUs,
+        serviceProviderAboutUs: this.serviceProviderAboutUs
+    };
+};
+
 const Settings = mongoose.model('Settings', SettingsSchema);
 
 module.exports = Settings;

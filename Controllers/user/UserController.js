@@ -4,7 +4,7 @@ const dotenv = require("dotenv").config();
 const axios = require('axios');
 const Country = require('../../Models/Country');
 const { generateToken, isAuthenticated, isAdmin, isUnAuthenticated, validPhoneNumber, isValidPassword, validEmail } = require('../../middleware/authMiddleware');
-
+const Settings = require('../../Models/settings.js');
 const sendEmailOTP = require('../../middleware/emailandotpMiddleware.js');
 const { body, validationResult } = require('express-validator');
 const termsAndConditions = require('../../Models/settings');
@@ -739,16 +739,105 @@ module.exports = {
 			res.status(500).json({ message: "Internal server error" });
 		}
 	}
+,
 
-
-	,
-	getTermsAndConditions: async (req, res) => {
+getPrivacyPolicy : async (req, res) => {
 		try {
-			const terms = await termsAndConditions.findOne();
-			return res.status(200).json(terms);
+			const settings = await Settings.findOne({});
+			if (!settings) {
+				return res.status(404).json({ message: "Settings not found" });
+			}
+			const result = {
+				userPrivacyPolicy: settings.userPrivacyPolicy,
+				serviceProviderPrivacyPolicy: settings.serviceProviderPrivacyPolicy
+			};
+			return res.render('privacyPolicy', { result });
+			
 		} catch (error) {
-			console.error("Error fetching terms and conditions:", error);
-			return res.status(500).json({ message: "Internal Server Error" });
+			res.status(500).json({ message: error.message });
+		}
+	},
+
+	
+	getRefundPolicy : async (req, res) => {
+		try {
+			const settings = await Settings.findOne({});
+			if (!settings) {
+				return res.status(404).json({ message: "Settings not found" });
+			}
+			const result = {
+				userRefundPolicy: settings.userRefundPolicy,
+				serviceProviderRefundPolicy: settings.serviceProviderRefundPolicy
+			};
+			return res.render('RefundPolicy', { result });
+		} catch (error) {
+			res.status(500).json({ message: error.message });
+		}
+	},
+
+	
+	getTermsAndConditions : async (req, res) => {
+		try {
+			const settings = await Settings.findOne({});
+			if (!settings) {
+				return res.status(404).json({ message: "Settings not found" });
+			}
+			const result = {
+				userTermsAndConditions: settings.userTermsAndConditions,
+				serviceProviderTermsAndConditions: settings.serviceProviderTermsAndConditions
+			};
+			return res.render('TermsandConditions', { result });
+		} catch (error) {
+			res.status(500).json({ message: error.message });
+		}
+	},
+
+
+	getAboutUs: async (req, res) => {
+		try {
+			const settings = await Settings.findOne({});
+			if (!settings) {
+				return res.status(404).json({ message: "Settings not found" });
+			}
+			const result = {
+				userAboutUs: settings.userAboutUs,
+				serviceProviderAboutUs: settings.serviceProviderAboutUs
+			};
+			return res.render('AboutUs', { result });
+		} catch (error) {
+			res.status(500).json({ message: error.message });
+		}
+	},
+
+	HelpAndSupport: async (req, res) => {
+		try {
+			// const settings = await Settings.findOne({});
+			// if (!settings) {
+			// 	return res.status(404).json({ message: "Settings not found" });
+			// }
+			// const result = {
+			// 	userAboutUs: settings.userAboutUs,
+			// 	serviceProviderAboutUs: settings.serviceProviderAboutUs
+			// };
+			return res.render('helpandsupport');
+		} catch (error) {
+			res.status(500).json({ message: error.message });
+		}
+	},
+
+	DeleteAccountPolicy: async (req, res) => {
+		try {
+			// const settings = await Settings.findOne({});
+			// if (!settings) {
+			// 	return res.status(404).json({ message: "Settings not found" });
+			// }
+			// const result = {
+			// 	userAboutUs: settings.userAboutUs,
+			// 	serviceProviderAboutUs: settings.serviceProviderAboutUs
+			// };
+			return res.render('DeleteAccountPolicy');
+		} catch (error) {
+			res.status(500).json({ message: error.message });
 		}
 	},
 

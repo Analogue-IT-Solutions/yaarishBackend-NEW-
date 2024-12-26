@@ -138,8 +138,11 @@ router.post('/payu/initiate', auth, SubscriptionController.initiatePayment);
 router.post('/payu/success', auth, SubscriptionController.paymentSuccess);
 router.post('/payu/failure', auth, SubscriptionController.paymentfailure);
 
-// terms and conditions
-router.get('/settings', UserControllers.getTermsAndConditions);
+
+
+
+
+//notification
 router.get('/notifications',auth, NotificationController.getNotifications);
 // //referral
 // router.post("/use-referral", auth,RefferalController.useReferralCode);

@@ -12,6 +12,7 @@ const mongoDBSession = require("connect-mongodb-session")(session);
 
 const UserRoutes = require('./routes/UserRoutes.js');
 const MovieRoutes = require('./routes/MovieRoutes.js');
+const docsRoutes = require('./routes/adminRoutes/docsRoutes.js');
 
 const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter.js");
 const adminRouter = require("./routes/adminRoutes/adminRouter.js");
@@ -163,6 +164,8 @@ app.use('/api', UserRoutes);
 
 //Movie routes
 app.use('/api/movie', MovieRoutes);
+
+app.use('/settings', docsRoutes);
 
 // //payment routes
 // app.use('/api', PaymentRoutes)
