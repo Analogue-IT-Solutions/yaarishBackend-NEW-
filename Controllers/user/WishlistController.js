@@ -388,65 +388,59 @@ module.exports = {
 
 
     getWishlist: async (req, res) => {
-    try {
-        const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith('Bearer ')) {
-            return res.status(401).json({
-                success: false,
-                message: "Authorization header missing or malformed."
-            });
-        }
-
-        const token = authHeader.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const userId = decoded.id;
-
-        if (!userId) {
-            return res.status(401).json({
-                success: false,
-                message: "Unauthorized access. User ID missing in token."
-            });
-        }
-
-        const wishlists = await Wishlist.find({ userId })
-            .populate('serviceId')
-            .populate('categoryId')
-            .populate({ path: 'timeId', select: 'time' })
-            .populate({ path: 'date', select: 'date' });
-
-        if (!wishlists.length) {
-            return res.status(404).json({
-                success: false,
-                message: "No wishlist found for the user."
-            });
-        }
-
-        const formattedWishlists = wishlists.map(wishlist => {
-            if (wishlist.date?.date) {
-                const originalDate = new Date(wishlist.date.date);
-                const formattedDate = [
-                    originalDate.getFullYear(),
-                    String(originalDate.getMonth() + 1).padStart(2, '0'),
-                    String(originalDate.getDate()).padStart(2, '0'),
-                ].join(':');
-                wishlist.date.date = formattedDate;
+        try {
+            // Extract and verify the token from authorization header
+            const authHeader = req.headers.authorization;
+            if (!authHeader || !authHeader.startsWith('Bearer ')) {
+                return res.status(401).json({
+                    success: false,
+                    message: "Authorization header missing or malformed."
+                });
             }
-            return wishlist;
-        });
-
-        return res.status(200).json({
-            success: true,
-            message: "Wishlist fetched successfully.",
-            data: formattedWishlists
-        });
-    } catch (error) {
-        console.error("Error fetching wishlist:", error);
-        return res.status(500).json({
-            success: false,
-            message: "An error occurred while fetching the wishlist."
-        });
+    
+            const token = authHeader.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const userId = decoded.id;
+    
+            // Fetch wishlist for the user
+            const wishlists = await Wishlist.find({ userId })
+                .populate('serviceId', 'name icon')
+                .populate('categoryId', 'name')
+                .populate('timeId', 'time')
+                .populate('date', 'date');
+    
+            if (!wishlists.length) {
+                return res.status(404).json({
+                    success: false,
+                    message: "No wishlist found for the user."
+                });
+            }
+    
+            // Format the date field if it exists
+            const formattedWishlists = wishlists.map(wishlist => {
+                if (wishlist.date?.date) {
+                    const originalDate = new Date(wishlist.date.date);
+                    wishlist.date.date = originalDate.toISOString().split('T')[0]; // Format as 'YYYY-MM-DD'
+                }
+                return wishlist;
+            });
+    
+            return res.status(200).json({
+                success: true,
+                message: "Wishlist fetched successfully.",
+                data: formattedWishlists
+            });
+    
+        } catch (error) {
+            console.error("Error fetching wishlist:", error);
+            return res.status(500).json({
+                success: false,
+                message: "An error occurred while fetching the wishlist.",
+                error: error.message
+            });
+        }
     }
-}
+    
 
 
 };
