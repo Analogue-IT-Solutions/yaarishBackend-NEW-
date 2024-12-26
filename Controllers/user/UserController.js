@@ -803,7 +803,7 @@ getPrivacyPolicy : async (req, res) => {
 				userAboutUs: settings.userAboutUs,
 				serviceProviderAboutUs: settings.serviceProviderAboutUs
 			};
-			return res.render('AboutUs', { result });
+			return res.render('AboutApp', { result });
 		} catch (error) {
 			res.status(500).json({ message: error.message });
 		}
