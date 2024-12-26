@@ -14,9 +14,10 @@ module.exports = {
 			const userId = decoded.id;
 
       const createdAddress = await Address.create({
+        userId,
         address,
         latitude,
-        longitude
+        longitude,
       });
 
       const user = await User.findByIdAndUpdate(
@@ -165,10 +166,12 @@ module.exports = {
 
   getAllAddresses: async (req, res) => {
     try {
+      
       const token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const userId = decoded.id;
-      const addresses = await Address.find({ user: userId });
+      const addresses = await Address.find({ userId });
+      console.log(addresses);
       return res.status(200).json({
         success: true,
         data: addresses
