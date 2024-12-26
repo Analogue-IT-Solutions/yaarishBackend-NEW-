@@ -47,9 +47,9 @@ module.exports = {
                 return res.status(400).json({ message: 'Invalid status value.' });
             }
     
-            if (!mongoose.Types.ObjectId.isValid(serviceId)) {
-                return res.status(400).json({ message: `Invalid service ID: ${serviceId}` });
-            }
+            // if (!mongoose.Types.ObjectId.isValid(serviceId)) {
+            //     return res.status(400).json({ message: `Invalid service ID: ${serviceId}` });
+            // }
     
             const service = await Service.findById(serviceId);
             if (!service) {
