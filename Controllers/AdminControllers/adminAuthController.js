@@ -4,7 +4,7 @@ const User = require("../../Models/userModel");
 
 const sendOtp = require('../../middleware/LoginMiddleware');
 
-const otpsend= require('../../middleware/otp');
+const otpsend = require('../../middleware/otp');
 
 module.exports = {
     index: async (req, res) => {
@@ -27,7 +27,7 @@ module.exports = {
                 return res.redirect("/auth/login");
             }
             const adminExists = await User.findOne({ email });
-            if (!adminExists || !adminExists.role === "admin") {
+            if (!adminExists || adminExists.role !== "admin") {
                 req.flash("error", "You dont have admin access");
                 return res.redirect(("/auth/login"));
             }
@@ -77,7 +77,7 @@ module.exports = {
 
     postforgotpassword: async (req, res) => {
         try {
-           
+
             const { email } = req.body;
             const user = await User.findOne({ email });
             // console.log(user);
@@ -86,12 +86,12 @@ module.exports = {
                 req.flash('error', 'Invalid email');
                 return res.redirect('/auth/forgotpassword');
             }
-            
+
             const otp = await otpsend.sendOTP(email);
             user.otp = otp.otp;
             console.log(otp.otp);
             user.otpExpire = Date.now() + 300000; // 5 minutes
-            user.otp_status="send"
+            user.otp_status = "send"
             await user.save();
             req.flash('success', 'OTP sent to your email');
             res.redirect('/auth/verify/' + user.email);
@@ -115,7 +115,7 @@ module.exports = {
         try {
             console.log("verify");
             const email = req.body.email;
-            console.log("email",email);
+            console.log("email", email);
             const user = await User.findOne({ email });
             if (!user) {
                 req.flash('error', 'Invalid email');
