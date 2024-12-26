@@ -83,7 +83,7 @@ module.exports = {
 	  
 		  const verify_user = await User.findById(userId).populate('country_id');
 		  const code = verify_user.country_id.code;
-	  
+	  console.log(code);
 		  driving_license = categories.some(category => category.name === 'Driving');
 	  
 		  if (!driving_license) {
