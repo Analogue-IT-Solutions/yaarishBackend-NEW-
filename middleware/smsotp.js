@@ -15,7 +15,7 @@ async function sendOTP(toMobileNo) {
     authKey: 'GbdmTSsqJnDlk9Y9GkDk',
     sender: 'YAARIS',
     to_mobileno: toMobileNo,
-    sms_text: `Dear user, Your OTP is ${otp}. Please verify your Otp, it is valid for 10 minutes. YAARISHHH`,
+    sms_text: `Dear user, Your OTP is ${otp}. Please verify. For your registration, it is valid for 10 minutes. YAARISHHH`,
     t_id: '1707171342391196572',
   };
 

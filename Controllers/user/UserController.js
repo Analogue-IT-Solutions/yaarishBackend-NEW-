@@ -50,12 +50,13 @@ module.exports = {
 
 	register: async (req, res) => {
 		try {
+			// console.log(req.body);
 			await body('name')
 				.notEmpty().withMessage('Name is required')
 				.isLength({ min: 3, max: 20 }).withMessage('Name must be between 3 and 20 characters long')
 				.matches(/^[A-Za-z]+$/).withMessage('Name must contain only alphabets')
 				.run(req);
-	
+
 			await body('email')
 				.notEmpty().withMessage('Email is required')
 				.isEmail().withMessage('A valid email is required')
@@ -63,36 +64,65 @@ module.exports = {
 				.matches(/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/)
 				.withMessage('Invalid email format')
 				.run(req);
-	
+
+
 			await body('phone')
 				.notEmpty().withMessage('Phone number is required')
 				.isLength({ min: 10, max: 10 }).withMessage('Phone number must be exactly 10 digits')
 				.matches(/^[6-9]\d{9}$/).withMessage('Phone number must be a valid 10-digit Indian number starting with 6-9')
 				.run(req);
-	
+
+
 			await body('role')
 				.notEmpty().withMessage('Role is required')
 				.isIn(['user', 'service_provider', 'admin']).withMessage('Role must be user, service_provider, or admin')
 				.run(req);
-	
+
+			await body('country_id')
+				.optional({ checkFalsy: true })
+				.custom(async (value, { req }) => {
+					if (value && !mongoose.isValidObjectId(value)) {
+						throw new Error('Invalid Country Id format');
+					}
+
+					const country = await Country.findById(value);
+					if (value && !country) {
+						throw new Error('The specified Country Id does not exist');
+					}
+
+					return true;
+				})
+				.run(req);
+			await body('referralCode')
+				.optional({ checkFalsy: true })
+				.custom(async (value) => {
+					const userWithReferral = await User.findOne({ referralCode: value });
+					if (!userWithReferral) {
+						throw new Error('Invalid referral code');
+					}
+					return true;
+				})
+				.run(req);
+
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-	
+
 			const { role, name, email, phone, password, country_id, fcm_token, icon, referralCode } = req.body;
 			console.log("Extracted fcm_token:", fcm_token);
-	
+			// console.log(req.body);
+
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
-	
+
 			if (userExists) {
 				if (userExists.role !== 'service_provider' && role === 'service_provider') {
 					userExists.role = role;
 					userExists.fcm_token = fcm_token || userExists.fcm_token;
-	
+
 					await userExists.save();
 					const token = generateToken(userExists._id);
-	
+
 					return res.status(200).json({
 						message: "Service provider registered successfully",
 						token,
@@ -111,16 +141,17 @@ module.exports = {
 				}
 				let otp;
 				if (/^[6-9]\d{9}$/.test(phone)) {
-					otp = await sendOTP(phone, 'register'); // Sending OTP for registration
+					otp = await sendOTP(phone);
 				} else {
 					const foreignUser = await User.findOne({ phone });
 					if (foreignUser && foreignUser.email) {
-						otp = await sendOTP(null, foreignUser.email); // Sending OTP to email for foreign numbers
+						otp = await sendOTP(null, foreignUser.email);
 					} else {
 						return res.status(400).json({ message: "Foreign number must be associated with an email." });
 					}
 				}
-	
+
+
 				const newUser = await User.create({
 					role,
 					name,
@@ -135,13 +166,12 @@ module.exports = {
 					fcm_token,
 					referralCode
 				});
-	
+				// console.log(newUser);
 				if (role === 'service_provider') {
 					const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
 					newUser.referralCode = referralCode;
 					await newUser.save();
 				}
-	
 				const token = generateToken(newUser._id);
 				return res.status(200).json({
 					message: "Registration Successful",
@@ -154,8 +184,7 @@ module.exports = {
 		} catch (error) {
 			return res.status(500).json({ message: "Internal Server Error", error: error.message });
 		}
-	}
-	,
+	},
 
 
 
@@ -233,33 +262,26 @@ module.exports = {
 		try {
 			const { phone, role, fcm_token } = req.body;
 			const errors = [];
-	
 			if (!['user', 'service_provider', 'admin'].includes(role)) {
 				errors.push({ msg: 'Role should be assigned' });
 			}
-	
 			const phoneRegex = /^[6-9]\d{9}$/;
 			const isForeignNumber = !phoneRegex.test(phone);
-	
 			if (!phone) {
 				errors.push({ msg: 'Phone Number is required' });
 			}
-	
 			if (errors.length > 0) {
 				return res.status(400).json({ errors });
 			}
-	
 			const userExists = await User.findOne({ phone });
-	
+
 			if (!userExists) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
 			if (userExists.role !== 'service_provider' && role === 'service_provider') {
 				userExists.role = role;
 				await userExists.save();
 			}
-	
 			if (fcm_token && Array.isArray(fcm_token)) {
 				userExists.fcm_token = fcm_token;
 				await userExists.save();
@@ -267,23 +289,22 @@ module.exports = {
 				userExists.fcm_token = [fcm_token];
 				await userExists.save();
 			}
-	
 			if (isForeignNumber) {
 				if (!userExists.email) {
 					return res.status(400).json({ message: "No email associated with this phone number" });
 				}
-	
+
 				const otp = generateOTP();
 				const emailSent = await sendEmailOTP(userExists.email, otp);
-	
+
 				if (!emailSent) {
 					return res.status(500).json({ message: "Failed to send OTP to email" });
 				}
-	
+
 				userExists.otp = otp;
 				userExists.otp_status = 'Pending';
 				await userExists.save();
-	
+
 				return res.status(200).json({
 					message: "OTP sent to email successfully",
 					userName: userExists.name,
@@ -291,11 +312,11 @@ module.exports = {
 					fcm_token: userExists.fcm_token,
 				});
 			} else {
-				const otp = await sendOTP(phone, 'login'); // Sending OTP for login
+				const otp = await sendOTP(phone);
 				userExists.otp = otp;
 				userExists.otp_status = 'Pending';
 				await userExists.save();
-	
+
 				return res.status(200).json({
 					message: "OTP sent successfully",
 					userName: userExists.name,
@@ -308,7 +329,6 @@ module.exports = {
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	}
-	
 
 	,
 	verify_login_otp: async (req, res) => {
