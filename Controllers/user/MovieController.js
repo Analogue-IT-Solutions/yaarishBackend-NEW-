@@ -24,7 +24,7 @@ module.exports = {
       await movie.save();
       res.status(201).json({ message: "Movie added successfully.", movie });
     } catch (error) {
-      res.status(500).json({ message: "Error adding movie.", error });
+      res.status(500).json({ message: "Error adding movie.", error }); 
     }
   },
 

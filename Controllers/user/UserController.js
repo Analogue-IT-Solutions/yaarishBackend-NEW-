@@ -361,8 +361,8 @@ module.exports = {
 			const token = generateToken(user._id, user.role);
 			user.authToken = token;
 
-
-			return res.status(200).json({ message: "Login successful", token, userName });
+			const sp_authenticated = user.role === "service_provider" ? true : false;
+			return res.status(200).json({ message: "Login successful", token, userName,  sp_authenticated });
 		} catch (error) {
 			console.error('Error during login:', error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
