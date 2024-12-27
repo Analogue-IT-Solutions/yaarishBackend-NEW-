@@ -14,7 +14,7 @@ const s3 = new AWS.S3();
 module.exports = {
 
 	allServices: async (req, res) => {
-		const services = await Service.find().populate('category');
+		const services = await Service.find().populate('category').sort({ createdAt: -1 });
 		const allCatagories = await Category.find();
 		// //console.log(services);
 		return res.render('Services', {

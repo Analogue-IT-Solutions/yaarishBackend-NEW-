@@ -437,7 +437,7 @@ module.exports = {
 
     service_provider: async (req, res) => {
         try {
-            const service_provider = await User.find({ role: 'service_provider' });
+            const service_provider = await User.find({ role: 'service_provider' }).sort({ createdAt: -1 });
             //console.log(users)
 
             return res.render("serviceProvider", {
