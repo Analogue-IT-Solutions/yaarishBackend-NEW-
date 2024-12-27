@@ -106,6 +106,8 @@
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.24/jspdf.plugin.autotable.min.js"></script>
+
 
 <script>
   $(document).ready(function () {
@@ -153,27 +155,30 @@
 <!-- Export to PDF functionality -->
 <script>
   document.getElementById('downloadPDF').addEventListener('click', function () {
-    const { jsPDF } = window.jspdf;
-    const doc = new jsPDF();
-    doc.text('Service Providers', 10, 10);
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  
+  // Title
+  doc.text('Service Providers', 10, 10);
 
-    // Get table data and add it to PDF
-    const table = document.getElementById('example2');
-    const rows = [];
-    for (let row of table.rows) {
-      const rowData = [];
-      for (let cell of row.cells) {
-        rowData.push(cell.innerText);
-      }
-      rows.push(rowData);
-    }
-    doc.autoTable({
-      head: [['S.No', 'Name', 'Email', 'Mobile', 'Action']],
-      body: rows.slice(1), // Exclude header row
-    });
+  // Define columns and rows for autoTable
+  const table = document.getElementById('example2');
+  const headers = [...table.querySelectorAll('thead th')].map(th => th.innerText);
+  const rows = [...table.querySelectorAll('tbody tr')].map(tr =>
+    [...tr.querySelectorAll('td')].map(td => td.innerText)
+  );
 
-    doc.save('service_providers.pdf');
+  // Add table to PDF
+  doc.autoTable({
+    head: [headers],
+    body: rows,
+    startY: 20, // Position below the title
   });
+
+  // Save PDF
+  doc.save('service_providers.pdf');
+});
+
 </script>
 
 {{>footer}}
