@@ -194,17 +194,18 @@ module.exports = {
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
 			const { aadhar_no, passport_no, drivers_license_no } = req.body;
-
+	
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
+	
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-
+	
 			const verificationResults = { aadhar: null, passport: null, driversLicense: null };
-
+	
 			const verifyProof = async (url, payload, proofType) => {
 				try {
 					const response = await axios.post(url, payload, {
@@ -219,48 +220,37 @@ module.exports = {
 					verificationResults[proofType] = { success: false, error: error.message };
 				}
 			};
-
+	
 			const verificationPromises = [];
-
 			if (aadhar_no) {
 				verificationPromises.push(
 					verifyProof(process.env.TRUTHSCREEN_AADHAR_URL, { aadhar_no }, 'aadhar')
 				);
 			}
-
 			if (passport_no) {
 				verificationPromises.push(
 					verifyProof(process.env.TRUTHSCREEN_PASSPORT_URL, { passport_no }, 'passport')
 				);
 			}
-
 			if (drivers_license_no) {
 				verificationPromises.push(
 					verifyProof(process.env.TRUTHSCREEN_LICENSE_URL, { drivers_license_no }, 'driversLicense')
 				);
 			}
-
+	
 			await Promise.all(verificationPromises);
-
+	
 			const allVerified = Object.values(verificationResults).every(
 				(result) => result?.success === true
 			);
 			user.proofVerification = allVerified;
 			user.sp_authenticated = allVerified;
-			const updatedUser = await user.save();
-			if (allVerified) {
-				return res.status(200).json({
-					message: "Proof verification successful",
-					verificationResults,
-					user: updatedUser,
-				});
-			} else {
-				return res.status(200).json({
-					message: "Proof verification partially successful or failed",
-					verificationResults,
-					user: updatedUser,
-				});
-			}
+			await user.save();
+	
+			return res.status(200).json({
+				verificationResults,
+				sp_authenticated: user.sp_authenticated,
+			});
 		} catch (error) {
 			console.error("Error in proof_verification:", error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
