@@ -244,18 +244,17 @@ module.exports = {
 				(result) => result?.success === true
 			);
 			user.proofVerification = allVerified;
-			user.sp_authenticated = allVerified;
 			await user.save();
 	
 			return res.status(200).json({
 				verificationResults,
-				sp_authenticated: user.sp_authenticated,
 			});
 		} catch (error) {
 			console.error("Error in proof_verification:", error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	}
+	
 	,
 
 
@@ -494,43 +493,40 @@ module.exports = {
 
 	verify_otp: async (req, res) => {
 		try {
-
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
 				.run(req);
-
+	
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-
-
+	
 			if (!req.headers.authorization) {
 				return res.status(401).json({ error: 'Authorization header missing' });
 			}
-
+	
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-
+	
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
-
-
+	
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
+	
 			const otp = user.otp;
-
 			if (!otp) {
 				return res.status(400).json({ error: 'OTP not found' });
 			}
 			if (otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
-
+	
 			const { fcm_token } = req.body;
 			if (fcm_token && Array.isArray(fcm_token)) {
 				user.fcm_token = fcm_token;
@@ -539,13 +535,20 @@ module.exports = {
 				user.fcm_token = [fcm_token];
 				await user.save();
 			}
+	
+			if (user.role === 'service_provider') {
+				user.sp_authenticated = true;
+			}
+	
 			user.otp_status = 'Verified';
 			await user.save();
-
+	
 			return res.status(200).json({
-				message: "OTP Verified Account Created Succesfully",
+				message: "OTP Verified Successfully" + (user.role === 'service_provider' ? " and Service Provider Authenticated" : ""),
 				userName: user.name,
+				sp_authenticated: user.sp_authenticated
 			});
+	
 		} catch (error) {
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
