@@ -9,7 +9,7 @@ const mongoose = require('mongoose')
 module.exports = {
 	getServices: async (req, res) => {
 		try {
-			const services = await Category.find().select(['name', 'status', 'icon_path']);
+			const services = await Category.find().select(['name', 'status', 'icon']);
 
 			return res.status(200).json({ services });
 		} catch (error) {
