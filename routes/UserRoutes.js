@@ -139,7 +139,7 @@ router.post('/payu/success', auth, SubscriptionController.paymentSuccess);
 router.post('/payu/failure', auth, SubscriptionController.paymentfailure);
 
 
-
+router.get('/settings', auth, UserControllers.getSettings);
 
 
 //notification
