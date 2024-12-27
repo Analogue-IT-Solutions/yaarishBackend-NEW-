@@ -173,12 +173,12 @@ module.exports = {
             const transporter = nodemailer.createTransport({
                 service: "gmail",
                 auth: {
-                    user: "maheswarreddykanala@gmail.com",
-                    pass: "loqi qstt hjoj nhzj"
+                    user: "yarishhh340@gmail.com",
+                    pass: "rcmb xxzb lqmn uhpq"
                 }
             });
             const mailOptions = {
-                from: "maheswarreddykanala@gmail.com",
+                from: "yarishhh340@gmail.com",
                 to: email,
                 subject: "VERIFICATION MAIL",
                 html: `
