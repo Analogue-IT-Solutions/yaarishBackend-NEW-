@@ -84,7 +84,7 @@ module.exports = {
                 return res.redirect('/admin/banner');
             }
 
-            req.flash('success', "Banner created successfully.");
+            req.flash('success', "Banner added successfully.");
             return res.redirect('/admin/banner');
 
         } catch (error) {
