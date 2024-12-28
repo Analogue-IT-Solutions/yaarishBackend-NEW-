@@ -34,6 +34,7 @@ router.patch('/toggle-role', UserControllers.Profiletoggle);
 router.post('/logout', UserControllers.logout);
 
 router.put('/verify-otp', auth, UserControllers.verify_otp);
+router.get('/walletBalance', auth, UserControllers.getWalletBalance);
 router.post('/resend-otp', UserControllers.resend_otp);
 router.get('/profile', auth, UserControllers.profile);
 router.patch('/update-profile', auth, UserControllers.update_profile)

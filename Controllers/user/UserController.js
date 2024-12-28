@@ -920,6 +920,7 @@ module.exports = {
 
 	getSettings: async (req, res) => {
 		try {
+			
 			const settings = await Settings.findOne();
 
 			if (!settings) {
@@ -930,6 +931,22 @@ module.exports = {
 		} catch (error) {
 			console.error('Error fetching settings:', error);
 			res.status(500).json({ message: 'Internal Server Error', error: error.message });
+		}
+	},
+
+
+	getWalletBalance : async (req, res) => {
+		try {
+			const token = req.headers.authorization.split(' ')[1];
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+			const userId = decoded.id; 	
+			const user = await User.findById(userId).select("wallet").exec();	
+			if (!user) {
+				return res.status(404).json({ message: "User not found" });
+			}	
+			res.status(200).json({ wallet: user.wallet });
+		} catch (error) {
+			res.status(500).json({ message: "Failed to fetch wallet balance", error });
 		}
 	}
 
