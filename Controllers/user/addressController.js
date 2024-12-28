@@ -170,7 +170,7 @@ module.exports = {
       const token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const userId = decoded.id;
-      const addresses = await Address.find({ userId });
+      const addresses = await Address.find({ userId }).sort({ createdAt: -1 });
       console.log(addresses);
       return res.status(200).json({
         success: true,
