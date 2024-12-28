@@ -126,7 +126,7 @@ module.exports = {
     Booking: async (req, res) => {
         try {
 
-            const bookings = await Booking.find()
+            const bookings = await Booking.find().sort({ createdAt: -1 })
                 .populate('userId', 'name phone email')
                 .populate('serviceProviderId')
                 .populate('date')
