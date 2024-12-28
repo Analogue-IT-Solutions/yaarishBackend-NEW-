@@ -927,7 +927,7 @@ module.exports = {
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const userId = decoded.id;
-    
+
             const bookings = await Booking.find({ userId })
                 .populate({
                     path: 'serviceId',
@@ -945,19 +945,19 @@ module.exports = {
                     path: 'date',
                     select: 'date -_id',
                 });
-    
+
             if (!bookings || bookings.length === 0) {
                 return res.status(404).json({ message: 'No bookings found' });
             }
-    
+
             const activeBookings = bookings.filter(booking => booking.status !== 'canceled');
             const canceledBookings = bookings.filter(booking => booking.status === 'canceled');
-    
+
             const bookingHistory = {
                 activeBookings,
                 canceledBookings,
             };
-    
+
             return res.status(200).json(bookingHistory);
         } catch (error) {
             console.error('Error fetching booking history:', error);
@@ -1200,7 +1200,10 @@ module.exports = {
 
     getAllCompletedBookings: async (req, res) => {
         try {
-            const completedBookings = await Booking.find({ status: 'completed' })
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const serviceProviderId = decoded.id;
+            const completedBookings = await Booking.find({ serviceProviderId: serviceProviderId, status: 'completed' })
                 .populate('serviceProviderId', 'name email status')
                 .populate('userId')
                 .populate('serviceId', 'name icon')
@@ -1279,21 +1282,21 @@ module.exports = {
                 status: 'completed',
                 userId
             });
-    
+
             const todaysBookingDates = await BookingDate.find({
                 date: { $gte: today, $lte: endOfDay }
             });
-    
+
             const todaysCount = await Booking.countDocuments({
                 userId,
                 date: { $in: todaysBookingDates.map(date => date._id) }
             });
-    
+
             const declinedCount = await Booking.countDocuments({
                 status: 'declined',
                 userId
             });
-    
+
             const upcomingCount = await Booking.countDocuments({
                 userId,
                 $or: [
@@ -1325,7 +1328,7 @@ module.exports = {
                     upcoming: upcomingCount.toString()
                 }
             };
-    
+
             return res.status(200).json(response);
         } catch (error) {
             console.error("Error fetching booking counts:", error);
@@ -1334,7 +1337,7 @@ module.exports = {
     }
     ,
 
-//
+    //
     getUpcomingBookingsForServiceProvider: async (req, res) => {
         try {
             const token = req.headers.authorization.split(' ')[1];
