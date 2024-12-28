@@ -1277,13 +1277,13 @@ module.exports = {
         try {
             const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+            const serviceProviderId = decoded.id;
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
             const now = moment().toDate();
             const completedCount = await Booking.countDocuments({
                 status: 'completed',
-                userId
+                serviceProviderId
             });
 
             const todaysBookingDates = await BookingDate.find({
@@ -1291,17 +1291,17 @@ module.exports = {
             });
 
             const todaysCount = await Booking.countDocuments({
-                userId,
+                serviceProviderId,
                 date: { $in: todaysBookingDates.map(date => date._id) }
             });
 
             const declinedCount = await Booking.countDocuments({
                 status: 'declined',
-                userId
+                serviceProviderId
             });
 
             const upcomingCount = await Booking.countDocuments({
-                userId,
+                serviceProviderId: serviceProviderId,
                 $or: [
                     {
                         $expr: {
