@@ -79,7 +79,7 @@ module.exports = {
                 Title: title, 
                 Text: message, 
                 image: imageUrl, 
-                additionalData: { type: 'admin' } 
+                additionalData: { type: 'role' } 
             });
     
             await newNotification.save();
