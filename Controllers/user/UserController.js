@@ -11,6 +11,7 @@ const termsAndConditions = require('../../Models/settings');
 const jwt = require("jsonwebtoken");
 const { v4: uuidv4 } = require('uuid');
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
+const SelectedCategory = require('../../Models/selectedCategory.js');
 const { sendOTP } = require('../../middleware/smsotp.js');
 
 // const { body } = require('express-validator');
@@ -194,18 +195,38 @@ module.exports = {
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
 			const { aadhar_no, passport_no, drivers_license_no } = req.body;
-	
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
+
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-	
+
+
+			let adhar_card = false;
+			let driving_license = false;
+			let passport = false;
+
+			const countryCode = user.country_id.code;
+			const selectedCategories = await SelectedCategory.findOne({ userId }).populate('categories');
+
+			if (selectedCategories) {
+				driving_license = selectedCategories.categories.some(category => category.name === 'Driving');
+			}
+
+			if (!driving_license) {
+				if (countryCode === '+91') {
+					adhar_card = true;
+				} else {
+					passport = true;
+				}
+			}
+
 			const verificationResults = { aadhar: null, passport: null, driversLicense: null };
-	
+
 			const verifyProof = async (url, payload, proofType) => {
 				try {
 					const response = await axios.post(url, payload, {
@@ -220,7 +241,7 @@ module.exports = {
 					verificationResults[proofType] = { success: false, error: error.message };
 				}
 			};
-	
+
 			const verificationPromises = [];
 			if (aadhar_no) {
 				verificationPromises.push(
@@ -237,15 +258,24 @@ module.exports = {
 					verifyProof(process.env.TRUTHSCREEN_LICENSE_URL, { drivers_license_no }, 'driversLicense')
 				);
 			}
-	
+
 			await Promise.all(verificationPromises);
-	
+
 			const allVerified = Object.values(verificationResults).every(
 				(result) => result?.success === true
 			);
+
+			user.proofVerification = allVerified;
+			user.aadhar_no = aadhar_no || user.aadhar_no;
+			user.passport_no = passport_no || user.passport_no;
+			user.drivers_license_no = drivers_license_no || user.drivers_license_no;
+			user.adhar_card = adhar_card;
+			user.driving_license = driving_license;
+			user.passport = passport;
+
 			user.proofVerification = allVerified;
 			await user.save();
-	
+
 			return res.status(200).json({
 				verificationResults,
 			});
@@ -254,7 +284,7 @@ module.exports = {
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	}
-	
+
 	,
 
 
@@ -362,7 +392,7 @@ module.exports = {
 			user.authToken = token;
 
 			const sp_authenticated = user.role === "service_provider" ? true : false;
-			return res.status(200).json({ message: "Login successful", token, userName,  sp_authenticated });
+			return res.status(200).json({ message: "Login successful", token, userName, sp_authenticated });
 		} catch (error) {
 			console.error('Error during login:', error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
@@ -496,29 +526,29 @@ module.exports = {
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
 				.run(req);
-	
+
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-	
+
 			if (!req.headers.authorization) {
 				return res.status(401).json({ error: 'Authorization header missing' });
 			}
-	
+
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
-	
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
-	
+
 			const otp = user.otp;
 			if (!otp) {
 				return res.status(400).json({ error: 'OTP not found' });
@@ -526,7 +556,7 @@ module.exports = {
 			if (otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
-	
+
 			const { fcm_token } = req.body;
 			if (fcm_token && Array.isArray(fcm_token)) {
 				user.fcm_token = fcm_token;
@@ -535,20 +565,20 @@ module.exports = {
 				user.fcm_token = [fcm_token];
 				await user.save();
 			}
-	
+
 			if (user.role === 'service_provider') {
 				user.sp_authenticated = true;
 			}
-	
+
 			user.otp_status = 'Verified';
 			await user.save();
-	
+
 			return res.status(200).json({
 				message: "OTP Verified Successfully" + (user.role === 'service_provider' ? " and Service Provider Authenticated" : ""),
 				userName: user.name,
 				sp_authenticated: user.sp_authenticated
 			});
-	
+
 		} catch (error) {
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
@@ -732,9 +762,9 @@ module.exports = {
 			res.status(500).json({ message: "Internal server error" });
 		}
 	}
-,
+	,
 
-getPrivacyPolicy : async (req, res) => {
+	getPrivacyPolicy: async (req, res) => {
 		try {
 			const settings = await Settings.findOne({});
 			if (!settings) {
@@ -745,14 +775,14 @@ getPrivacyPolicy : async (req, res) => {
 				serviceProviderPrivacyPolicy: settings.serviceProviderPrivacyPolicy
 			};
 			return res.render('privacyPolicy', { result });
-			
+
 		} catch (error) {
 			res.status(500).json({ message: error.message });
 		}
 	},
 
-	
-	getRefundPolicy : async (req, res) => {
+
+	getRefundPolicy: async (req, res) => {
 		try {
 			const settings = await Settings.findOne({});
 			if (!settings) {
@@ -768,8 +798,8 @@ getPrivacyPolicy : async (req, res) => {
 		}
 	},
 
-	
-	getTermsAndConditions : async (req, res) => {
+
+	getTermsAndConditions: async (req, res) => {
 		try {
 			const settings = await Settings.findOne({});
 			if (!settings) {
@@ -888,14 +918,14 @@ getPrivacyPolicy : async (req, res) => {
 	},
 
 
-	getSettings : async (req, res) => {
+	getSettings: async (req, res) => {
 		try {
 			const settings = await Settings.findOne();
-	
+
 			if (!settings) {
 				return res.status(404).json({ message: 'Settings not found' });
 			}
-	
+
 			res.status(200).json(settings);
 		} catch (error) {
 			console.error('Error fetching settings:', error);
