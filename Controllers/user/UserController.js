@@ -191,99 +191,48 @@ module.exports = {
 
 	proof_verification: async (req, res) => {
 		try {
-			const token = req.headers.authorization.split(' ')[1];
+			const authHeader = req.headers.authorization;
+			if (!authHeader || !authHeader.startsWith('Bearer ')) {
+				return res.status(401).json({ message: "Authorization token is missing or invalid" });
+			}
+	
+			const token = authHeader.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-			const { aadhar_no, passport_no, drivers_license_no } = req.body;
-
+	
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-
+	
+			const { aadhar_no, passport_no, drivers_license_no } = req.body;
+	
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-
-
-			let adhar_card = false;
-			let driving_license = false;
-			let passport = false;
-
-			const countryCode = user.country_id.code;
-			const selectedCategories = await SelectedCategory.findOne({ userId }).populate('categories');
-
-			if (selectedCategories) {
-				driving_license = selectedCategories.categories.some(category => category.name === 'Driving');
+	
+			if (!aadhar_no && !passport_no && !drivers_license_no) {
+				return res.status(400).json({ message: "At least one proof is required" });
 			}
-
-			if (!driving_license) {
-				if (countryCode === '+91') {
-					adhar_card = true;
-				} else {
-					passport = true;
-				}
-			}
-
-			const verificationResults = { aadhar: null, passport: null, driversLicense: null };
-
-			const verifyProof = async (url, payload, proofType) => {
-				try {
-					const response = await axios.post(url, payload, {
-						headers: {
-							Authorization: `Bearer ${process.env.AUTHBRIDGE_API_KEY}`,
-							'Content-Type': 'application/json',
-						},
-					});
-					verificationResults[proofType] = { success: true, data: response.data };
-				} catch (error) {
-					console.error(`Error verifying ${proofType}:`, error.message);
-					verificationResults[proofType] = { success: false, error: error.message };
-				}
-			};
-
-			const verificationPromises = [];
-			if (aadhar_no) {
-				verificationPromises.push(
-					verifyProof(process.env.TRUTHSCREEN_AADHAR_URL, { aadhar_no }, 'aadhar')
-				);
-			}
-			if (passport_no) {
-				verificationPromises.push(
-					verifyProof(process.env.TRUTHSCREEN_PASSPORT_URL, { passport_no }, 'passport')
-				);
-			}
-			if (drivers_license_no) {
-				verificationPromises.push(
-					verifyProof(process.env.TRUTHSCREEN_LICENSE_URL, { drivers_license_no }, 'driversLicense')
-				);
-			}
-
-			await Promise.all(verificationPromises);
-
-			const allVerified = Object.values(verificationResults).every(
-				(result) => result?.success === true
-			);
-
-			user.proofVerification = allVerified;
-			user.aadhar_no = aadhar_no || user.aadhar_no;
-			user.passport_no = passport_no || user.passport_no;
-			user.drivers_license_no = drivers_license_no || user.drivers_license_no;
-			user.adhar_card = adhar_card;
-			user.driving_license = driving_license;
-			user.passport = passport;
-
-			user.proofVerification = allVerified;
+	
+			user.proofVerification = true;
 			await user.save();
-
+	
 			return res.status(200).json({
-				verificationResults,
+				message: "Proof verification updated successfully",
+				proofVerification: user.proofVerification,
+				proofs: {
+					aadhar_no: user.aadhar_no,
+					passport_no: user.passport_no,
+					drivers_license_no: user.drivers_license_no
+				}
 			});
 		} catch (error) {
-			console.error("Error in proof_verification:", error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	}
+	
+	
 
 	,
 

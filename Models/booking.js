@@ -67,8 +67,17 @@ const BookingSchema = new mongoose.Schema({
     icon: {
         type: String,
         required: false
+    },
+
+
+},
+    {
+        timestamps: true,
+        toJSON: { virtuals: true }
     }
-});
+
+
+);
 
 // BookingSchema.virtual('icon_path').get(function () {
 //     return `https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/${this.icon}`;

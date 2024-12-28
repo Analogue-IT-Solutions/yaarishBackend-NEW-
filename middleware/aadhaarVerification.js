@@ -1,5 +1,6 @@
 const axios = require("axios");
 const { randomUUID } = require('crypto');
+const User = require('../Models/userModel');
 
 const BASE_URL = "https://www.truthscreen.com/v1/apicall/";
 const username = "production1@analogueitsolutions.com";
@@ -57,6 +58,8 @@ exports.aadhaarSendingOTP = async (aadhaarNumber) => {
                     const decryptLink = decryptDataResponse.data.tsTransId;
                     console.log("decryptLink", decryptLink);
                     //save the above decrypt link in the data base
+                    
+
                 } else {
                     console.log("Getting error in aadhaar get otp");
                     return
