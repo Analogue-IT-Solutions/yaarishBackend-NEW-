@@ -30,7 +30,7 @@ module.exports = {
 
     addNotification: async (req, res) => {
         try {
-            const { title, message, image } = req.body;
+            const { title, message, image, role } = req.body;
     
             
             // if (!title || !message) {
