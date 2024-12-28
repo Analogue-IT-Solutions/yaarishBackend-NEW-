@@ -24,7 +24,7 @@ const { aadhaarSendingOTP, aadhaarVerifyingOTP } = require("./middleware/aadhaar
 connectDatabase();
 
 // aadhaarSendingOTP("650490788146");
-aadhaarVerifyingOTP("TS-BMI-526501", 354207);
+// aadhaarVerifyingOTP("TS-BMI-526501", 354207);
 
 const app = express();
 
