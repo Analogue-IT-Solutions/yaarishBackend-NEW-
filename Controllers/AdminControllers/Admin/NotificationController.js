@@ -30,16 +30,15 @@ module.exports = {
 
     addNotification: async (req, res) => {
         try {
-            const { title, message, image } = req.body;
+            const { title, message, image, role } = req.body; // Accept role from request
     
-            
-            // if (!title || !message) {
-            //     return res.status(400).json({ message: 'Title and Message are required' });
-            // }
+            if (!title || !message || !role) {
+                return res.status(400).json({ message: 'Title, Message, and Role are required' });
+            }
     
             let imageUrl = null;
     
-           
+            // Upload image to S3 if provided
             if (image) {
                 const uploadedImageUrl = await uploadFile(image, 'test-bucket-jonnas', 'notifications');
                 if (!uploadedImageUrl) {
@@ -48,22 +47,15 @@ module.exports = {
                 imageUrl = uploadedImageUrl;
             }
     
-            
-            const users = await User.find({ fcm_token: { $ne: [] } });
-            for (let i = 0; i < users.length; i++) {
-                const user = users[i];
-                const fcmTokens = user.fcm_token;
+            // Fetch users with the specified role and FCM tokens
+            const users = await User.find({ role, fcm_token: { $ne: [] } });
     
-                for (let j = 0; j < fcmTokens.length; j++) {
-                    const fcmToken = fcmTokens[j];
+            for (const user of users) {
+                for (const fcmToken of user.fcm_token) {
+                    if (!fcmToken) continue;
     
-                    if (!fcmToken) {
-                        continue;
-                    }
+                    const additionalData = { type: role };
     
-                    const additionalData = { type: 'admin' };
-    
-                    
                     await sendWelcomeNotification(
                         fcmToken,
                         title,
@@ -74,17 +66,18 @@ module.exports = {
                 }
             }
     
-            
+            // Save notification in the Notification collection
             const newNotification = new Notification({
-                Title: title, 
-                Text: message, 
-                image: imageUrl, 
-                additionalData: { type: 'admin' } 
+                title,
+                message,
+                image: imageUrl,
+                role,
+                additionalData: { type: role }
             });
     
             await newNotification.save();
     
-            req.flash('success', 'Notification sent');
+            req.flash('success', `Notification sent to ${role}s`);
             res.redirect('/admin/notifications');
         } catch (error) {
             console.error('Error adding notification:', error);
@@ -92,5 +85,6 @@ module.exports = {
             res.redirect('/admin/notifications');
         }
     }
+    
 
 };
