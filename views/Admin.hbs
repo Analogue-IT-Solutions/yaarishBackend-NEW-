@@ -18,6 +18,13 @@
     -moz-appearance: textfield;
   }
 </style>
+{{#if success}}
+<p class="alert alert-success">{{success}}</p>
+{{/if}}
+
+{{#if error}}
+<p class="alert alert-danger">{{error}}</p>
+{{/if}}
 <title>Admins</title>
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
