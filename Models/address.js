@@ -25,7 +25,7 @@ const AddressSchema = new mongoose.Schema({
 
 
 },{
-    timestamps: true;
+    timestamps: true
 });
 
 // AddressSchema.virtual('user', {
