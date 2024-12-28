@@ -13,7 +13,8 @@ const notificationSchema = new mongoose.Schema({
     role: {
         type: String,
         required: true,
-        enum: [ "user", "service_provider"]
+        enum: [ "user", "service_provider"],
+        default: 'user'
     },
     image: {
         type: String,
