@@ -507,10 +507,13 @@ module.exports = {
 
     getTodaysBookings: async (req, res) => {
         try {
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const serviceProviderId = decoded.id;
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
 
-            const bookingDates = await BookingDate.find({
+            const bookingDates = await BookingDate.find({serviceProviderId: serviceProviderId,
                 date: { $gte: today, $lte: endOfDay }
             });
 
@@ -1337,7 +1340,7 @@ module.exports = {
     }
     ,
 
-    //
+    //upcoming
     getUpcomingBookingsForServiceProvider: async (req, res) => {
         try {
             const token = req.headers.authorization.split(' ')[1];
@@ -1347,7 +1350,7 @@ module.exports = {
 
 
             const bookings = await Booking.find({
-                serviceProviderId,
+                serviceProviderId: serviceProviderId,
                 $or: [
                     {
                         $expr: {
