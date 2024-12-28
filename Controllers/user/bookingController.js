@@ -429,7 +429,7 @@ module.exports = {
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const serviceProviderId = decoded.id;
 
-            const declinedBookings = await Booking.find({ status: 'declined' })
+            const declinedBookings = await Booking.find({ serviceProviderId: serviceProviderId, status: 'declined' })
                 .populate({
                     path: 'timeId',
                     select: 'time'
