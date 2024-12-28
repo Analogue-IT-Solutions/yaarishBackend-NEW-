@@ -1474,8 +1474,10 @@ module.exports = {
             const { bookingId } = req.params;
 
 
+
+
             const bookingDetails = await Booking.findById(bookingId)
-                .populate('categoryId', 'name icon')
+                .populate('categoryId')
                 .populate('serviceId', 'name icon')
                 .populate({
                     path: 'timeId',
@@ -1483,8 +1485,7 @@ module.exports = {
                 })
                 .populate('date')
                 .populate({
-                    path: 'addressId',
-                    select: 'address latitude longitude'
+                    path: 'addressId'
                 })
                 .populate('userId', 'phone');
 
@@ -1495,10 +1496,47 @@ module.exports = {
                     message: 'No booking details found',
                 });
             }
+            if(!bookingDetails.addressId){
+                return res.status(404).json({
+                    success: false,
+                    message: 'No address found',
+                });
+            }
+
+            if(!bookingDetails.timeId){
+                return res.status(404).json({
+                    success: false,
+                    message: 'No time found',
+                });
+            }
+
+            if(!bookingDetails.userId){
+                return res.status(404).json({
+                    success: false,
+                    message: 'No user found',
+                });
+            }
+
+            if(!bookingDetails.categoryId){
+                return res.status(404).json({
+                    success: false,
+                    message: 'No category found',
+                });
+            }
+
+            if(!bookingDetails.serviceId){
+                return res.status(404).json({
+                    success: false,
+                    message: 'No service found',
+            });
+
+            }
 
 
-            const userData = await User.findById(bookingDetails.userId._id);
 
+
+            const userData = await User.findById(bookingDetails.userId);
+console.log(bookingDetails )
             const formattedBooking = {
                 bookingId: bookingDetails._id,
                 categoryName: bookingDetails.categoryId.name,
@@ -1506,7 +1544,7 @@ module.exports = {
                 services: bookingDetails.serviceId,
                 time: bookingDetails.timeId.time,
                 date: moment(bookingDetails.date.date).format('YYYY-MM-DD'),
-                userId: bookingDetails.userId._id,
+                userId: bookingDetails.userId,
                 address: bookingDetails.addressId.address,
                 latitude: bookingDetails.addressId.latitude,
                 longitude: bookingDetails.addressId.longitude,
