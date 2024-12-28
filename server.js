@@ -19,8 +19,12 @@ const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 
 
 const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
+const { aadhaarSendingOTP, aadhaarVerifyingOTP } = require("./middleware/aadhaarVerification.js");
 
 connectDatabase();
+
+// aadhaarSendingOTP("650490788146");
+aadhaarVerifyingOTP("TS-BMI-526501", 354207);
 
 const app = express();
 
@@ -49,7 +53,7 @@ app.use(express.json({ limit: '50mb' }));
 
 
 const corsOptions = {
-  origin: "*", 
+  origin: "*",
   methods: "GET,HEAD,PUT,PATCH,POST,DELETE",
   preflightContinue: false,
   optionsSuccessStatus: 204,
@@ -84,7 +88,7 @@ hbs.registerHelper("DateTime2", function (value) {
 hbs.registerPartials(path.join(process.cwd(), 'views/partials'));
 
 hbs.registerHelper('inc', function (value, options) {
-  return parseInt(value) + 1; 
+  return parseInt(value) + 1;
   //Hello Test 
 });
 
@@ -121,7 +125,7 @@ hbs.registerHelper("convertPrice", function (value) {
   if (value.length < 4) {
     return value;
   }
-  
+
   if (value.length == 4) {
     return parseInt(value) / 1000 + ' K';
   }
@@ -142,14 +146,14 @@ hbs.registerHelper("convertPrice", function (value) {
   }
 });
 
-const moment = require('moment'); 
+const moment = require('moment');
+const { aadhaarVerification } = require("./middleware/aadhaarVerification.js");
 hbs.registerHelper('formatDate', function (date, format) {
-    if (!date) return 'N/A';
-    return moment(date).format(format); 
+  if (!date) return 'N/A';
+  return moment(date).format(format);
 });
 
-
-app.get("/", async (req, res) => {6
+app.get("/", async (req, res) => {
   return res.redirect("/auth/login")
 })
 
