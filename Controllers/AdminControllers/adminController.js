@@ -404,6 +404,20 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
+    allUsers: async (req, res) => {
+        try {
+            const users = await User.find({ role: { $in: ['user', 'service_provider'] } }).sort({ createdAt: -1 });
+            return res.render("allUsers", {
+                allUser: users,
+                success: req.flash("success"),
+                error: req.flash("error"),
+            });
+        } catch (error) {
+            //console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
     oneUser: async (req, res) => {
         try {
             const userId = req.params.id;

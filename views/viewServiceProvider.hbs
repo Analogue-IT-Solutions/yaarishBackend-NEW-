@@ -71,14 +71,6 @@
                                     ServiceProvider.drivers_license_no}}{{ServiceProvider.drivers_license_no}}{{else}}--------{{/if}}
                                 </p>
                             </li>
-
-
-                            {{!-- <li class="list-group-item">
-                                <b>Address</b>
-                                <p class="float-right">
-                                    {{Service Provider.address}}
-                                </p>
-                            </li> --}}
                         </ul>
                     </div>
                 </div>
@@ -87,27 +79,21 @@
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link" href="#details" data-toggle="tab">Service
+                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">Service
                                     Provider
                                     Details</a>
                             </li>
-                            <li class="nav-item"><a class="nav-link active" href="#idProofs" data-toggle="tab">
+                            <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
                                     Booked services</a>
                             </li>
                             <li class="nav-item"><a class="nav-link" href="#selectedServices" data-toggle="tab">
-                                    Selected Services</a>
+                                    Own Bookings</a>
                             </li>
-
-                            {{!-- <li class="nav-item"><a class="nav-link" href="#joinedService Providers"
-                                    data-toggle="tab">Referred
-                                    Service Providers Digital Arts</a></li> --}}
                         </ul>
-                    </div><!-- /.card-header -->
-                    {{!-- <div class="alert-success">{{success}}</div>
-                    <div class="alert-danger">{{error}}</div> --}}
+                    </div>
                     <div class="card-body">
                         <div class="tab-content">
-                            <div class="tab-pane" id="details">
+                            <div class="tab-pane active" id="details">
                                 <form method="post"
                                     action="/superadmin/Service Providers/update/{{ServiceProvider._id}}"
                                     enctype="multipart/form-data">
@@ -190,7 +176,7 @@
                                 </form>
 
                             </div>
-                            <div class="tab-pane active" id="idProofs">
+                            <div class="tab-pane" id="idProofs">
                                 <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
@@ -219,7 +205,7 @@
                                 </table>
                             </div>
                             <div class="tab-pane" id="selectedServices">
-                                {{!-- <table id="example1" class="table table-bordered table-striped">
+                                <table id="example1" class="table table-bordered table-striped">
                                     <thead>
                                         <tr>
                                             <th>Service Name</th>
@@ -244,7 +230,7 @@
                                         </tr>
                                         {{/each}}
                                     </tbody>
-                                </table> --}}
+                                </table>
                             </div>
                         </div>
                     </div>

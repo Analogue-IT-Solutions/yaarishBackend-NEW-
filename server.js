@@ -25,6 +25,7 @@ connectDatabase();
 
 // aadhaarSendingOTP("650490788146");
 // aadhaarVerifyingOTP("TS-BMI-526501", 354207);
+// verifyDrivingLicense("TS00820210004031","11-10-1999");
 
 const app = express();
 
@@ -152,6 +153,7 @@ hbs.registerHelper('formatDate', function (date, format) {
   if (!date) return 'N/A';
   return moment(date).format(format);
 });
+hbs.registerHelper("eql", (a, b) => a === b);
 
 app.get("/", async (req, res) => {
   return res.redirect("/auth/login")
