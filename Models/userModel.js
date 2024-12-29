@@ -77,8 +77,8 @@ const UserSchema = new mongoose.Schema({
     sp_authenticated: { type: Boolean, default: false },
     can_access: { type: Boolean, default: false },
     decryptLink: {
-        type: Boolean,
-        default: true
+        type: String,
+        required: false
     },
 
     selectServices: { type: Boolean },
