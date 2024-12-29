@@ -64,6 +64,7 @@ const UserSchema = new mongoose.Schema({
     lat: { type: String, required: false },
     long: { type: String, required: false },
     aadhar_no: { type: String, required: false, default: "" },
+    aadhaarData: { type: Object, required: false, default: {} },
     passport_no: { type: String, required: false, default: "" },
     categories: [{ type: String }],
     pin_codes: [{ type: String, required: false }],

@@ -25,8 +25,9 @@ router.get('/get-country', UserControllers.get_country);
 router.post('/login', UserControllers.login);
 
 router.get('/verification-status', auth, UserControllers.getVerificationStatus);
-router.post('/verify-Aadhaar', ProofVerificationController.verifyAadhaarOTP);
-router.post('/aadhar-otp', auth, ProofVerificationController.aadharSendOtp);
+router.post('/verify-Aadhaar', ProofVerificationController.aadhaarVerifyingOTP);
+router.post('/aadhar-otp', auth, ProofVerificationController.aadhaarSendingOTP);
+router.post('/verify-driving-license',ProofVerificationController. verifyDrivingLicense);
 
 
 
