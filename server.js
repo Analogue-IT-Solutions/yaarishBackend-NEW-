@@ -20,6 +20,7 @@ const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 
 const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
 const { aadhaarSendingOTP, aadhaarVerifyingOTP } = require("./middleware/aadhaarVerification.js");
+const { verifyDrivingLicense } = require("./middleware/drivingLicense.js");
 
 connectDatabase();
 

@@ -48,7 +48,7 @@ exports.verifyDrivingLicense = async (drivingLicense, dob) => {//dob : dd-mm-yyy
                     }
                 );
                 if(decryptDataResponse.status === 200) {
-                    console.log("Driving license data",decryptDataResponse.data);
+                    console.log("Driving license data",decryptDataResponse.data.msg);
                     return
                 } else {
                     console.log("Error while decrypting the Driving license data");
