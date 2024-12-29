@@ -118,33 +118,43 @@ module.exports = {
             if (!userDecryptLink) {
                 return res.status(400).json({ message: 'Decrypt link is not available for this user' });
             }
-            const OTP = parseInt(otp, 10);
-            if (encryptAadhaarData.status === 200) {
-                const requestData = encryptAadhaarData.data;
-                const submitOTP = await axios.post(
-                    "https://www.truthscreen.com/v1/apicall/nid/aadhar_submit_otp",
-                    { requestData },
-                    {
-                        headers: {
-                            'username': `${username}`,
-                            'Content-Type': 'application/json',
+             const OTP = parseInt(otp);
+                    const encryptAadhaarData = await axios.post("https://www.truthscreen.com/v1/apicall/encrypt",
+                        {
+                            "transId": decryptLink,
+                            "otp": OTP
                         },
-                    }
-                );
-                if (submitOTP.status === 200) {
-                    const responseData = submitOTP.data.responseData;
-                   const aadhaarData = await axios.post(
-                        "https://www.truthscreen.com/v1/apicall/decrypt",
-                        { responseData },
                         {
                             headers: {
                                 'username': `${username}`,
-                                'Content-Type': 'application/json',
-                            },
+                                'Content-Type': 'application/json'
+                            }
                         }
-                    );
-                    if (aadhaarData.status === 200) {
-                        console.log("Successfully fetched the Aadhaar details", aadhaarData.data);
+                    )
+                    if (encryptAadhaarData.status === 200) {
+                        const requestData = encryptAadhaarData.data;
+                        const submitOTP = await axios.post("https://www.truthscreen.com/v1/apicall/nid/aadhar_submit_otp",
+                            { "requestData": requestData },
+                            {
+                                headers: {
+                                    'username': `${username}`,
+                                    'Content-Type': 'application/json'
+                                }
+                            }
+                        )
+                        if (submitOTP.status === 200) {
+                            const responseData = submitOTP.data.responseData;
+                            const aadhaarData = await axios.post("https://www.truthscreen.com/v1/apicall/decrypt",
+                                { responseData: responseData },
+                                {
+                                    headers: {
+                                        'username': `${username}`,
+                                        'Content-Type': 'application/json'
+                                    }
+                                }
+                            )
+                            if(aadhaarData.status === 200) {
+                                console.log("successfully fetched the aadhaar details",aadhaarData.data)
                         const decryptedAadhaarData = aadhaarData.data;
                         const aadhaarNo = decryptedAadhaarData.aadhar_no;
                         user.aadhar_no = aadhaarNo;
