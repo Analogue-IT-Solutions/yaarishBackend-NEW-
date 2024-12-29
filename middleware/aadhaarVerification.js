@@ -26,7 +26,7 @@ exports.aadhaarSendingOTP = async (aadhaarNumber) => {
                     "transId": transID,
                     "docType": 211
                 },
-                {
+                { 
                     headers: {
                         'username': `${username}`,
                         'Content-Type': 'application/json'
@@ -136,3 +136,27 @@ exports.aadhaarVerifyingOTP = async (decryptLink, otp) => {
         return
     }
 }
+
+exports.getAadhaarData = async(decryptLink) => {
+    try {
+        const response = await axios.post('https://www.truthscreen.com/v1/apicall/decrypt', 
+            { responseData: decryptLink },
+            {
+                headers: {
+                    'username': username,
+                    'Content-Type': 'application/json'
+                }
+            }
+        );
+        
+        if (response.status === 200) {
+            return response.data;
+        } else {
+            throw new Error("Error while fetching Aadhaar data");
+        }
+    } catch (error) {
+        console.error("Error in fetching Aadhaar data:", error);
+        throw error;
+    }
+}
+    

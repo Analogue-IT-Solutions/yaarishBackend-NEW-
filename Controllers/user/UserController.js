@@ -231,10 +231,37 @@ module.exports = {
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
 	}
-	
-	
-
 	,
+
+
+	getVerificationStatus : async (req, res) => {
+		try {
+			const authHeader = req.headers.authorization;
+			if (!authHeader) {
+				return res.status(401).json({ message: 'Authorization header missing' });
+			}	
+			const token = authHeader.split(' ')[1];	
+			if (!token) {
+				return res.status(401).json({ message: 'Token missing' });
+			}	
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);	
+			const serviceProviderId = decoded.id;
+			const user = await User.findById(serviceProviderId);	
+			if (!user) {
+				return res.status(404).json({ message: 'User not found' });
+			}	
+			const status = {
+				passport_status: user.passport_status,
+				aadhar_status: user.aadhar_status,
+				driving_license_status: user.driving_license_status,
+			};	
+			console.log(status);	
+			return res.status(200).json({ status });
+		} catch (error) {
+			console.error(error.message); 
+			return res.status(500).json({ success: false, message: 'Server error' });
+		}
+	},
 
 
 	login: async (req, res) => {

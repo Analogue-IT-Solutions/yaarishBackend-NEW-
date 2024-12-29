@@ -15,6 +15,7 @@ const BannerController = require('../Controllers/user/bannerController');
 // const RefferalController = require('../Controllers/user/referalControllers');
 // const { verifyServiceProviderDocs, allowProfileSwitch } = require('../middleware/ProfileMiddleware');
 const NotificationController = require("../Controllers/user/NotificationsController");
+const ProofVerificationController = require("../Controllers/user/ProofVerificationController");
 
 
 
@@ -22,6 +23,10 @@ const NotificationController = require("../Controllers/user/NotificationsControl
 router.post("/register", UserControllers.register);
 router.get('/get-country', UserControllers.get_country);
 router.post('/login', UserControllers.login);
+
+router.get('/verification-status', auth, UserControllers.getVerificationStatus);
+router.post('/verify-Aadhaar', ProofVerificationController.verifyAadhaarOTP);
+router.post('/aadhar-otp', auth, ProofVerificationController.aadharSendOtp);
 
 
 

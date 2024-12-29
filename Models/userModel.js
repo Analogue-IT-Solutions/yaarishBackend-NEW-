@@ -44,6 +44,18 @@ const UserSchema = new mongoose.Schema({
         ref: 'Address',
         required: false
     },
+    passport_status:{
+        type: Boolean,
+        default: false
+    },
+    aadhar_status:{
+        type:Boolean,
+        default:false
+    },
+    driving_license_status:{
+        type:Boolean,
+        default:false
+    },
     photo: { type: String, required: false, default: "/admin/images/dummy.png" },
 
     status: { type: String, required: false, default: 'Active' },
@@ -62,6 +74,11 @@ const UserSchema = new mongoose.Schema({
         default: false
     },
     sp_authenticated: { type: Boolean, default: false },
+    can_access: { type: Boolean, default: false },
+    decryptLink: {
+        type: Boolean,
+        default: true
+    },
 
     selectServices: { type: Boolean },
     selectLocation: { type: Boolean },
