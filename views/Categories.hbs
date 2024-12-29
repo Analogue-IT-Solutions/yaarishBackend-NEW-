@@ -25,6 +25,8 @@
                                         <th class="sorting" tabindex="0" aria-controls="example1">S.No</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Serivce</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Service Image</th>
+                                        <th class="sorting" tabindex="0" aria-controls="example1">Driving License Proof
+                                        </th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">status</th>
                                         <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                                     </tr>
@@ -35,6 +37,7 @@
                                         <td>{{inc @index}}</td>
                                         <td>{{this.name}}</td>
                                         <td><img width="10%" height="10%" src="{{this.icon}}" alt=""></td>
+                                        <td>{{this.drivingLicense}}</td>
                                         <td>{{this.status}}</td>
                                         <td>
                                             <div class="eye d-flex justify-content-center">
@@ -46,6 +49,7 @@
                                                     data-bs-target="#updateModal" class="btn btn-md btn-info m-1"
                                                     data-id="{{this._id}}" data-categoryTitle="{{this.name}}"
                                                     data-categoryIcon="{{this.icon}}"
+                                                    data-drivingLicense="{{this.drivingLicense}}"
                                                     data-categoryStatus="{{this.status}}">
                                                     <i class="fa-solid fa-edit"></i>
                                                 </a>
@@ -87,6 +91,11 @@
                         accept=".jpg,.jpeg,.png"><br>
                     <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
                 </div>
+                <div class="modal-body">
+                    <label for="drivingLicense">Driving License Proof</label><br>
+                    <input type="checkbox" class="status" name="drivingLicense" data-on-text="on" data-off-text="off"
+                        data-on-color="green" data-off-color="red">
+                </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success"
                         style="background-color: rgb(0, 0, 0); color:white">Add Service</button>
@@ -116,7 +125,11 @@
                     <div id="iconError" class="text-danger" style="color: red; display: none;">Please upload a valid
                         image file (.jpg, .jpeg, .png).</div>
                 </div>
-
+                <div class="modal-body">
+                    <label for="drivingLicense">Driving License Proof</label><br>
+                    <input type="checkbox" class="status" name="drivingLicense" data-on-text="on" data-off-text="off"
+                        data-on-color="green" data-off-color="red">
+                </div>
                 <div class="modal-body">
                     <label for="status">Status</label>
                     <select name="Status" id="categoryStatus" class="form-control">
@@ -155,6 +168,7 @@
     });
 </script>
 
+{{!--
 <script>
     $(document).ready(function () {
         $('#updateModal').on('show.bs.modal', function (event) {
@@ -166,10 +180,40 @@
             modal.find('form').attr('action', '/admin/update-category/' + categoryId);
             modal.find('input[name="name"]').val(categoryTitle);
             modal.find('select[name="Status"]').val(categoryStatus);
+            $('.status').val('');
         });
     });
+</script> --}}
+<script>
+    $(document).ready(function () {
+        $('#updateModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var modal = $(this);
 
+            var categoryId = button.data('id');
+            var categoryTitle = button.data('categorytitle');
+            var categoryStatus = button.data('categorystatus');
+            var drivingLicense = button.data('drivinglicense');
+
+            // Set form action
+            modal.find('form').attr('action', '/admin/update-category/' + categoryId);
+
+            // Set form fields
+            modal.find('input[name="name"]').val(categoryTitle);
+            modal.find('select[name="Status"]').val(categoryStatus);
+
+            // Set checkbox state
+            var checkbox = modal.find('input[name="drivingLicense"]');
+            if (drivingLicense) {
+                checkbox.bootstrapSwitch('state', true); // "on" state
+            } else {
+                checkbox.bootstrapSwitch('state', false); // "off" state
+            }
+        });
+    });
 </script>
+
+
 
 <script>
     const serviceInput = document.getElementById("service");
@@ -188,6 +232,27 @@
 
 
 </script>
+
+{{!-- <script>
+    $(document).ready(function () {
+        $("input[data-bootstrap-switch]").each(function () {
+            $(this).bootstrapSwitch('state', $(this).prop('checked'));
+        });
+        $('.status').bootstrapSwitch('state');
+    });
+</script> --}}
+
+<script>
+    $(document).ready(function () {
+        $("input[name='drivingLicense']").bootstrapSwitch({
+            onText: 'On',
+            offText: 'Off',
+            onColor: 'success',
+            offColor: 'danger'
+        });
+    });
+</script>
+
 
 <script>
     $(document).ready(function () {

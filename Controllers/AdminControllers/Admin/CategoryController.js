@@ -36,7 +36,7 @@ module.exports = {
 
 	addCategory: async (req, res) => {
 		try {
-			const { name } = req.body;
+			const { name, drivingLicense } = req.body;
 			if (!name) {
 				req.flash('error', "Service name is required.");
 				return res.redirect('/admin/category');
@@ -51,7 +51,11 @@ module.exports = {
 				req.flash("error", "Invalid picture while uploading");
 				return res.redirect("/admin/category");
 			}
-			await Category.create({ name: name, icon: picturePicturePath, status: 'Active' });
+			if(drivingLicense == "on") {
+				await Category.create({ name: name, icon: picturePicturePath, status: 'Active', drivingLicense: true });
+			} else {
+				await Category.create({ name: name, icon: picturePicturePath, status: 'Active', drivingLicense: false });
+			}
 			req.flash("success", "Service Added successfully");
 			return res.redirect("/admin/category");
 		} catch (error) {

@@ -10,6 +10,11 @@ const CategoriesSchema = new mongoose.Schema(
             type: String,
             required: true
         },
+        drivingLicense: {
+            type: Boolean,
+            default: false,
+            required: false
+        },
         status: {
             type: String,
             default: 'Active',
@@ -21,13 +26,6 @@ const CategoriesSchema = new mongoose.Schema(
         toJSON: { virtuals: true } 
     }
 );
-
-
-// CategoriesSchema.virtual("icon_path").get(function () {
-//     // return `https://ezewin.s3.ap-south-1.amazonaws.com/${this.icon}`;
-//     return `https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/${this.icon}`;
-// });
-
 
 const Category = mongoose.model('Category', CategoriesSchema);
 module.exports = Category;
