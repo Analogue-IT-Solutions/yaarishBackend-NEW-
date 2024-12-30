@@ -352,6 +352,8 @@ module.exports = {
         }
     },
 
+
+
     oneAdmin: async (req, res) => {
         try {
             const userId = req.params.id;
@@ -404,9 +406,11 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
+
     allUsers: async (req, res) => {
         try {
             const users = await User.find({ role: { $in: ['user', 'service_provider'] } }).sort({ createdAt: -1 });
+            // console.log(users)
             return res.render("allUsers", {
                 allUser: users,
                 success: req.flash("success"),
@@ -418,6 +422,8 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
+
+
     oneUser: async (req, res) => {
         try {
             const userId = req.params.id;
@@ -447,7 +453,45 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
+    updateUser: async (req, res) => {
+        try {
+            const userId = req.params.id;
+            const { status } = req.body;
+            const userExists = await User.findById(userId);
+            if (!userExists) {
+                req.flash("error", "User not found");
+                return res.redirect("/admin/allusers");
+            }
+            userExists.status = status;
+            await userExists.save();
+            req.flash("success", "User updated successfully");
+            return res.redirect(`/admin/User/{userId}`);
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
 
+    updateServiceProvider: async (req, res) => {
+        try {
+            const userId = req.params.id;
+            const { status } = req.body;
+            const userExists = await User.findById(userId);
+            if (!userExists) {
+                req.flash("error", "service Provider not found");
+                return res.redirect("/admin/allusers");
+            }
+            userExists.status = status;
+            await userExists.save();
+            req.flash("success", "service Provider updated successfully");
+            return res.redirect(`/admin/User/{userId}`);
+        } catch (error) {
+            console.log(error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
 
     service_provider: async (req, res) => {
         try {

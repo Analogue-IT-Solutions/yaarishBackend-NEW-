@@ -8,10 +8,10 @@
       <div class="card-header" style="background-color:white; color:black;">
         <h4><b>Users</b></h4>
       </div>
-       <div class="float-sm-left">
-          <button id="downloadExcel" class="btn btn-success btn-md m-1">Download Excel</button>
-          <button id="downloadPDF" class="btn btn-danger btn-md m-1">Download PDF</button>
-        </div>
+      <div class="float-sm-left">
+        <button id="downloadExcel" class="btn btn-success btn-md m-1">Download Excel</button>
+        <button id="downloadPDF" class="btn btn-danger btn-md m-1">Download PDF</button>
+      </div>
       <div class="card-body p-2">
         <div id="example1_wrapper">
           <div class="row">
@@ -27,6 +27,7 @@
                     <th class="sorting" tabindex="0" aria-controls="example1">Email</th>
                     <th class="sorting" tabindex="0" aria-controls="example1">Mobile</th>
                     <th class="sorting" tabindex="0" aria-controls="example1">Role</th>
+                    <th class="sorting" tabindex="0" aria-controls="example1">Status</th>
                     <th class="sorting" tabindex="0" aria-controls="example1">Action</th>
                   </tr>
                 </thead>
@@ -38,6 +39,7 @@
                     <td>{{this.email}}</td>
                     <td>{{this.phone}}</td>
                     <td>{{this.role}}</td>
+                    <td>{{this.status}}</td>
                     <td>
                       <div class="eye d-flex justify-content-center">
                         {{#if (eql this.role "user")}}
@@ -50,6 +52,11 @@
                           <i class="fa-solid fa-eye"></i>
                         </a>
                         {{/if}}
+                        <a href="/admin/updateuser/{{this._id}}" data-bs-toggle="modal" data-bs-target="#updateModal"
+                          class="btn btn-md btn-warning m-1" data-status="{{this.status}}">
+                          <i class="fa-solid fa-edit"></i>
+                        </a>
+
                         {{!-- <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
                           data-bs-target="#deleteModal" class="btn btn-md btn-danger m-1">
                           <i class="fa-solid fa-trash"></i>
@@ -68,20 +75,62 @@
   </div>
 </div>
 
+
+<!-- Update Modal -->
+<div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 style="color: black; font-weight: bold;">Update Admin</h3>
+      </div>
+      <form method="post" enctype="multipart/form-data">
+        <div class="modal-body">
+          <label for="status" class="col-sm-3 col-form-label text-end">Status</label>
+          <select name="status" id="status" class="form-control statuss">
+            <option value="Active">Active</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Update</button>
+        </div>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+
+
 </body>
 <script>
   $(document).ready(function () {
     if (!$.fn.DataTable.isDataTable('#example2')) {
       $('#example2').addClass('table table-bordered table-striped').DataTable({
         "paging": true,
-        "searching": true, 
-        "lengthChange": true, 
-        "ordering": true, 
-        "info": true 
+        "searching": true,
+        "lengthChange": true,
+        "ordering": true,
+        "info": true
       });
     }
   });
 </script>
+
+
+<script>
+  $('#updateModal').on('show.bs.modal', function (event) {
+    const button = $(event.relatedTarget);
+    const modal = $(this);
+    const userId = button.data('id');
+    const status = button.data('status');
+
+    modal.find('form').attr('action', '/admin/update-user/' + userId);
+    modal.find('.statuss').val(status); // Pre-fill the status field
+  });
+
+</script>
+
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
 <script src="https://cdn.datatables.net/1.11.5/js/jquery.dataTables.min.js"></script>
@@ -101,33 +150,33 @@
 <!-- Export to PDF functionality -->
 <script>
   document.getElementById('downloadPDF').addEventListener('click', function () {
-  const { jsPDF } = window.jspdf;
-  const doc = new jsPDF();
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
 
-  // Add Title
-  doc.text('Users List', 10, 10);
+    // Add Title
+    doc.text('Users List', 10, 10);
 
-  // Extract table data
-  const table = document.getElementById('example2');
-  const rows = [];
-  for (let i = 1; i < table.rows.length; i++) { // Skip header row
-    const rowData = [];
-    for (let cell of table.rows[i].cells) {
-      rowData.push(cell.innerText.trim());
+    // Extract table data
+    const table = document.getElementById('example2');
+    const rows = [];
+    for (let i = 1; i < table.rows.length; i++) { // Skip header row
+      const rowData = [];
+      for (let cell of table.rows[i].cells) {
+        rowData.push(cell.innerText.trim());
+      }
+      rows.push(rowData);
     }
-    rows.push(rowData);
-  }
 
-  // Add table to PDF
-  doc.autoTable({
-    head: [['S.No', 'Name', 'Email', 'Mobile', 'Action']],
-    body: rows,
-    startY: 20, // Adjust to prevent overlap with the title
+    // Add table to PDF
+    doc.autoTable({
+      head: [['S.No', 'Name', 'Email', 'Mobile', 'Action']],
+      body: rows,
+      startY: 20, // Adjust to prevent overlap with the title
+    });
+
+    // Save PDF
+    doc.save('users_list.pdf');
   });
-
-  // Save PDF
-  doc.save('users_list.pdf');
-});
 
 </script>
 

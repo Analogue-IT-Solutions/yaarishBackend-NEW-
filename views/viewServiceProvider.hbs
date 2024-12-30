@@ -65,6 +65,13 @@
                             </li>
 
                             <li class="list-group-item">
+                                <b>Status</b>
+                                <p class="float-right">
+                                    {{#if User.status}}{{User.status}}{{else}}--------{{/if}}
+                                </p>
+                            </li>
+
+                            <li class="list-group-item">
                                 <b>Driving License No</b>
                                 <p class="float-right">
                                     {{#if
@@ -94,8 +101,7 @@
                     <div class="card-body">
                         <div class="tab-content">
                             <div class="tab-pane active" id="details">
-                                <form method="post"
-                                    action="/superadmin/Service Providers/update/{{ServiceProvider._id}}"
+                                <form method="post" action="/admin/update-service-provider/{{ServiceProvider._id}}"
                                     enctype="multipart/form-data">
                                     <div class="row">
                                         <div class="col-md-6">
@@ -158,6 +164,29 @@
                                             </div>
                                         </div>
 
+                                        {{!-- <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Status</label>
+                                                <select name="status" class="form-control">
+                                                    <option value="Active" {{#eq User.status 'Active' }} selected
+                                                        {{/eq}}>
+                                                        Active</option>
+                                                    <option value="Inactive" {{#eq User.status 'Inactive' }} selected
+                                                        {{/eq}}>Inactive</option>
+                                                </select>
+                                            </div>
+                                        </div> --}}
+
+                                        <div class="form-group">
+                                            <label class="col-form-label">Status</label>
+                                            <select name="status" class="form-control">
+                                                <option value="Active" {{#eq User.status 'Active' }} selected {{/eq}}>
+                                                    Active</option>
+                                                <option value="Inactive" {{#eq User.status 'Inactive' }} selected
+                                                    {{/eq}}>Inactive</option>
+                                            </select>
+                                        </div>
+
 
                                         <div class="col-md-6">
                                             <div class="form-group">
@@ -168,11 +197,9 @@
                                             </div>
                                         </div>
                                     </div>
-                                    <!-- Submit Button -->
-                                    {{!-- <div class="form-group d-flex justify-content-center">
-                                        <button class="btn btn-lg btn-primary" style="background-color: black;"
-                                            type="submit">Submit</button>
-                                    </div> --}}
+                                    <div class="form-group text-center">
+                                        <button type="submit" class="btn btn-info col-md-4">Update</button>
+                                    </div>
                                 </form>
 
                             </div>

@@ -1,6 +1,6 @@
 const Booking = require('../../Models/booking');
 const Settings = require('../../Models/settings');
-const sendWelcomeNotification = require('../../middleware/fireBaseMiddleware');
+const {sendWelcomeNotification} = require('../../middleware/fireBaseMiddleware');
 const SelectedCategory = require('../../Models/selectedCategory');
 const jwt = require("jsonwebtoken");
 const BookingDate = require('../../Models/date.Model');
@@ -11,6 +11,7 @@ const User = require('../../Models/userModel');
 const Address = require('../../Models/address');
 const moment = require('moment');
 const crypto = require('crypto');
+const notification = require('../../Models/NotificationModel');
 const axios = require('axios');
 const payuConfig = require('../../Config/payUConfig');
 
