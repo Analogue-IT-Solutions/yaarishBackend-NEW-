@@ -24,7 +24,7 @@ const { verifyDrivingLicense } = require("./middleware/drivingLicense.js");
 const { passportVerification } = require("./middleware/passportVerification.js");
 
 connectDatabase();
-passportVerification();
+// passportVerification();
 // aadhaarSendingOTP("650490788146");
 // aadhaarVerifyingOTP("TS-BMI-526501", 354207);
 // verifyDrivingLicense("TS00820210004031","11-10-1999");
