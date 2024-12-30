@@ -21,9 +21,10 @@ const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
 const { aadhaarSendingOTP, aadhaarVerifyingOTP } = require("./middleware/aadhaarVerification.js");
 const { verifyDrivingLicense } = require("./middleware/drivingLicense.js");
+const { passportVerification } = require("./middleware/passportVerification.js");
 
 connectDatabase();
-
+passportVerification();
 // aadhaarSendingOTP("650490788146");
 // aadhaarVerifyingOTP("TS-BMI-526501", 354207);
 // verifyDrivingLicense("TS00820210004031","11-10-1999");
