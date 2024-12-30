@@ -341,18 +341,17 @@ module.exports = {
 		try {
 			const { otp, phone, fcm_token } = req.body;
 			console.log(otp, phone);
-
-
+	
 			const user = await User.findOne({ phone });
-
+	
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-
+	
 			if (user.otp !== otp) {
 				return res.status(400).json({ message: "Invalid OTP" });
 			}
-
+	
 			if (fcm_token && Array.isArray(fcm_token)) {
 				user.fcm_token = fcm_token;
 				await user.save();
@@ -360,20 +359,36 @@ module.exports = {
 				user.fcm_token = [fcm_token];
 				await user.save();
 			}
-			const userName = user.name
-
-
-
+	
+			const userName = user.name;
 			const token = generateToken(user._id, user.role);
 			user.authToken = token;
 
-			const sp_authenticated = user.role === "service_provider" ? true : false;
-			return res.status(200).json({ message: "Login successful", token, userName, sp_authenticated });
+			if (
+				user.selectServices &&
+				user.selectLocation &&
+				user.selectSubscription &&
+				user.proofVerification
+			) {
+				user.sp_authenticated = true;
+			} else {
+				user.sp_authenticated = false;
+			}
+	
+			await user.save(); // Save the updated user object
+	
+			return res.status(200).json({
+				message: "Login successful",
+				token,
+				userName,
+				sp_authenticated: user.sp_authenticated, // Send updated sp_authenticated status
+			});
 		} catch (error) {
-			console.error('Error during login:', error.message);
+			console.error("Error during login:", error.message);
 			return res.status(500).json({ message: "Server error", error: error.message });
 		}
-	},
+	}
+	,
 
 	create_password: async (req, res) => {
 		try {

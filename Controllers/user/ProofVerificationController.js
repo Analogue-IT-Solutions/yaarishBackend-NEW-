@@ -51,6 +51,7 @@ module.exports = {
                 );
                 if (encryptingResponse.status === 200) {
                     const requestData = encryptingResponse.data;
+                    // console.log(encryptingResponse.data);
                     const requestDataResponse = await axios.post('https://www.truthscreen.com/v1/apicall/nid/aadhar_get_otp',
                         { "requestData": requestData },
                         {
@@ -72,31 +73,26 @@ module.exports = {
                             }
                         );
                         const decryptLink = decryptDataResponse.data.tsTransId;
-                        console.log("decryptLink", decryptLink);
-                        const user = await User.findOneAndUpdate(
-                            { aadhaarNumber: aadhaarNumber },
-                            { decryptLink: decryptLink },
-                            { new: true }
-                        );
-                        if (!user) {
-                            return res.status(404).json({ status: false, message: "User not found" });
-                        }
-                        return res.status(200).json({ status: true, message: "OTP sent successfully", data: decryptLink });
+                        user.decryptLink = decryptLink;
+                        await user.save();
+                        return res.status(200).json({ status: true, message: "OTP sent successfully"
+                            // , data: decryptLink
+                         });
                     } else {
                         console.log("Error in Aadhaar OTP retrieval");
-                        return res.status(408).json({ status: false, message: "Failed to get OTP" });
+                        return res.status(400).json({ status: false, message: "Failed to get OTP" });
                     }
                 } else {
                     console.log("Error while encrypting the Aadhaar number");
-                    return res.status(406).json({ status: false, message: "Failed to encrypt Aadhaar number" });
+                    return res.status(400).json({ status: false, message: "Failed to encrypt Aadhaar number" });
                 }
             } catch (error) {
                 console.error(error);
                 return res.status(400).json({ status: false, message: "An error occurred while processing the request" });
             }
         } catch (error) {
-            console.log(error);
-            return res.status(407).json({ status: false, message: "Server error" });
+            // console.log(error);
+            return res.status(500).json({ status: false, message: "Server error" });
         }
     },
 
@@ -104,7 +100,7 @@ module.exports = {
         try {
             const { otp } = req.body;
             const authHeader = req.headers['authorization'];
-            
+
             if (!authHeader) {
                 return res.status(401).json({ message: 'Authorization token is missing' });
             } else {
@@ -112,19 +108,19 @@ module.exports = {
                 const decoded = jwt.verify(token, process.env.JWT_SECRET);
                 const serviceProviderId = decoded.id;
                 const user = await User.findById(serviceProviderId);
-                
+
                 if (!user) {
                     return res.status(404).json({ message: 'User not found' });
                 } else {
                     const userDecryptLink = user.decryptLink;
-                    
+                    // console.log(userDecryptLink);
                     if (!userDecryptLink) {
                         return res.status(400).json({ message: 'Decrypt link is not available for this user' });
                     } else {
                         const OTP = parseInt(otp);
                         const encryptAadhaarData = await axios.post("https://www.truthscreen.com/v1/apicall/encrypt",
                             {
-                                "transId": decryptLink,
+                                "transId": userDecryptLink,
                                 "otp": OTP
                             },
                             {
@@ -134,8 +130,9 @@ module.exports = {
                                 }
                             }
                         );
-                        
+
                         if (encryptAadhaarData.status === 200) {
+                            // console.log(encryptAadhaarData.data);
                             const requestData = encryptAadhaarData.data;
                             const submitOTP = await axios.post("https://www.truthscreen.com/v1/apicall/nid/aadhar_submit_otp",
                                 { "requestData": requestData },
@@ -146,7 +143,7 @@ module.exports = {
                                     }
                                 }
                             );
-                            
+
                             if (submitOTP.status === 200) {
                                 const responseData = submitOTP.data.responseData;
                                 const aadhaarData = await axios.post("https://www.truthscreen.com/v1/apicall/decrypt",
@@ -158,38 +155,38 @@ module.exports = {
                                         }
                                     }
                                 );
-                                
+
                                 if (aadhaarData.status === 200) {
-                                    console.log("successfully fetched the aadhaar details", aadhaarData.data);
+                                    // console.log("successfully fetched the aadhaar details", aadhaarData.data);
                                     const decryptedAadhaarData = aadhaarData.data;
                                     const aadhaarNo = decryptedAadhaarData.aadhar_no;
                                     user.aadhar_no = aadhaarNo;
                                     user.aadhaarData = decryptedAadhaarData;
                                     await user.save();
-                                    
+
                                     return res.status(200).json({
                                         message: 'Aadhaar data successfully fetched and saved',
-                                        aadhaarData: decryptedAadhaarData,
+                                        // aadhaarData: decryptedAadhaarData,
                                     });
                                 } else {
-                                    return res.status(aadhaarData.status).json({ message: 'Failed to decrypt Aadhaar data' });
+                                    return res.status(400).json({ message: 'Failed to decrypt Aadhaar data' });
                                 }
                             } else {
-                                return res.status(submitOTP.status).json({ message: 'Failed to submit Aadhaar OTP' });
+                                return res.status(400).json({ message: 'Failed to submit Aadhaar OTP' });
                             }
                         } else {
-                            return res.status(encryptAadhaarData.status).json({ message: 'Failed to encrypt Aadhaar data' });
+                            return res.status(400).json({ message: 'Failed to encrypt Aadhaar data' });
                         }
                     }
                 }
             }
         } catch (error) {
             console.error(error);
-            return res.status(400).json({
-                message: 'An error occurred while verifying Aadhaar OTP',
+            return res.status(500).json({
+                message: 'Multiple attempts failed. Please try again later',
             });
         }
-    } ,
+    },
 
     verifyDrivingLicense: async (req, res) => {
 
@@ -257,7 +254,9 @@ module.exports = {
                         if (user) {
                             user.drivers_license_no = drivingLicense;
                             await user.save();
-                            return res.status(200).json({ message: 'Driving license data verified and saved', data: decryptedData });
+                            return res.status(200).json({ message: 'Driving license data verified and saved'
+                                // , data: decryptedData
+                             });
                         } else {
                             return res.status(404).json({ message: 'User not found' });
                         }
