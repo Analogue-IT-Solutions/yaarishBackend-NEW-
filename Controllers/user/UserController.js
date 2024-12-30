@@ -874,7 +874,7 @@ module.exports = {
 				user.role === "user" &&
 				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
 			) {
-				return res.status(400).json({
+				return res.status(427).json({
 					message: "Complete all onboarding steps before switching roles",
 
 				});
