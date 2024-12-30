@@ -249,6 +249,7 @@ module.exports = {
 
                     if (decryptDataResponse.status === 200) {
                         const decryptedData = decryptDataResponse.data.msg;
+                        // console.log(decryptedData);
 
                         const user = await User.findById(serviceProviderId);
                         if (user) {
@@ -258,7 +259,7 @@ module.exports = {
                                 // , data: decryptedData
                              });
                         } else {
-                            return res.status(404).json({ message: 'User not found' });
+                            return res.status(400).json({ message: 'User not found' });
                         }
                     } else {
                         return res.status(400).json({ message: 'Error while decrypting the Driving license data' });
