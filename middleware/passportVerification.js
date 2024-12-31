@@ -11,13 +11,14 @@ function generateShortNumericID() {
 }
 
 
-exports.passportVerification = async (front) => {
+exports.passportVerification = async (front_image, back_image) => {
     try {
+        const front_image = front_image;
+        const back_image = back_image;
         const transID = generateShortNumericID();
         const formData = new FormData();
         formData.append('transID', transID);
         formData.append('docType', '5');
-        formData.append('token', '');
         const generateToken = await axios.post("https://www.truthscreen.com/api/v2.2/idocr/token",
             formData,
             {
@@ -44,10 +45,10 @@ exports.passportVerification = async (front) => {
                 // save the above transID and Secret Token
                 // console.log(secretToken);
                 // console.log(tsTransID);
-                formData.append('tsTransID', tsTransID);
-                formData.append('secretToken', secretToken);
+                const formData2 = new FormData();
+                formData2.append('secretToken', secretToken);
                 const tokenEncrypt = await axios.post("https://www.truthscreen.com/api/v2.2/idocr/tokenEncrypt",
-                    formData,
+                    formData2,
                     {
                         headers: {
                             'username': `${username}`,
@@ -55,8 +56,24 @@ exports.passportVerification = async (front) => {
                         }
                     }
                 );
-                console.log(tokenEncrypt)
-                return
+                if (tokenEncrypt.status === 200) {
+                    const encryptedSecretToken = tokenEncrypt.data;
+                    const formData3 = new FormData();
+                    formData3.append('tsTransID', tsTransID);
+                    formData3.append("secretToken", encryptedSecretToken);
+                    const passPortData = await axios.post("https://www.truthscreen.com/api/v2.2/idocr/verify",
+                        formData3,
+                        {
+                            headers: {
+                                'username': `${username}`,
+                                ...formData.getHeaders(),
+                            }
+                        }
+                    );
+                    return
+                } else {
+                    return
+                }
             } else {
                 return
             }
