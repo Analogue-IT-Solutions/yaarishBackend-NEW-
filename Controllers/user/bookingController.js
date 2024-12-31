@@ -11,10 +11,17 @@ const User = require('../../Models/userModel');
 const Address = require('../../Models/address');
 const moment = require('moment');
 const crypto = require('crypto');
-const notification = require('../../Models/NotificationModel');
 const axios = require('axios');
 const payuConfig = require('../../Config/payUConfig');
 
+
+const notification = {
+    sendWelcomeNotification: async (token, title, message, data) => {
+        console.log(`Mock notification sent to ${token} with title "${title}" and message "${message}"`);
+        console.log(`Additional data:`, data);
+        return Promise.resolve();
+    }
+};
 
 const mongoose = require('mongoose');
 
