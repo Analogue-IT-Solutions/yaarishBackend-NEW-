@@ -1,4 +1,6 @@
 const axios = require("axios");
+const User = require('../Models/userModel');
+const jwt = require("jsonwebtoken");
 const { randomUUID } = require('crypto');
 const FormData = require('form-data');
 const { Readable } = require("stream");
@@ -21,6 +23,13 @@ function bufferToStream(buffer) {
 module.exports = {
     verifyPassport: async (req, res) => {
         try {
+            const authHeader = req.headers['authorization'];
+            if (!authHeader) {
+                return res.status(401).json({ message: 'Authorization token is missing' });
+            }
+            const token = authHeader.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const serviceProviderId = decoded.id;
             const front_image = req.files ? req.files.front_image : null;
             const back_image = req.files ? req.files.back_image : null;
             if (!front_image || !back_image) {
@@ -99,8 +108,17 @@ module.exports = {
                             )
                             if (passPortDetails.status === 200) {
                                 const userPassportDetails = passPortDetails.data.msg;
-                                // Save the details of passport
-                                return res.status(200).json({ message: "Passport verified successfully", details: passPortDetails.data.msg });
+    
+                                const user = await User.findById(serviceProviderId);
+                                if (!user) {
+                                    return res.status(404).json({ error: "Service provider not found." });
+                                }
+                                user.passportDetails = userPassportDetails;
+                                await user.save();
+                                return res.status(200).json({
+                                    message: "Passport verified successfully",
+                                    details: userPassportDetails,
+                                });
                             }
                         } else {
                             console.error("Error in verifying the passport details");
