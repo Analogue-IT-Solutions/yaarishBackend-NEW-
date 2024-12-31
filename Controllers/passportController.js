@@ -23,7 +23,6 @@ module.exports = {
         try {
             const front_image = req.files ? req.files.front_image : null;
             const back_image = req.files ? req.files.back_image : null;
-            console.log("front_image, back_image", front_image, back_image);
             if (!front_image || !back_image) {
                 return res.status(400).json({ error: "Front and back images are required." });
             }
@@ -43,7 +42,7 @@ module.exports = {
             if (generateToken.status === 200) {
                 const responseData = generateToken.data.responseData;
                 const tokenDecrypt = await axios.post("https://www.truthscreen.com/InstantSearch/decrypt_encrypted_string",
-                    { responseData },
+                    { responseData: responseData },
                     {
                         headers: {
                             'username': username,
@@ -55,7 +54,7 @@ module.exports = {
                     const tsTransID = tokenDecrypt.data.msg.tsTransID;
                     const secretToken = tokenDecrypt.data.msg.secretToken;
                     const formData2 = new FormData();
-                    formData2.append('secretToken', secretToken);
+                    formData2.append('token', secretToken);
                     const tokenEncrypt = await axios.post("https://www.truthscreen.com/api/v2.2/idocr/tokenEncrypt",
                         formData2,
                         {
@@ -83,12 +82,26 @@ module.exports = {
                             {
                                 headers: {
                                     'username': username,
-                                    ...formData3.getHeaders(),
+                                    ...formData2.getHeaders(),
                                 }
                             }
                         );
                         if (passPortData.status === 200) {
-                            return res.status(200).json({ passPortData: passPortData.data });
+                            const passportResponseData = passPortData.data.responseData;
+                            const passPortDetails = await axios.post("https://www.truthscreen.com/InstantSearch/decrypt_encrypted_string",
+                                { responseData: passportResponseData },
+                                {
+                                    headers: {
+                                        'username': username,
+                                        'Content-Type': 'application/json',
+                                    }
+                                }
+                            )
+                            if (passPortDetails.status === 200) {
+                                const userPassportDetails = passPortDetails.data.msg;
+                                // Save the details of passport
+                                return res.status(200).json({ message: "Passport verified successfully", details: passPortDetails.data.msg });
+                            }
                         } else {
                             console.error("Error in verifying the passport details");
                             return res.status(500).json({ error: "Failed to verify passport details" });
