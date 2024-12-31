@@ -106,6 +106,8 @@ module.exports = {
 			updatedUser.driving_license = driving_license;
 			updatedUser.passport = passport;
 
+			updatedUser.selectServices = true;
+
 			await updatedUser.save();
 
 
