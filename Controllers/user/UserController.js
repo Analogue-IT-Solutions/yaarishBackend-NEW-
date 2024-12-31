@@ -55,8 +55,9 @@ module.exports = {
 			await body('name')
 				.notEmpty().withMessage('Name is required')
 				.isLength({ min: 3, max: 20 }).withMessage('Name must be between 3 and 20 characters long')
-				.matches(/^[A-Za-z]+$/).withMessage('Name must contain only alphabets')
+				.matches(/^[A-Za-z\s]+$/).withMessage('Name must contain only alphabets and spaces')
 				.run(req);
+
 
 			await body('email')
 				.notEmpty().withMessage('Email is required')
@@ -195,29 +196,29 @@ module.exports = {
 			if (!authHeader || !authHeader.startsWith('Bearer ')) {
 				return res.status(401).json({ message: "Authorization token is missing or invalid" });
 			}
-	
+
 			const token = authHeader.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
+
 			const { aadhar_no, passport_no, drivers_license_no } = req.body;
-	
+
 			if (aadhar_no) user.aadhar_no = aadhar_no;
 			if (passport_no) user.passport_no = passport_no;
 			if (drivers_license_no) user.drivers_license_no = drivers_license_no;
-	
+
 			if (!aadhar_no && !passport_no && !drivers_license_no) {
 				return res.status(400).json({ message: "At least one proof is required" });
 			}
-	
+
 			user.proofVerification = true;
 			await user.save();
-	
+
 			return res.status(200).json({
 				message: "Proof verification updated successfully",
 				proofVerification: user.proofVerification,
@@ -234,31 +235,31 @@ module.exports = {
 	,
 
 
-	getVerificationStatus : async (req, res) => {
+	getVerificationStatus: async (req, res) => {
 		try {
 			const authHeader = req.headers.authorization;
 			if (!authHeader) {
 				return res.status(401).json({ message: 'Authorization header missing' });
-			}	
-			const token = authHeader.split(' ')[1];	
+			}
+			const token = authHeader.split(' ')[1];
 			if (!token) {
 				return res.status(401).json({ message: 'Token missing' });
-			}	
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);	
+			}
+			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const serviceProviderId = decoded.id;
-			const user = await User.findById(serviceProviderId);	
+			const user = await User.findById(serviceProviderId);
 			if (!user) {
 				return res.status(404).json({ message: 'User not found' });
-			}	
+			}
 			const status = {
 				passport_status: user.passport_status,
 				aadhar_status: user.aadhar_status,
 				driving_license_status: user.driving_license_status,
-			};	
-			console.log(status);	
+			};
+			console.log(status);
 			return res.status(200).json({ status });
 		} catch (error) {
-			console.error(error.message); 
+			console.error(error.message);
 			return res.status(500).json({ success: false, message: 'Server error' });
 		}
 	},
@@ -341,17 +342,17 @@ module.exports = {
 		try {
 			const { otp, phone, fcm_token } = req.body;
 			console.log(otp, phone);
-	
+
 			const user = await User.findOne({ phone });
-	
+
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-	
+
 			if (user.otp !== otp) {
 				return res.status(400).json({ message: "Invalid OTP" });
 			}
-	
+
 			if (fcm_token && Array.isArray(fcm_token)) {
 				user.fcm_token = fcm_token;
 				await user.save();
@@ -359,7 +360,7 @@ module.exports = {
 				user.fcm_token = [fcm_token];
 				await user.save();
 			}
-	
+
 			const userName = user.name;
 			const token = generateToken(user._id, user.role);
 			user.authToken = token;
@@ -374,9 +375,9 @@ module.exports = {
 			} else {
 				user.sp_authenticated = false;
 			}
-	
+
 			await user.save(); // Save the updated user object
-	
+
 			return res.status(200).json({
 				message: "Login successful",
 				token,
@@ -911,7 +912,7 @@ module.exports = {
 
 	getSettings: async (req, res) => {
 		try {
-			
+
 			const settings = await Settings.findOne();
 
 			if (!settings) {
@@ -926,15 +927,15 @@ module.exports = {
 	},
 
 
-	getWalletBalance : async (req, res) => {
+	getWalletBalance: async (req, res) => {
 		try {
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id; 	
-			const user = await User.findById(userId).select("wallet").exec();	
+			const userId = decoded.id;
+			const user = await User.findById(userId).select("wallet").exec();
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
-			}	
+			}
 			res.status(200).json({ wallet: user.wallet });
 		} catch (error) {
 			res.status(500).json({ message: "Failed to fetch wallet balance", error });
