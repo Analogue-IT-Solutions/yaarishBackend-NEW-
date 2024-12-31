@@ -24,7 +24,9 @@ adminRouter.get('/Admin/:id', adminController.oneAdmin);
 adminRouter.get('/User', adminController.User);
 adminRouter.get('/allusers', adminController.allUsers);
 adminRouter.get('/User/:id', adminController.oneUser);
+adminRouter.post('/updateuser/:id', adminController.updateUser)
 adminRouter.get('/ServiceProvider', adminController.service_provider);
+adminRouter.post('/update-service-provider/:id', adminController.updateServiceProvider);
 adminRouter.get('/ServiceProvider/:id', adminController.oneServiceProvider);
 adminRouter.get('/executive',executiveController.executive);
 adminRouter.post('/add-executive', executiveController.addExecutive);
@@ -54,7 +56,6 @@ adminRouter.post("/updateprofile/:id", adminController.update_profile);
 // adminRouter.get("/MovieTheater", adminController.MovieTheater);
 // adminRouter.get("/movieTheater", adminController.movieTheater);
 
-// adminRouter.post("/updateuser/:id", adminController.updateUser);
 
 // adminRouter.get("/deleteuser/:id", adminController.deleteUser);
 

@@ -16,7 +16,8 @@
                 <div class="card card-primary card-outline" style="border-left: 2px solid black;">
                     <div class="card-body box-profile">
                         <div class="text-center">
-                            <img class="profile-user-img img-fluid img-box"style="height: 50%; width:50%" src="{{User.photo}}" alt="User image"
+                            <img class="profile-user-img img-fluid img-box" style="height: 50%; width:50%"
+                                src="{{User.photo}}" alt="User image"
                                 onerror="this.onerror=null; this.src='/admin/images/dummy.png';">
 
 
@@ -28,6 +29,12 @@
                                     {{User.name}}
                                 </p>
                             </li>
+                            {{!-- <li class="list-group-item">
+                                <b>Id</b>
+                                <p class="float-right">
+                                    {{User._id}}
+                                </p>
+                            </li> --}}
                             <li class="list-group-item">
                                 <b>Email</b>
                                 <p class="float-right">
@@ -58,8 +65,12 @@
                                     {{#if User.referralCode}}{{User.referralCode}}{{else}}--------{{/if}}
                                 </p>
                             </li>
-
-
+                            <li class="list-group-item">
+                                <b>Status</b>
+                                <p class="float-right">
+                                    {{#if User.status}}{{User.status}}{{else}}--------{{/if}}
+                                </p>
+                            </li>
                             {{!-- <li class="list-group-item">
                                 <b>Address</b>
                                 <p class="float-right">
@@ -74,74 +85,88 @@
                 <div class="card">
                     <div class="card-header p-8">
                         <ul class="nav nav-pills">
-                            <li class="nav-item"><a class="nav-link active" href="#details" data-toggle="tab">User
-                                    Details</a>
+                            <li class="nav-item">
+                                <a class="nav-link active" href="#details" data-toggle="tab">User Details</a>
                             </li>
-                            <li class="nav-item"><a class="nav-link" href="#idProofs" data-toggle="tab">
-                                    Booked services</a>
+                            <li class="nav-item">
+                                <a class="nav-link" href="#idProofs" data-toggle="tab">Booked Services</a>
                             </li>
-
-                            {{!-- <li class="nav-item"><a class="nav-link" href="#joinedUsers"
-                                    data-toggle="tab">Referred
-                                    Users Digital Arts</a></li> --}}
                         </ul>
-                    </div><!-- /.card-header -->
-                    {{!-- <div class="alert-success">{{success}}</div>
-                    <div class="alert-danger">{{error}}</div> --}}
+                    </div>
+                    <!-- /.card-header -->
                     <div class="card-body">
                         <div class="tab-content">
+                            <!-- User Details Tab -->
                             <div class="tab-pane active" id="details">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Name</label>
-                                            <input type="text" class="form-control" name="name" readonly
-                                                value="{{User.name}}" placeholder="Name">
+                                <form action="/admin/updateuser/{{User._id}}" method="post">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Name</label>
+                                                <input type="text" class="form-control" name="name" readonly
+                                                    value="{{User.name}}" placeholder="Name">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Email</label>
+                                                <input type="email" class="form-control" name="email" readonly
+                                                    value="{{User.email}}" placeholder="Email">
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Email</label>
-                                            <input type="email" class="form-control" name="name" readonly
-                                                value="{{User.email}}" placeholder="Email">
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Phone</label>
+                                                <input type="text" class="form-control" name="phone" readonly
+                                                    value="{{User.country_id.code}} - {{User.phone}}"
+                                                    placeholder="Phone Number">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Country</label>
+                                                <input type="text" class="form-control" name="country" readonly
+                                                    value="{{User.country_id.name}}" placeholder="Country">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Address</label>
+                                                <textarea class="form-control" readonly rows="1"
+                                                    name="address">{{User.address.address}}</textarea>
+                                            </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-3">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Phone</label>
-                                            <input type="text" class="form-control" name="name" readonly
-                                                value="{{User.country_id.code}} - {{User.phone}}"
-                                                placeholder="Phone Number">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Referral Code</label>
+                                                <textarea class="form-control" readonly rows="1"
+                                                    name="referralCode">{{User.referralCode}}</textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label class="col-form-label">Status</label>
+                                                <select name="status" class="form-control">
+                                                    <option value="Active" {{#eq User.status 'Active' }} selected {{/eq}}>
+                                                        Active</option>
+                                                    <option value="Inactive" {{#eq User.status 'Inactive' }} selected
+                                                        {{/eq}}>Inactive</option>
+                                                </select>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Country</label>
-                                            <input type="country" class="form-control" name="name" readonly
-                                                value="{{User.country_id.name}}" placeholder="country">
-                                        </div>
+                                    <div class="form-group text-center">
+                                        <button type="submit" class="btn btn-info col-md-4">Update</button>
                                     </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Address <span
-                                                    class="text-danger"></span></label>
-                                            <textarea class="form-control" readonly
-                                                rows="1">{{User.address.address}}</textarea>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="form-group">
-                                            <label class="col-form-label">Referral Code <span
-                                                    class="text-danger"></span></label>
-                                            <textarea class="form-control" readonly
-                                                rows="1">{{User.referralCode}}</textarea>
-                                        </div>
-                                    </div>
-                                </div>
-
+                                </form>
                             </div>
+                            <!-- /.tab-pane -->
+
+                            <!-- Booked Services Tab -->
                             <div class="tab-pane" id="idProofs">
                                 <table id="example1" class="table table-bordered table-striped">
                                     <thead>
@@ -166,13 +191,15 @@
                                     </tbody>
                                 </table>
                             </div>
-
+                            <!-- /.tab-pane -->
                         </div>
+                        <!-- /.tab-content -->
                     </div>
-                    <!-- /.tab-content -->
-                </div><!-- /.card-body -->
+                </div>
             </div>
+
         </div>
+    </div>
     </div>
     </div>
 </section>
