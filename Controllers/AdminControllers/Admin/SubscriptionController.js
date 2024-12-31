@@ -28,7 +28,9 @@ module.exports = {
 
 			return res.render("viewSubscription", {
 				Subscription: subscription,
-				Users: users, 
+				Users: users,
+				success: req.flash("success"),
+				error: req.flash("error") 
 			});
 		}
 		catch (error) {

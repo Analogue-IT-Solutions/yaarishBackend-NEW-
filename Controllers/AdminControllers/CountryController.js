@@ -55,6 +55,8 @@ module.exports = {
             return res.render("viewCountry", {
                 countrys: country,
                 Users: users,
+                success: req.flash("success"),
+                error: req.flash("error")
             });
         } catch (error) {
             console.error(error);

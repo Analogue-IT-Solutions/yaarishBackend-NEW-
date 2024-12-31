@@ -1,7 +1,15 @@
 {{>header}}
 <title>User Details</title>
-{{!-- <div class="alert-success">{{success}}</div>
-<div class="alert-danger">{{error}}</div> --}}
+{{!-- Check if there's a success message and display it --}}
+{{#if success}}
+  <div class="alert-success">{{success}}</div>
+{{/if}}
+
+{{!-- Check if there's an error message and display it --}}
+{{#if error}}
+  <div class="alert-danger">{{error}}</div>
+{{/if}}
+
 <section class="content">
     <div class="container-fluid">
         <div class="row pb-2 pr-2 pl-2">

@@ -256,7 +256,7 @@ module.exports = {
             user.updatedAt = new Date();
             await user.save();
 
-            req.flash("success", "Admin updated successfully");
+            req.flash("success", "Profile updated successfully");
             return res.redirect(`/admin/profile`);
         } catch (error) {
             console.error("Error in update_profile:", error);
@@ -379,7 +379,9 @@ module.exports = {
 
             // Render the view with the admin's basic details and activities
             return res.render("viewadmin", {
-                Admin: admin
+                Admin: admin,
+                success: req.flash("success"),
+                error: req.flash("error"),
                 // activities: adminActivities,
             });
         } catch (error) {
@@ -465,11 +467,11 @@ module.exports = {
             userExists.status = status;
             await userExists.save();
             req.flash("success", "User updated successfully");
-            return res.redirect(`/admin/User/{userId}`);
+            return res.redirect(`/admin/User/${userId}`);
         } catch (error) {
             console.log(error);
             req.flash("error", "Internal server error");
-            return res.redirect("/admin/dashboard");
+            return res.redirect("/admin/allusers");
         }
     },
 
@@ -477,15 +479,16 @@ module.exports = {
         try {
             const userId = req.params.id;
             const { status } = req.body;
+            console.log(status)
             const userExists = await User.findById(userId);
             if (!userExists) {
                 req.flash("error", "service Provider not found");
-                return res.redirect("/admin/allusers");
+                return res.redirect(`/admin/ServiceProvider/${userId}`);
             }
             userExists.status = status;
             await userExists.save();
             req.flash("success", "service Provider updated successfully");
-            return res.redirect(`/admin/User/{userId}`);
+            return res.redirect(`/admin/ServiceProvider/${userId}`);
         } catch (error) {
             console.log(error);
             req.flash("error", "Internal server error");
@@ -496,15 +499,12 @@ module.exports = {
     service_provider: async (req, res) => {
         try {
             const service_provider = await User.find({ role: 'service_provider' }).sort({ createdAt: -1 });
-            //console.log(users)
-
             return res.render("serviceProvider", {
                 allUser: service_provider,
                 success: req.flash("success"),
                 error: req.flash("error"),
             });
         } catch (error) {
-            //console.log(error);
             req.flash("error", "Internal server error");
             return res.redirect("/admin/dashboard");
         }
@@ -548,6 +548,8 @@ module.exports = {
                 bookings: bookings,
                 categoryNames: categoryNames,
                 categoryIcons: categoryIcons,
+                success: req.flash("success"),
+                error: req.flash("error"),
             });
         } catch (error) {
             console.log(error)
