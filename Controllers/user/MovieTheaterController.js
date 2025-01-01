@@ -47,13 +47,13 @@ module.exports = {
 
     login: async (req, res) => {
         try {
-            const { name, password, fcm_token } = req.body;
+            const { Movie_theater_name, password, fcm_token } = req.body;
 
-            if (!name || !password) {
+            if (!Movie_theater_name || !password) {
                 return res.status(400).json({ message: "Email and password are required." });
             }
 
-            const movie = await MovieTheater.findOne();
+            const movie = await MovieTheater.findOne({ Movie_theater_name });
             if (!movie) {
                 return res.status(404).json({ message: "User not found." });
             }

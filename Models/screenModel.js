@@ -10,7 +10,8 @@ const screenSchema = new mongoose.Schema({
     required: true,
     ref: 'MovieTheater', 
   },
-  layout: { type: mongoose.Schema.Types.ObjectId, ref: 'SeatLayout', required: true }, 
+  
+  
 }, { timestamps: true });
 
 

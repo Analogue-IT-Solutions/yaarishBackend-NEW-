@@ -39,6 +39,4 @@ router.get("/screen/:screenId",authToken, MovieController.getMoviesByScreen);
 
 
 
-
-
 module.exports = router;

@@ -4,14 +4,23 @@ const Screen = require("../../Models/screenModel");
 module.exports = {
   addMovie: async (req, res) => {
     try {
-      const { MovieName, type, duration, censorship, language, showTimings,
-        TicketPrice
-       } = req.body;
-      const screenIds = showTimings.map(show => show.screenId);
+      const { MovieName, type, duration, censorship, language, TicketPrice, showTimings } = req.body;
+  
+      if (!MovieName || !type || !duration || !censorship || !language || !TicketPrice || !showTimings) {
+        return res.status(400).json({ message: "All fields are required." });
+      }
+  
+      const allowedCensorship = ["13+", "16+", "18+"];
+      if (!allowedCensorship.includes(censorship)) {
+        return res.status(400).json({ message: "Invalid censorship value." });
+      }
+  
+      const screenIds = showTimings.map((show) => show.screenId);
       const screens = await Screen.find({ _id: { $in: screenIds } });
       if (screens.length !== screenIds.length) {
         return res.status(400).json({ message: "Invalid screen IDs provided." });
       }
+  
       const movie = new Movie({
         MovieName,
         type,
@@ -21,12 +30,14 @@ module.exports = {
         TicketPrice,
         showTimings,
       });
+  
       await movie.save();
       res.status(201).json({ message: "Movie added successfully.", movie });
     } catch (error) {
-      res.status(500).json({ message: "Error adding movie.", error }); 
+      res.status(500).json({ message: "Error adding movie.", error });
     }
-  },
+  }
+  ,
 
   addCrewDetails : async (req, res) => {
     try {
