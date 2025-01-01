@@ -47,13 +47,14 @@ module.exports = {
 
     login: async (req, res) => {
         try {
-            const { Movie_theater_name, password, fcm_token } = req.body;
+            const { email_id, password, fcm_token } = req.body;
 
-            if (!Movie_theater_name || !password) {
+            if (!email_id || !password) {
                 return res.status(400).json({ message: "name and password are required." });
             }
-            const movie = await MovieTheater.findOne({ Movie_theater_name })
-                
+            const movie = await MovieTheater.findOne({ email_id })
+                .populate('movie_details')
+                .populate('bank_details');
 
             if (!movie) {
                 return res.status(404).json({ message: "User not found." });
@@ -91,13 +92,14 @@ module.exports = {
 
             return res.status(200).json({
                 message: "Login successful",
-                 user: {
+                // user: {
                     id: movie._id,
-                    token,
-                    Movie_Details: movie.Movie_Details,
-                    bank_details: movie.bank_details
-                 },
+                    token: token,
+                    movie_details: movie.movie_details,
+                    bank_details: movie.bank_details,
+                // },
             });
+            console.log(user)
         } catch (error) {
             console.error("Error during login:", error.message);
             return res.status(500).json({ message: "Server error", error: error.message });
@@ -207,38 +209,52 @@ module.exports = {
 
     movie_Details: async (req, res) => {
         try {
-
+            const token = req.headers.authorization.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const movieTheaterId = decoded.id;
+        
+            console.log('Decoded Token:', decoded);
+        
+            const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
+            if (!existingMovieTheater) {
+                return res.status(404).json({ message: "Movie Theater not found" });
+            }
+        
             const defaultLogoUrl = 'https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/category/1732710930443.png';
             let logoUrl = defaultLogoUrl;
             if (req.file) {
                 logoUrl = await this.uploadFile(req.file, 'test-bucket-jonnas', 'logos');
             }
-
-            const isComplete =
-                req.body.theaterName &&
-                req.body.Location &&
-                req.body.Area &&
-                req.body.Address &&
-                req.body.Screens;
-
+        
+            const { theaterName, Location, Area, Address, Screens } = req.body;
+            if (!theaterName || !Location || !Area || !Address || !Screens) {
+                return res.status(400).json({
+                    message: 'Missing required fields.'
+                });
+            }
+        
             const movieDetails = new MovieDetails({
-                theaterName: req.body.theaterName,
-                Location: req.body.Location,
-                Area: req.body.Area,
-                Address: req.body.Address,
-                Screens: req.body.Screens,
+                theaterName,
+                Location,
+                Area,
+                Address,
+                Screens,
                 theaterLogo: logoUrl,
-                movie_details: isComplete ? true : false,
                 status: req.body.status || 'Active',
             });
+        
             await movieDetails.save();
-
+        
+           
+            existingMovieTheater.movie_details = true;
+            await existingMovieTheater.save();
+        
             const secretKey = process.env.JWT_SECRET;
             if (!secretKey) {
                 throw new Error('JWT secret key is not defined');
             }
-
-            const token = jwt.sign(
+        
+            const movieToken = jwt.sign(
                 {
                     id: movieDetails._id,
                     theaterName: movieDetails.theaterName,
@@ -247,68 +263,81 @@ module.exports = {
                 secretKey,
                 { expiresIn: '60d' }
             );
+        
             res.status(201).json({
                 message: 'Movie details created successfully!',
-                token: token,
-                movie_details: isComplete ? true : false
+                token: movieToken,
             });
+        
         } catch (error) {
             console.error(error);
             res.status(500).json({
                 message: 'Failed to create movie details.',
-                error: error.message
+                error: error.message,
             });
         }
-    },
+    }
+    
+    ,
 
     bank_Details: async (req, res) => {
         try {
-            const isComplete =
-                req.body.bankName &&
-                req.body.accountNumber &&
-                req.body.accountType &&
-                req.body.Branch &&
-                req.body.IFSC_code;
-            const bankDetails = new BankDetails({
-                bankName: req.body.bankName,
-                accountNumber: req.body.accountNumber,
-                accountType: req.body.accountType,
-                Branch: req.body.Branch,
-                IFSC_code: req.body.IFSC_code,
-                bank_details: isComplete ? true : false,
-                status: req.body.status || 'Active'
-            });
-
-            const secretKey = process.env.JWT_SECRET;
-            if (!secretKey) {
-                throw new Error('JWT secret key is not defined');
+            const token = req.headers.authorization?.split(' ')[1];
+            if (!token) {
+                return res.status(400).json({ message: "Authorization token missing" });
             }
-
-            const token = jwt.sign(
+    
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const movieTheaterId = decoded.id;
+    
+            const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
+            if (!existingMovieTheater) {
+                return res.status(404).json({ message: "Movie Theater not found" });
+            }
+    
+            const { bankName, accountNumber, accountType, Branch, IFSC_code, status = 'Active' } = req.body;
+            if (!bankName || !accountNumber || !accountType || !Branch || !IFSC_code) {
+                return res.status(400).json({ message: 'Missing required bank details fields' });
+            }
+    
+            const bankDetails = new BankDetails({
+                bankName,
+                accountNumber,
+                accountType,
+                Branch,
+                IFSC_code,
+                status
+            });
+    
+            await bankDetails.save();
+    
+            existingMovieTheater.bank_details = true;
+            await existingMovieTheater.save();
+    
+            const bankToken = jwt.sign(
                 {
                     id: bankDetails._id,
                     bankName: bankDetails.bankName,
                     status: bankDetails.status,
                 },
-                secretKey,
+                process.env.JWT_SECRET,
                 { expiresIn: '60d' }
             );
-
-            await bankDetails.save();
+    
             res.status(201).json({
                 message: 'Bank details created successfully!',
-                token: token,
-                bank_details: isComplete ? true : false
+                token: bankToken
             });
         } catch (error) {
             console.error(error);
-
             res.status(500).json({
                 message: 'Failed to create bank details.',
                 error: error.message
             });
         }
-    },
+    }
+    
+    ,
 
     updateBankDetails: async (req, res) => {
         try {

@@ -20,8 +20,8 @@ const movieTheaterSchema = new mongoose.Schema({
         required: false,
         default: "movie_theater"
     },
-    movie_details: { type: Boolean, required: true, default: false },
-    bank_details: { type: Boolean, required: true, default: false },
+    movie_details: { type:Boolean, required: false, default: false },
+    bank_details: { type:Boolean, required: false , default: false},    
     status: { type: String, required: false, default: 'Active' }, 
 });
 

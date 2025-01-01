@@ -21,11 +21,7 @@ const MovieDetailsSchema = new mongoose.Schema({
         type: Number, 
         required: true 
     },
-    movie_details: { 
-        type: Boolean, 
-        required: true, 
-        default: false 
-    },
+    
 
     theaterLogo: {
         type: String,
