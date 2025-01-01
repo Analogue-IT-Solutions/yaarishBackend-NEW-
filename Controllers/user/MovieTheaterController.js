@@ -59,6 +59,11 @@ module.exports = {
                 return res.status(404).json({ message: "User not found." });
             }
 
+            const isPasswordMatch = await bcrypt.compare(password, movie.password);
+            if (!isPasswordMatch) {
+                return res.status(401).json({ message: "Invalid password." });
+            }
+
             if (fcm_token) {
                 if (Array.isArray(fcm_token)) {
                     movie.fcm_token = fcm_token;
