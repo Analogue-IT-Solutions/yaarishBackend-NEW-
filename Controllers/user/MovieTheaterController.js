@@ -54,7 +54,8 @@ module.exports = {
             }
             const movie = await MovieTheater.findOne({ email_id })
                 .populate('movie_details')
-                .populate('bank_details');
+                .populate('bank_details')
+                .populate('Movie_theater_name');
 
             if (!movie) {
                 return res.status(404).json({ message: "User not found." });
@@ -93,7 +94,7 @@ module.exports = {
             return res.status(200).json({
                 message: "Login successful",
                 // user: {
-                    id: movie._id,
+                    Movie_theater_name: movie.Movie_theater_name,
                     token: token,
                     movie_details: movie.movie_details,
                     bank_details: movie.bank_details,

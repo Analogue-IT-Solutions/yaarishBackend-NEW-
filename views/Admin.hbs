@@ -318,13 +318,10 @@ function togglePasswordVisibility(inputId, button) {
 function validatePasswordMatch() {
     // Example validation logic
     let password = document.getElementById("password").value;
-    let confirmPassword = document.getElementById("confirmPassword").value;
-    
-    if (password === confirmPassword) {
-        // Proceed with form submission or any other actions
+    let confirmPassword = document.getElementById("confirmPassword").value; 
+    if (password === confirmPassword) {     
         console.log("Passwords match");
     } else {
-        // Show an error message
         console.log("Passwords do not match");
     }
 }
