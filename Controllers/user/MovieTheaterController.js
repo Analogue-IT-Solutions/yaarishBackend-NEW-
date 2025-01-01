@@ -48,10 +48,11 @@ module.exports = {
     login: async (req, res) => {
         try {
             const { Movie_theater_name, password, fcm_token } = req.body;
-
+            
             if (!Movie_theater_name || !password) {
-                return res.status(400).json({ message: "Email and password are required." });
+                return res.status(400).json({ message: "name and password are required." });
             }
+            console.log(req.body);
 
             const movie = await MovieTheater.findOne({ Movie_theater_name });
             if (!movie) {
