@@ -163,11 +163,11 @@
 </div>
 
 <script>
-  // Function to change button state when the form is submitted
+
   function changeButtonState() {
     var submitButton = document.getElementById('submitButton');
-    submitButton.textContent = 'Adding...';  // Change the text to 'Adding...'
-    submitButton.disabled = true;  // Disable the button so it can't be clicked again
+    submitButton.textContent = 'Adding...';  
+    submitButton.disabled = true;  
   }
 </script>
 
@@ -316,19 +316,19 @@ function togglePasswordVisibility(inputId, button) {
 }
 
 function validatePasswordMatch() {
-  const password = document.getElementById('password').value;
-  const confirmPassword = document.getElementById('confirmPassword').value;
-  const errorMessage = document.getElementById('passwordError');
-  const submitButton = document.getElementById('submitButton');
-  
-  if (password !== confirmPassword) {
-    errorMessage.style.display = 'inline';
-    submitButton.disabled = true;  // Disable the submit button
-  } else {
-    errorMessage.style.display = 'none';
-    submitButton.disabled = false;  // Enable the submit button
-  }
+    // Example validation logic
+    let password = document.getElementById("password").value;
+    let confirmPassword = document.getElementById("confirmPassword").value;
+    
+    if (password === confirmPassword) {
+        // Proceed with form submission or any other actions
+        console.log("Passwords match");
+    } else {
+        // Show an error message
+        console.log("Passwords do not match");
+    }
 }
+
 
 </script>
 
