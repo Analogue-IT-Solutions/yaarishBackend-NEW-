@@ -52,9 +52,9 @@ module.exports = {
             if (!Movie_theater_name || !password) {
                 return res.status(400).json({ message: "name and password are required." });
             }
-            console.log(req.body);
+            const movie = await MovieTheater.findOne({ Movie_theater_name })
+                
 
-            const movie = await MovieTheater.findOne({ Movie_theater_name });
             if (!movie) {
                 return res.status(404).json({ message: "User not found." });
             }
@@ -91,10 +91,12 @@ module.exports = {
 
             return res.status(200).json({
                 message: "Login successful",
-                user: {
+                 user: {
                     id: movie._id,
-                    token
-                },
+                    token,
+                    Movie_Details: movie.Movie_Details,
+                    bank_details: movie.bank_details
+                 },
             });
         } catch (error) {
             console.error("Error during login:", error.message);
@@ -226,7 +228,7 @@ module.exports = {
                 Address: req.body.Address,
                 Screens: req.body.Screens,
                 theaterLogo: logoUrl,
-                Movie_Details: isComplete ? true : false,
+                movie_details: isComplete ? true : false,
                 status: req.body.status || 'Active',
             });
             await movieDetails.save();
@@ -235,10 +237,10 @@ module.exports = {
             if (!secretKey) {
                 throw new Error('JWT secret key is not defined');
             }
-    
+
             const token = jwt.sign(
                 {
-                    id: movieDetails._id, 
+                    id: movieDetails._id,
                     theaterName: movieDetails.theaterName,
                     status: movieDetails.status,
                 },
@@ -247,8 +249,8 @@ module.exports = {
             );
             res.status(201).json({
                 message: 'Movie details created successfully!',
-                Movie_Details: isComplete ? true : false,
-                token:token
+                token: token,
+                movie_details: isComplete ? true : false
             });
         } catch (error) {
             console.error(error);
@@ -281,10 +283,10 @@ module.exports = {
             if (!secretKey) {
                 throw new Error('JWT secret key is not defined');
             }
-    
+
             const token = jwt.sign(
                 {
-                    id: bankDetails._id, 
+                    id: bankDetails._id,
                     bankName: bankDetails.bankName,
                     status: bankDetails.status,
                 },
@@ -295,8 +297,8 @@ module.exports = {
             await bankDetails.save();
             res.status(201).json({
                 message: 'Bank details created successfully!',
-                bank_details: isComplete ? true : false,
-                token:token
+                token: token,
+                bank_details: isComplete ? true : false
             });
         } catch (error) {
             console.error(error);

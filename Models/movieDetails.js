@@ -21,7 +21,7 @@ const MovieDetailsSchema = new mongoose.Schema({
         type: Number, 
         required: true 
     },
-    Movie_Details: { 
+    movie_details: { 
         type: Boolean, 
         required: true, 
         default: false 

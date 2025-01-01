@@ -69,7 +69,8 @@
                         <i class="fa-solid fa-eye"></i>
                       </a>
                       <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#updateModal"
-                        class="btn btn-md btn-warning m-1" data-id="{{this._id}}" data-name= "{{this.name}}" data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
+                        class="btn btn-md btn-warning m-1" data-id="{{this._id}}" data-name="{{this.name}}"
+                        data-email="{{this.email}}" data-phone="{{this.phone}}" data-status="{{this.status}}">
                         <i class="fa-solid fa-edit"></i>
                       </a>
                       {{!-- <a href="javascript:void(0);" data-bs-toggle="modal" data-id="{{this._id}}"
@@ -152,8 +153,10 @@
         </div>
 
         <div class="modal-footer">
-          <button type="submit" class="btn btn-success" onclick="validatePasswordMatch()" id="submitButton">Add Admin</button>
+          <button type="button" class="btn btn-success" onclick="validatePasswordMatch()" id="submitButton">Add
+            Admin</button>
         </div>
+
       </form>
     </div>
   </div>
@@ -305,29 +308,28 @@
 </script>
 
 <script>
+function togglePasswordVisibility(inputId, button) {
+  const input = document.getElementById(inputId);
+  const type = input.type === 'password' ? 'text' : 'password';
+  input.type = type;
+  button.querySelector('i').classList.toggle('fa-eye-slash');
+}
+
+function validatePasswordMatch() {
+  const password = document.getElementById('password').value;
+  const confirmPassword = document.getElementById('confirmPassword').value;
+  const errorMessage = document.getElementById('passwordError');
+  const submitButton = document.getElementById('submitButton');
   
-function togglePasswordVisibility(id, button) {
-    const passwordField = document.getElementById(id);
-    const type = passwordField.type === 'password' ? 'text' : 'password';
-    passwordField.type = type;
-    button.querySelector('i').classList.toggle('fa-eye-slash');
+  if (password !== confirmPassword) {
+    errorMessage.style.display = 'inline';
+    submitButton.disabled = true;  // Disable the submit button
+  } else {
+    errorMessage.style.display = 'none';
+    submitButton.disabled = false;  // Enable the submit button
   }
+}
 
-  function validatePasswordMatch() {
-    const password = document.getElementById('password').value;
-    const confirmPassword = document.getElementById('confirmPassword').value;
-    const errorMessage = document.getElementById('passwordError');
-
-    // Check if the passwords match
-    if (password !== confirmPassword) {
-      errorMessage.style.display = 'block'; // Show error message
-    } else {
-      errorMessage.style.display = 'none'; // Hide error message
-    }
-  }
-
-  // Add event listener to the confirm password field to validate on input change
-  document.getElementById('confirmPassword').addEventListener('input', validatePasswordMatch);
 </script>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
