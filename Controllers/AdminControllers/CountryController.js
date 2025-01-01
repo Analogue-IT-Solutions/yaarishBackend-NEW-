@@ -109,7 +109,7 @@ module.exports = {
             }
 
             await Country.create({ name: name, code, icon: picturePicturePath, status: 'Active' });
-            req.flash("success", "country and image uploaded successfully");
+            req.flash("success", "country added successfully");
             return res.redirect("/admin/country");
 
         } catch (error) {

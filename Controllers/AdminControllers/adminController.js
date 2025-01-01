@@ -323,9 +323,10 @@ module.exports = {
             }
 
 
-            const existingUser = await User.findOne({ email });
+            const existingUser = await User.findOne({ email, phone });
             if (existingUser) {
                 req.flash('error', 'Admin with this email already exists');
+                req.flash('error', 'Admin with this phone number already exists');
                 return res.redirect('/admin/Admin');
             }
 
