@@ -35,8 +35,6 @@ const MovieDetailsSchema = new mongoose.Schema({
         type: String, 
         default: 'Active' 
     },
-
-    Movie_Details : { type: Boolean, required: true, default: false },
 });
 
 const MovieDetails = mongoose.model('MovieDetails', MovieDetailsSchema);

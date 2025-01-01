@@ -10,7 +10,7 @@ const { sendOtp } = require('../../middleware/LoginMiddleware.js');
 const jwt = require("jsonwebtoken");
 const { generateToken } = require('../../middleware/authMiddleware');
 const bcrypt = require("bcryptjs");
-const nodemailer = require('nodemailer');const { generateRandomPassword } = require('../../middleware/LoginMiddleware.js');
+const nodemailer = require('nodemailer'); const { generateRandomPassword } = require('../../middleware/LoginMiddleware.js');
 const { sendMailCredentials } = require('../../middleware/LoginMiddleware.js');
 
 module.exports = {
@@ -19,13 +19,13 @@ module.exports = {
     register_movie: async (req, res) => {
         try {
             const { Movie_theater_name, email_id, phone_number, Executive, fcm_token } = req.body;
-    
+
             const existingUser = await MovieTheater.findOne({ email_id });
             if (existingUser) {
                 return res.status(400).json({ message: 'Movie theater already registered with this email ID.' });
-            }    
+            }
             const generatedPassword = await generateRandomPassword();
-            const hashedPassword = await bcrypt.hash(generatedPassword, 10);   
+            const hashedPassword = await bcrypt.hash(generatedPassword, 10);
             const newMovieTheater = new MovieTheater({
                 Movie_theater_name,
                 email_id,
@@ -34,21 +34,21 @@ module.exports = {
                 role: 'movie_theater',
                 Executive,
                 fcm_token: Array.isArray(fcm_token) ? fcm_token : [fcm_token],
-            });   
+            });
             await newMovieTheater.save();
-            await sendMailCredentials(email_id, Movie_theater_name, generatedPassword);    
+            await sendMailCredentials(email_id, Movie_theater_name, generatedPassword);
             res.status(201).json({ message: 'Movie theater registered successfully.' });
         } catch (error) {
             console.error('Error in register_movie:', error);
             res.status(500).json({ message: 'An error occurred while registering the movie theater.' });
         }
     },
-    
+
 
     login: async (req, res) => {
         try {
             const { Movie_theater_name, password, fcm_token } = req.body;
-            
+
             if (!Movie_theater_name || !password) {
                 return res.status(400).json({ message: "name and password are required." });
             }
@@ -102,29 +102,29 @@ module.exports = {
         }
     },
 
-    change_Password_otp : async (req, res) => {
+    change_Password_otp: async (req, res) => {
         try {
             const { email_id } = req.body;
             if (!email_id) {
                 return res.status(400).json({ message: "Email is required." });
             }
-    
+
             const userExists = await MovieTheater.findOne({ email_id });
             if (!userExists) {
                 return res.status(404).json({ message: "User not found" });
             }
-    
+
             const otpSent = await sendOtp(req, res);
             if (!otpSent) {
                 return res.status(429).json({ message: "otp sent" });
             }
-    
+
             const otpCache = {
                 otp: otpStore['otp'],
                 time: Date.now()
             };
             otpStore[email_id] = otpCache;
-    
+
             return res.status(200).json({ message: "OTP sent successfully." });
         } catch (error) {
             console.error("Error during sending OTP:", error.message);
@@ -138,7 +138,7 @@ module.exports = {
 
             await body('otp')
                 .notEmpty().withMessage('OTP is required')
-                .run(req);  
+                .run(req);
             const errors = validationResult(req);
             if (!errors.isEmpty()) {
                 return res.status(400).json({ errors: errors.array() });
@@ -212,6 +212,13 @@ module.exports = {
                 logoUrl = await this.uploadFile(req.file, 'test-bucket-jonnas', 'logos');
             }
 
+            const isComplete =
+                req.body.theaterName &&
+                req.body.Location &&
+                req.body.Area &&
+                req.body.Address &&
+                req.body.Screens;
+
             const movieDetails = new MovieDetails({
                 theaterName: req.body.theaterName,
                 Location: req.body.Location,
@@ -219,13 +226,29 @@ module.exports = {
                 Address: req.body.Address,
                 Screens: req.body.Screens,
                 theaterLogo: logoUrl,
-                Movie_Details: req.body.Movie_Details || true,
-                status: req.body.status || 'Active'
+                Movie_Details: isComplete ? true : false,
+                status: req.body.status || 'Active',
             });
             await movieDetails.save();
+
+            const secretKey = process.env.JWT_SECRET;
+            if (!secretKey) {
+                throw new Error('JWT secret key is not defined');
+            }
+    
+            const token = jwt.sign(
+                {
+                    id: movieDetails._id, 
+                    theaterName: movieDetails.theaterName,
+                    status: movieDetails.status,
+                },
+                secretKey,
+                { expiresIn: '60d' }
+            );
             res.status(201).json({
                 message: 'Movie details created successfully!',
-                movieDetails
+                Movie_Details: isComplete ? true : false,
+                token:token
             });
         } catch (error) {
             console.error(error);
@@ -238,23 +261,46 @@ module.exports = {
 
     bank_Details: async (req, res) => {
         try {
+            const isComplete =
+                req.body.bankName &&
+                req.body.accountNumber &&
+                req.body.accountType &&
+                req.body.Branch &&
+                req.body.IFSC_code;
             const bankDetails = new BankDetails({
                 bankName: req.body.bankName,
                 accountNumber: req.body.accountNumber,
                 accountType: req.body.accountType,
                 Branch: req.body.Branch,
                 IFSC_code: req.body.IFSC_code,
-                Bank_Details: req.body.Bank_Details || true,
+                bank_details: isComplete ? true : false,
                 status: req.body.status || 'Active'
             });
-            await bankDetails.save();   
+
+            const secretKey = process.env.JWT_SECRET;
+            if (!secretKey) {
+                throw new Error('JWT secret key is not defined');
+            }
+    
+            const token = jwt.sign(
+                {
+                    id: bankDetails._id, 
+                    bankName: bankDetails.bankName,
+                    status: bankDetails.status,
+                },
+                secretKey,
+                { expiresIn: '60d' }
+            );
+
+            await bankDetails.save();
             res.status(201).json({
                 message: 'Bank details created successfully!',
-                bankDetails
+                bank_details: isComplete ? true : false,
+                token:token
             });
         } catch (error) {
             console.error(error);
-    
+
             res.status(500).json({
                 message: 'Failed to create bank details.',
                 error: error.message
@@ -262,16 +308,16 @@ module.exports = {
         }
     },
 
-    updateBankDetails : async (req, res) => {
+    updateBankDetails: async (req, res) => {
         try {
             const bankDetails = await BankDetails.findById(req.params.id);
-    
+
             if (!bankDetails) {
                 return res.status(404).json({
                     message: 'Bank details not found.'
                 });
             }
-    
+
             if (req.body.bankName) bankDetails.bankName = req.body.bankName;
             if (req.body.accountNumber) bankDetails.accountNumber = req.body.accountNumber;
             if (req.body.accountType) bankDetails.accountType = req.body.accountType;
@@ -279,9 +325,9 @@ module.exports = {
             if (req.body.IFSC_code) bankDetails.IFSC_code = req.body.IFSC_code;
             if (req.body.Bank_Details !== undefined) bankDetails.Bank_Details = req.body.Bank_Details;
             if (req.body.status) bankDetails.status = req.body.status;
-    
+
             await bankDetails.save();
-    
+
             res.status(200).json({
                 message: 'Bank details updated successfully!',
                 bankDetails

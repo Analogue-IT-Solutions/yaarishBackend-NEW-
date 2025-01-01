@@ -28,6 +28,11 @@ const bankDetailsSchema = new mongoose.Schema({
         type: String,
         required: false
     },
+    bank_details: {
+        type: Boolean,
+        required: true,
+        default: false
+    },
 });
 
 const bankDetails = mongoose.model("bankDetails", bankDetailsSchema);
