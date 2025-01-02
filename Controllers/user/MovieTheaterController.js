@@ -94,7 +94,7 @@ module.exports = {
             return res.status(200).json({
                 message: "Login successful",
                 // user: {
-                    Movie_theater_name: movie.Movie_theater_name,
+                    userName: movie.Movie_theater_name,
                     token: token,
                     movie_details: movie.movie_details,
                     bank_details: movie.bank_details,
