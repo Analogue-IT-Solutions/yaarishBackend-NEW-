@@ -239,7 +239,7 @@
             if (emailInput.value === '') {
                 emailError.style.display = "none";
             } else if (!emailPattern.test(emailInput.value)) {
-                emailError.textContent = 'Please enter a valid email (e.g., @domain.com, @domain.in, etc.).';
+                emailError.textContent = 'Please enter a valid email.';
                 emailError.style.display = "block";
             } else {
                 emailError.style.display = "none";
@@ -253,7 +253,7 @@
 
         emailInput.addEventListener('blur', function () {
             if (emailInput.value !== '' && !emailPattern.test(emailInput.value)) {
-                showToast('Invalid email. Please use an approved domain like @domain.com, @domain.in.', 'error');
+                showToast('Invalid email.', 'error');
                 emailInput.value = '';
                 emailError.style.display = "none";
             }

@@ -77,7 +77,7 @@
             <div class="modal-header">
                 <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Service</h5>
             </div>
-            <form action="/admin/store-category" method="post" enctype="multipart/form-data">
+            <form id="addServiceForm" action="/admin/store-category" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="service">Service</label>
                     <input type="text" class="form-control" name="name" id="service" placeholder="Title" required>
@@ -89,7 +89,10 @@
                     <label for="Category Picture">Service Image</label><br>
                     <input type="file" class="modal-file" name="categoryPicture" required id="categoryPicture"
                         accept=".jpg,.jpeg,.png"><br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                    <small id="charCount">Recommended dimensions: 512x512 px</small>
+                    <div id="imageError" style="color: red; font-size: 12px; display: none;">
+                        Please upload an image with dimensions exactly 512x512 pixels.
+                    </div>
                 </div>
                 <div class="modal-body">
                     <label for="drivingLicense">Driving License Proof</label><br>
@@ -97,13 +100,14 @@
                         data-on-color="green" data-off-color="red">
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success"
-                        style="background-color: rgb(0, 0, 0); color:white">Add Service</button>
+                    <button type="submit" class="btn btn-success" style="background-color: rgb(0, 0, 0); color:white"
+                        id="submitButton">Add Service</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
 <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModal" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -144,7 +148,7 @@
         </div>
     </div>
 </div>
-<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModal" aria-hidden="true">
+{{!-- <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModal" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
@@ -156,7 +160,37 @@
             </div>
         </div>
     </div>
+</div> --}}
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModal" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 style="color: black; font-weight: 480;">Are you sure you want to delete this?</h4>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                <a href="/admin/delete-category/{{this._id}}" id="deleteButton" class="btn btn-danger"
+                    onclick="handleDeleteClick(event)">
+                    Yes
+                </a>
+            </div>
+        </div>
+    </div>
 </div>
+
+<script>
+    function handleDeleteClick(event) {
+        event.preventDefault(); // Prevent immediate navigation
+        const button = event.currentTarget;
+        button.textContent = "Deleting..."; // Update the button text
+        button.classList.add("disabled"); // Add a disabled class
+        button.style.pointerEvents = "none"; // Prevent further clicks
+        window.location.href = button.href; // Navigate to the delete URL
+    }
+</script>
+
+
+
 </body>
 <script>
     $(document).ready(function () {
@@ -164,6 +198,43 @@
             $('#example2').addClass('table table-bordered table-striped').DataTable({
                 "paging": true,
             });
+        }
+    });
+</script>
+
+<script>
+    const fileInput = document.getElementById('categoryPicture');
+    const imageError = document.getElementById('imageError');
+    const submitButton = document.getElementById('submitButton');
+    const form = document.getElementById('addServiceForm');
+
+    // Validate image dimensions
+    fileInput.addEventListener('change', function () {
+        if (fileInput.files && fileInput.files[0]) {
+            const file = fileInput.files[0];
+            const img = new Image();
+            img.src = URL.createObjectURL(file);
+            img.onload = function () {
+                if (img.width !== 512 || img.height !== 512) {
+                    alert('The image dimensions must be exactly 512x512 pixels.');
+                    imageError.style.display = 'block';
+                    submitButton.disabled = true;
+                } else {
+                    imageError.style.display = 'none';
+                    submitButton.disabled = false;
+                }
+                URL.revokeObjectURL(img.src);
+            };
+        }
+    });
+
+    // Prevent multiple submissions
+    form.addEventListener('submit', function (e) {
+        if (!submitButton.disabled) {
+            submitButton.disabled = true;
+            submitButton.textContent = 'Adding...';
+        } else {
+            e.preventDefault(); // Prevent form re-submission
         }
     });
 </script>
@@ -233,7 +304,8 @@
 
 </script>
 
-{{!-- <script>
+{{!--
+<script>
     $(document).ready(function () {
         $("input[data-bootstrap-switch]").each(function () {
             $(this).bootstrapSwitch('state', $(this).prop('checked'));

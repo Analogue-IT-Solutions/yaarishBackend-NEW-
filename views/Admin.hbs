@@ -18,13 +18,7 @@
     -moz-appearance: textfield;
   }
 </style>
-{{#if success}}
-<p class="alert alert-success">{{success}}</p>
-{{/if}}
 
-{{#if error}}
-<p class="alert alert-danger">{{error}}</p>
-{{/if}}
 <title>Admins</title>
 <div class="row p-2" style="margin: 0px !important;">
   <div class="col-md-12">
@@ -113,8 +107,7 @@
           <label for="email">Email</label>
           <input type="text" class="form-control" name="email" id="email" placeholder="Email" required maxlength="50"
             oninput="validateEmail(this)">
-          <small id="emailError" style="color: red; display: none;">Please enter a valid email address (e.g.,
-            example@domain.com).</small>
+          <small id="emailError" style="color: red; display: none;">Please enter a valid email address.</small>
         </div>
         <div class="modal-body">
           <label for="phone">Mobile</label>
@@ -153,9 +146,8 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-success" onclick="validatePasswordMatch()" id="submitButton">Add
-            Admin</button>
-        </div>
+                    <button type="submit" class="btn btn-success" id="addButton">Add Admin</button>
+                </div>
 
       </form>
     </div>
@@ -163,7 +155,7 @@
 </div>
 
 <script>
-
+  
   function changeButtonState() {
     var submitButton = document.getElementById('submitButton');
     submitButton.textContent = 'Adding...';  
