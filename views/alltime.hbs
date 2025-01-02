@@ -65,21 +65,22 @@
             <div class="modal-header">
                 <h5 style="color: black; font-weight: bold; font-size: 40px;">Add Time Slot</h5>
             </div>
-           <form id="addTimeSlotForm" action="/admin/add-time" method="post" enctype="multipart/form-data">
+            <form action="/admin/addtime" method="post">
                 <div class="modal-body">
                     <label for="time">Time Slot</label>
                     <div class="d-flex align-items-center">
-                        <input type="number" class="form-control w-25" name="time">
-                        <span class="mx-1">:</span>
-                        <input type="number" class="form-control w-25" name="minute">
-                        <select name="meridian" class="form-select w-25 mx-1">
+                        {{!-- <input type="number" class="form-control w-25" name="time">
+                        <span class="mx-1">:</span> --}}
+                        <input type="time" class="form-control" name="time">
+                        {{!-- <select name="meridian" class="form-select w-25 mx-1">
                             <option value="AM">AM</option>
                             <option value="PM">PM</option>
-                        </select>
+                        </select> --}}
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" id="submitBtn" class="btn btn-success" style="background-color: black; color:white;">
+                    <button type="submit" id="submitBtn" class="btn btn-success"
+                        style="background-color: black; color:white;">
                         Add Time Slot
                     </button>
                 </div>

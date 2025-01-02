@@ -1,16 +1,10 @@
 const mongoose = require('mongoose');
 
 const TimeSchema = new mongoose.Schema({
-    time: { 
-        type: String,
-        required: true
-    }
+    time: { type: String, required: true }
+}, {
+    timestamps: true
 });
-
-
-TimeSchema.set('toJSON', { virtuals: true });
-TimeSchema.set('toObject', { virtuals: true });
-
 
 const Time = mongoose.model('Time', TimeSchema);
 
