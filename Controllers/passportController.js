@@ -115,6 +115,7 @@ module.exports = {
                                 }
                                 user.passportDetails = userPassportDetails;
                                 await user.save();
+                                user.proofVerification = true;
                                 return res.status(200).json({
                                     message: "Passport verified successfully",
                                     details: userPassportDetails,

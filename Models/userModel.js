@@ -56,7 +56,7 @@ const UserSchema = new mongoose.Schema({
         type:Boolean,
         default:false
     },
-    photo: { type: String, required: false, default: "/admin/images/dummy.png" },
+    photo: { type: String, required: false },
 
     status: { type: String, required: false, default: 'Active' },
     otp: { type: String },

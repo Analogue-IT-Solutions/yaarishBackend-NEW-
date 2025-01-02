@@ -162,6 +162,7 @@ module.exports = {
                                     const aadhaarNo = decryptedAadhaarData.aadhar_no;
                                     user.aadhar_no = aadhaarNo;
                                     user.aadhaarData = decryptedAadhaarData;
+                                    user.proofVerification = true;
                                     await user.save();
 
                                     return res.status(200).json({
@@ -254,6 +255,7 @@ module.exports = {
                         const user = await User.findById(serviceProviderId);
                         if (user) {
                             user.drivers_license_no = drivingLicense;
+                            user.proofVerification = true;
                             await user.save();
                             return res.status(200).json({ message: 'Driving license data verified and saved'
                                 // , data: decryptedData
@@ -273,64 +275,7 @@ module.exports = {
         } catch (error) {
             return res.status(400).json({ message: 'An error occurred', error: error.message });
         }
-    },
-
-    // passport_verification: async (req, res) => {
-    //     try{
-    //         const authHeader = req.headers['authorization'];
-    //         if (!authHeader) {
-    //             return res.status(401).json({ message: 'Authorization token is missing' });
-    //         }
-
-    //         const token = authHeader.split(' ')[1];
-    //         const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    //         const serviceProviderId = decoded.id;
-
-    //         const user = await User.findById(serviceProviderId);
-    //         if (!user) {
-    //             return res.status(404).json({ message: 'User not found' });
-    //         }
-    //         try{
-    //             const transID = generateShortNumericID();
-    //             const tokenResponse = await axios.post('https://www.truthscreen.com/api/v2.2/idocr/token',
-    //                 {
-    //                     "transId" : transID,
-    //                     "docType" : 5
-    //                 },
-    //                 {
-    //                     headers: {
-    //                         'username': `${username}`,
-    //                         'Content-Type': 'application/json'
-    //                     }
-    //                 }
-    //             );
-    //             if (tokenResponse.status === 200) {
-    //                 const responseData = tokenResponse.data.responseData;
-    //                 const requestResponseData = await axios.post('https://www.truthscreen.com/InstantSearch/decrypt_encrypted_string',
-    //                     {
-    //                         "responseData" : responseData
-    //                     },
-
-    //                     {
-    //                         headers : {
-    //                             'username' : `${username}`,
-    //                             'Content-Type': 'application/json'
-    //                         }
-    //                     }
-    //                 );
-    //    if (requestResponseData.status === 200) {
-    //     const token = generatedToken.data.secretToken;
-    //     user.token = token;
-    //     await user.save();
-    //     return res.status(200).json({status})
-    //    }
-            
-                        
-    //                 }
-    //             }
-    //         }
-    //     }
-    // }
+    }
 
 
 
