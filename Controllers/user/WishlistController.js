@@ -404,8 +404,8 @@ module.exports = {
     
             // Fetch wishlist for the user
             const wishlists = await Wishlist.find({ userId })
-                .populate('serviceId', 'name icon')
-                .populate('categoryId', 'name')
+                .populate('serviceId', 'name icon_path')
+                .populate('categoryId', 'name icon')
                 .populate('timeId', 'time')
                 .populate('date', 'date');
     

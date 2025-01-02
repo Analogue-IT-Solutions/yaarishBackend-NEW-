@@ -630,7 +630,8 @@ module.exports = {
             })
                 .populate('date', 'date')
                 .populate('timeId', 'time')
-                .populate('serviceId', 'name')
+                .populate('serviceId', 'name icon_path')
+                .populate('categoryId', 'name icon')
                 .populate('serviceProviderId', 'name')
                 .exec();
 
@@ -654,8 +655,8 @@ module.exports = {
             const formattedBookings = bookings.map(booking => ({
                 _id: booking._id,
                 time: booking.timeId ? booking.timeId.time : null,
-                serviceId: booking.serviceId.map(service => ({ _id: service._id, name: service.name })),
-                categoryId: booking.categoryId ? { _id: booking.categoryId._id, name: booking.categoryId.name } : null,
+                serviceId: booking.serviceId.map(service => ({ _id: service._id, name: service.name, icon: service.icon })),
+                categoryId: booking.categoryId ? { _id: booking.categoryId._id, name: booking.categoryId.name, icon: booking.categoryId.icon } : null,
                 addressId: booking.addressId ? {
                     _id: booking.addressId._id,
                     address: booking.addressId.address,
