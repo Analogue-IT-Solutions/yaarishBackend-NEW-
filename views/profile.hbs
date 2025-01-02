@@ -111,61 +111,63 @@
                                         <input type="text" class="form-control" name="email" maxlength="40"
                                             value="{{userExists.email}}" oninput="validateEmail(this)">
                                         <small id="emailError" style="color: red; display: none;">Please enter a valid
-                                            email address (e.g., example@domain.com).</small>
+                                            email.</small>
                                     </div>
                                 </div>
                                 <div class="row">
                                     <div class="col-md-12">
                                         <label>Phone Number</label>
-                                        <input type="text" class="form-control" name="phone" pattern="[0-9]{10}"
-                                            maxlength="10" title="Please enter exactly 10 numbers"
-                                            oninput="this.value=this.value.replace(/[^0-9]/g,'');"
+                                        <input type="text" class="form-control" name="phone"
+                                            title="Please enter valid numbers"
+                                            oninput="this.value=this.value.replace(/[]/g,'');"
                                             value="{{userExists.phone}}">
                                     </div>
-                                    <div class="col-md-12">
-                                        <label>Profile Picture</label>
-                                        <input type="file" class="form-control" name="profilePicture"
-                                            id="profilePicture" accept="image/*">
-                                        <small id="charCount">Recommended dimensions: 512x512 px</small>
-                                        <div id="error-message" style="color: red; display: none;">Recommended
-                                            dimensions are 512x512 height and width only.</div>
-                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <input type="hidden" name="isAdmin" value="Super admin">
-                                </div>
-                                <button type="submit" id="updateButton"
-                                    class="btn btn-warning col-md-4 offset-md-4 btn-block d-flex justify-content-center">Update</button>
-                                <div id="statusMessage" style="color: green; text-align: center; display: none;">
+
+                                <div class="col-md-12">
+                                    <label>Profile Picture</label>
+                                    <input type="file" class="form-control" name="profilePicture" id="profilePicture"
+                                        accept="image/*">
+                                    <small id="charCount">Recommended dimensions: 512x512 px</small>
+                                    <div id="error-message" style="color: red; display: none;">Recommended
+                                        dimensions are 512x512 height and width only.</div>
                                 </div>
                             </div>
-                        </form>
-
-                        <script>
-                            document.getElementById('updateProfileForm').addEventListener('submit', function (e) {
-                                const updateButton = document.getElementById('updateButton');
-                                const statusMessage = document.getElementById('statusMessage');
-
-                                // Disable the button
-                                updateButton.disabled = true;
-                                updateButton.textContent = 'Updating...';
-
-                                // Show the status message
-                                statusMessage.style.display = 'block';
-
-                                // Re-enable the button and hide the message after 2 seconds
-                                setTimeout(() => {
-                                    updateButton.disabled = false;
-                                    updateButton.textContent = 'Update';
-                                    statusMessage.style.display = 'none';
-                                }, 2000);
-                            });
-                        </script>
-
+                            <div class="form-group">
+                                <input type="hidden" name="isAdmin" value="admin">
+                            </div>
+                            <button type="submit" id="updateButton"
+                                class="btn btn-warning col-md-4 offset-md-4 btn-block d-flex justify-content-center">Update</button>
+                            <div id="statusMessage" style="color: green; text-align: center; display: none;">
+                            </div>
                     </div>
+                    </form>
+
+                    <script>
+                        document.getElementById('updateProfileForm').addEventListener('submit', function (e) {
+                            const updateButton = document.getElementById('updateButton');
+                            const statusMessage = document.getElementById('statusMessage');
+
+                            // Disable the button
+                            updateButton.disabled = true;
+                            updateButton.textContent = 'Updating...';
+
+                            // Show the status message
+                            statusMessage.style.display = 'block';
+
+                            // Re-enable the button and hide the message after 2 seconds
+                            setTimeout(() => {
+                                updateButton.disabled = false;
+                                updateButton.textContent = 'Update';
+                                statusMessage.style.display = 'none';
+                            }, 2000);
+                        });
+                    </script>
+
                 </div>
             </div>
         </div>
+    </div>
     </div>
 </section>
 

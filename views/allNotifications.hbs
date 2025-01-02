@@ -104,14 +104,7 @@
     }
 </style>
 
-{{!-- Handle success and error messages --}}
-{{#if success}}
-<p class="alert alert-success">{{success}}</p>
-{{/if}}
 
-{{#if error}}
-<p class="alert alert-danger">{{error}}</p>
-{{/if}}
 {{!-- <div class="notifications-list mt-4">
     {{#each allNotifications}}
     <div class="notification-item">
@@ -142,11 +135,6 @@
                         <label for="message">Message</label>
                         <textarea id="message" name="message" minlength="10" maxlength="200" required
                             class="form-control"></textarea>
-                    </div>
-                    <div class="form-group">
-                        <label for="image">Image</label>
-                        <input type="file" id="image" name="image" accept=".jpg, .img, .jpeg, .png"
-                            class="form-control">
                     </div>
                     <div class="form-group">
                         <label for="role">To</label>

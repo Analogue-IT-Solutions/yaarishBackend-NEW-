@@ -198,7 +198,7 @@ module.exports = {
             if (user.email !== email) {
                 const emailExists = await User.findOne({ email });
                 if (emailExists) {
-                    req.flash("error", "Email already exists");
+                    req.flash("error", "Email already registered");
                     return res.redirect("/admin/profile");
                 }
                 user.email = email;

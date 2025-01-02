@@ -16,10 +16,8 @@ const notificationSchema = new mongoose.Schema({
         enum: [ "user", "service_provider"],
         default: 'user'
     },
-    image: {
-        type: String,
-        required: false
-    }, additionalData: { type: Object, required: false }
+   
+ additionalData: { type: Object, required: false }
 }, {
     timestamps: true
 });
