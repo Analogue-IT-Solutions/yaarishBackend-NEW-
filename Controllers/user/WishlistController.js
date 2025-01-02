@@ -416,13 +416,20 @@ module.exports = {
                 });
             }
     
-            // Format the date field if it exists
             const formattedWishlists = wishlists.map(wishlist => {
-                if (wishlist.date?.date) {
-                    const originalDate = new Date(wishlist.date.date);
-                    wishlist.date.date = originalDate.toISOString().split('T')[0]; // Format as 'YYYY-MM-DD'
+                const transformedWishlist = wishlist.toObject();
+    
+                if (transformedWishlist.categoryId?.icon) {
+                    transformedWishlist.categoryId.iconPath = transformedWishlist.categoryId.icon;
+                    delete transformedWishlist.categoryId.icon;
                 }
-                return wishlist;
+
+                if (transformedWishlist.date?.date) {
+                    const originalDate = new Date(transformedWishlist.date.date);
+                    transformedWishlist.date.date = originalDate.toISOString().split('T')[0];
+                }
+    
+                return transformedWishlist;
             });
     
             return res.status(200).json({

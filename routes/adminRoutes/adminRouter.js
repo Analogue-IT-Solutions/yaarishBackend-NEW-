@@ -10,6 +10,7 @@ const BannerController = require('../../Controllers/AdminControllers/Admin/banne
 const NotificationController = require('../../Controllers/AdminControllers/Admin/NotificationController');
 const executiveController = require('../../Controllers/AdminControllers/Admin/executiveController');
 const movieTheaterController = require('../../Controllers/AdminControllers/Admin/movieTheaterController');
+const TimeController = require('../../Controllers/AdminControllers/Admin/timeController');
 
 adminRouter.get("/dashboard", adminController.dashBoard);
 adminRouter.get("/update-profile", adminController.update_profile);
@@ -64,6 +65,10 @@ adminRouter.post("/add-banner", BannerController.uploadImageToS3);
 adminRouter.get("/get-banner-image", BannerController.getImageFromS3);
 adminRouter.post("/update-banner/:id", BannerController.updateBanner);
 adminRouter.get("/delete-banner/:id", BannerController.deleteBanner);
+
+
+//time
+adminRouter.get('/time', TimeController.time);
 
 
 

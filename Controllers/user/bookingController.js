@@ -656,7 +656,7 @@ module.exports = {
                 _id: booking._id,
                 time: booking.timeId ? booking.timeId.time : null,
                 serviceId: booking.serviceId.map(service => ({ _id: service._id, name: service.name, icon: service.icon })),
-                categoryId: booking.categoryId ? { _id: booking.categoryId._id, name: booking.categoryId.name, icon: booking.categoryId.icon } : null,
+                categoryId: booking.categoryId ? { _id: booking.categoryId._id, name: booking.categoryId.name, iconPath: booking.categoryId.icon } : null,
                 addressId: booking.addressId ? {
                     _id: booking.addressId._id,
                     address: booking.addressId.address,
