@@ -163,7 +163,7 @@ module.exports = {
 					country_id,
 					icon,
 					otp,
-					status: 'Pending',
+					status: 'Active',
 					otp_status: 'Sent',
 					fcm_token,
 					referralCode

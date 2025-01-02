@@ -14,27 +14,49 @@ time: async (req, res) => {
 },
 
 
-    createTimeEntry: async (req, res) => {
-        try {
-            const { time } = req.body;
-            if (time && !/^([01]\d|2[0-3]):([0-5]\d)$/.test(time)) {
-                return res.status(400).json({ message: `${time} is not a valid time format! Please use HH:mm format.` });
-            }
-    
-          
-            const newTimeSlot = new Time({ time });
-            await newTimeSlot.save();
-    
-            
-            return res.status(201).json({
-                message: "Time slot created successfully",
-                timeSlot: {
-                    time: newTimeSlot.time,  
-                    _id: newTimeSlot._id     
-                }
-            });
-        } catch (error) {
-            return res.status(400).json({ message: error.message });
+createTimeEntry: async (req, res) => {
+    try {
+        const { time } = req.body;
+        if (!time) {
+            req.flash("error", "All fields are required");
+            return res.redirect('/admin/time');
         }
-    },
+
+        const newTimeSlot = new Time({ time });
+        await newTimeSlot.save();
+
+        req.flash("success", "Time slot created successfully");
+        return res.redirect('/admin/time'); 
+    } catch (error) {
+        req.flash("error", error.message);
+        return res.redirect('/admin/time'); 
+    }
+},
+ addTime : async (req, res) => {
+    try {
+        const { time, minute, meridian } = req.body;
+        if (!time || !minute || !meridian) {
+            return res.status(400).json({ message: 'Time, minute, and meridian are required' });
+        }
+        let hour = parseInt(time);
+        let minuteValue = parseInt(minute);
+
+        if (meridian === 'PM' && hour !== 12) {
+            hour += 12;
+        } else if (meridian === 'AM' && hour === 12) {
+            hour = 0;
+        }
+        const formattedTime = `${hour.toString().padStart(2, '0')}:${minuteValue.toString().padStart(2, '0')}`;
+        const newTime = new Time({ time: formattedTime });
+        await newTime.save();
+
+        res.status(201).json({ message: 'Time added successfully', data: newTime });
+        return res.redirect('/admin/time');
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Error adding time', error: error.message });
+        return res.redirect('/admin/time');
+    }
+}
+,
 }
