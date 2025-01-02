@@ -70,6 +70,7 @@ adminRouter.get("/delete-banner/:id", BannerController.deleteBanner);
 //time
 adminRouter.get('/time', TimeController.time);
 adminRouter.post('/addtime', TimeController.addTime);
+adminRouter.get('/delete-time/:id', TimeController.deleteTime);
 
 
 

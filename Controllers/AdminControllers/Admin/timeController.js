@@ -58,4 +58,17 @@ module.exports = {
             return res.redirect('/admin/time');
         }
     },
+
+    deleteTime: async (req, res) => {
+        try {
+            const { id } = req.params;
+            await Time.findByIdAndDelete(id);
+            req.flash("success", "Time slot deleted successfully");
+            return res.redirect('/admin/time');
+        } catch (error) {
+            console.error(error);
+            req.flash("error", error.message);
+            return res.redirect('/admin/time');
+        }
+    },
 }
