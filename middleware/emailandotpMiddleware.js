@@ -1,5 +1,5 @@
 const nodemailer = require('nodemailer');
-
+//
 async function sendEmailOTP(email, otp) {
     const transporter = nodemailer.createTransport({
         service: 'Gmail', // Replace with your email provider
