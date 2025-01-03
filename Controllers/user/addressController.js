@@ -51,76 +51,75 @@ module.exports = {
   },
 
   select_location: async (req, res) => {
-    // console.log(req.body);
-    
     try {
-      // if (!Array.isArray(addresses) || addresses.length === 0) {
-        //     return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
-        // }
-        const token = req.headers.authorization.split(' ')[1];
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
-        const serviceProviderId = decoded.id;
-    
-        
-        const addresses = req.body;
-
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({ message: 'Authorization token missing' });
+      }
+  
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const serviceProviderId = decoded.id;
+  
+      const addresses = req.body;
+      if (!Array.isArray(addresses) || addresses.length === 0) {
+        return res.status(400).json({ message: 'Invalid input. Provide an array of addresses.' });
+      }
+  
       const formattedAddresses = addresses.map(addr => ({
         address: addr.address,
         latitude: addr.latitude,
         longitude: addr.longitude,
+        serviceProviderId,
+        userId: serviceProviderId, 
       }));
-
-
+  
       const savedAddresses = await Address.insertMany(formattedAddresses);
-
-  //
-      User.findByIdAndUpdate(serviceProviderId, { selectLocation: true }, { new: true })
-        .then(updatedUser => {
-          if (!updatedUser) {
-            console.warn("User not found during selectLocation update");
-          }
-        })
-        .catch(err => console.error("Error updating selectLocation:", err.message));
-
+      await User.findByIdAndUpdate(serviceProviderId, { selectLocation: true }, { new: true });
+  
       return res.status(201).json({
         message: 'Addresses added successfully',
-        addresses: savedAddresses
-      });
+        addresses: savedAddresses  
+          });
     } catch (error) {
       return res.status(500).json({
         message: 'Error adding addresses',
-        error: error.message
+        error: error.message,
       });
     }
   },
 
-
   get_all_locations: async (req, res) => {
     try {
       const token = req.headers.authorization.split(' ')[1];
+      if (!token) {
+        return res.status(401).json({ message: 'Authorization token missing' });
+      }
+  
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const serviceProviderId = decoded.id;
   
-      const allAddresses = await Address.find({ serviceProviderId });
+      const locations = await Address.find({ serviceProviderId }).sort({ createdAt: -1 });
   
-      if (allAddresses.length === 0) {
-        return res.status(404).json({
-          message: 'No locations found for the specified service provider',
-        });
+      if (!locations || locations.length === 0) {
+        return res.status(404).json({ message: 'Locations not found' });
       }
   
       return res.status(200).json({
-        message: 'Locations retrieved successfully',
-        addresses: allAddresses,
+        success: true,
+        data: locations,
       });
     } catch (error) {
       return res.status(500).json({
-        message: 'Error retrieving locations',
+        message: 'Error fetching locations',
         error: error.message,
       });
     }
   }
+  
+  
   ,
+
 
 
   getAddress: async (req, res) => {

@@ -21,6 +21,9 @@ const AddressSchema = new mongoose.Schema({
         required : false
     },
 
+
+    serviceProviderId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  userId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true }
     
 
 
