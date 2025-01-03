@@ -52,13 +52,17 @@ module.exports = {
 
   select_location: async (req, res) => {
     // console.log(req.body);
-    const addresses = req.body;
-
+    
     try {
       // if (!Array.isArray(addresses) || addresses.length === 0) {
-      //     return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
-      // }
-
+        //     return res.status(400).json({ message: 'Invalid input. Please provide an array of addresses.' });
+        // }
+        const token = req.headers.authorization.split(' ')[1];
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const serviceProviderId = decoded.id;
+    
+        
+        const addresses = req.body;
 
       const formattedAddresses = addresses.map(addr => ({
         address: addr.address,
@@ -69,11 +73,8 @@ module.exports = {
 
       const savedAddresses = await Address.insertMany(formattedAddresses);
 
-      const token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const userId = decoded.id;
   
-      User.findByIdAndUpdate(userId, { selectLocation: true }, { new: true })
+      User.findByIdAndUpdate(serviceProviderId, { selectLocation: true }, { new: true })
         .then(updatedUser => {
           if (!updatedUser) {
             console.warn("User not found during selectLocation update");
@@ -96,16 +97,18 @@ module.exports = {
 
   get_all_locations: async (req, res) => {
     try {
-
-      const allAddresses = await Address.find();
-
-
+      const token = req.headers.authorization.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const serviceProviderId = decoded.id;
+  
+      const allAddresses = await Address.find({ serviceProviderId });
+  
       if (allAddresses.length === 0) {
         return res.status(404).json({
-          message: 'No locations found',
+          message: 'No locations found for the specified service provider',
         });
       }
-
+  
       return res.status(200).json({
         message: 'Locations retrieved successfully',
         addresses: allAddresses,
@@ -116,7 +119,8 @@ module.exports = {
         error: error.message,
       });
     }
-  },
+  }
+  ,
 
 
   getAddress: async (req, res) => {
