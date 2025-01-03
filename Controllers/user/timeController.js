@@ -51,7 +51,7 @@ getDates: async (req, res) => {
 
 getTimeSlots: async (req, res) => {
     try {
-        const timeDocuments = await Time.find({ time: { $ne: "" } }).select('time _id');
+        const timeDocuments = await Time.find({ time: { $ne: "" } }).select('time _id').sort({ createdAt:-1 });;
 
 
         const timeSlots = timeDocuments.map(doc => ({
