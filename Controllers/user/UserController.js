@@ -871,7 +871,7 @@ module.exports = {
 				return res.status(404).json({ message: "User not found" });
 			}
 	
-		
+			// Only check onboarding steps if switching from 'user' to 'service_provider'
 			if (
 				user.role === "user" &&
 				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
@@ -907,7 +907,8 @@ module.exports = {
 		} catch (error) {
 			res.status(500).json({ message: "Internal server error", error: error.message });
 		}
-	},
+	}
+	,
 
 
 	getSettings: async (req, res) => {
