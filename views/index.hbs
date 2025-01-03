@@ -165,8 +165,8 @@
             <div class="form-group">
                 <label for="username">Email</label>
                 <input type="email" id="username" name="email" required value="{{email}}" oninput="validateEmail()">
-                <p class="error-message" id="email-error" style="display: none; color: red;">Enter a valid email address
-                </p>
+                {{!-- <p class="error-message" id="email-error" style="display: none; color: red;">Enter a valid email address
+                </p> --}}
             </div>
             <div class="form-group">
                 <label for="password">Password</label>
@@ -239,7 +239,7 @@
             if (emailInput.value === '') {
                 emailError.style.display = "none";
             } else if (!emailPattern.test(emailInput.value)) {
-                emailError.textContent = 'Please enter a valid email.';
+                emailError.textContent = 'Invalid email format.';
                 emailError.style.display = "block";
             } else {
                 emailError.style.display = "none";
@@ -253,7 +253,7 @@
 
         emailInput.addEventListener('blur', function () {
             if (emailInput.value !== '' && !emailPattern.test(emailInput.value)) {
-                showToast('Invalid email.', 'error');
+                showToast('Invalid email format.');
                 emailInput.value = '';
                 emailError.style.display = "none";
             }
