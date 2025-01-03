@@ -862,44 +862,44 @@ module.exports = {
 			if (!token) {
 				return res.status(401).json({ message: "Authorization token is required" });
 			}
-
+	
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-
+	
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-
+	
+		
 			if (
 				user.role === "user" &&
 				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
 			) {
 				return res.status(427).json({
 					message: "Complete all onboarding steps before switching roles",
-
 				});
 			}
-
+	
 			const { confirmSwitch } = req.body;
 			if (confirmSwitch === undefined) {
 				return res.status(400).json({
 					message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
 				});
 			}
-
+	
 			if (!confirmSwitch) {
 				return res.status(200).json({
 					message: "Role switch canceled by user.",
 					role: user.role,
 				});
 			}
-
-
+	
+			// Switch roles only if user is switching to service provider
 			const updatedRole = user.role === "user" ? "service_provider" : "user";
 			user.role = updatedRole;
 			await user.save();
-
+	
 			res.status(200).json({
 				message: `Role successfully updated to ${updatedRole}`,
 				role: updatedRole,
