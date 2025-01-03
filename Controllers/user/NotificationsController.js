@@ -10,7 +10,7 @@ module.exports = {
             if (!userId) {
 				return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
 			}
-            const allNotifications = await Notification.find() 
+            const allNotifications = await Notification.find().sort({ createdAt: -1 }); 
             return res.status(200).json({
                 success: true,
                 message: 'Notifications retrieved successfully.',
