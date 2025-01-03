@@ -73,7 +73,7 @@ module.exports = {
 
       const savedAddresses = await Address.insertMany(formattedAddresses);
 
-  
+  //
       User.findByIdAndUpdate(serviceProviderId, { selectLocation: true }, { new: true })
         .then(updatedUser => {
           if (!updatedUser) {
