@@ -1,6 +1,7 @@
 const bcrypt = require("bcryptjs");
 
 const movieTheater = require("../../Models/movieTheater");
+const { generateToken } = require("../../middleware/theaterMiddleWare.js");
 
 module.exports = {
     login: async (req, res) => {
@@ -9,11 +10,16 @@ module.exports = {
             if (!email || !password) {
                 return res.status(400).json({ message: "Invalid email and password" });
             }
-            const theaterExists = await movieTheater.findOne({ email_id: email });
+            const theaterExists = await movieTheater.findOne({ email: email });
             if (!theaterExists) {
                 return res.status(400).json({ message: "Invalid theater details" });
             }
-            const matchedPassword = await bcypt
+            const isPassordMatched = await theaterExists.matchPassword(password)
+            if (!isPassordMatched) {
+                return res.status(401).json({ message: "Password is wrong" });
+            }
+            req.session.theater = theaterExists;
+            return res.status(200).json({ message: "Login successful", token: generateToken(theaterExists._id) });
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: "Internal server error" });

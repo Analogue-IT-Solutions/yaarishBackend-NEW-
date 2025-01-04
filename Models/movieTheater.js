@@ -36,5 +36,11 @@ movieTheaterSchema.pre("save", async function (next) {
     this.password = await bcrypt.hash(this.password, salt);
 });
 
+//LOGIN
+movieTheaterSchema.methods.matchPassword = async function (enterPassword) {
+    return await bcrypt.compare(enterPassword, this.password);
+};
+
+
 const movieTheater = mongoose.model("movieTheater", movieTheaterSchema);
 module.exports = movieTheater;
