@@ -87,6 +87,7 @@ const UserSchema = new mongoose.Schema({
     selectLocation: { type: Boolean },
     selectSubscription: { type: Boolean },
     proofVerification: { type: Boolean },
+    is_address:{type: Boolean, required: false, default: false}, // if the value is true re-direct to address screen, if value is false re-direct to dashboard
     services: [{
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Service'

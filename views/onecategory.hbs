@@ -110,19 +110,18 @@
             <form action="/admin/store-service/{{category._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="">Sub Service</label>
-                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="Title" required
-                        maxlength="40">
+                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="sub-service name"
+                        required maxlength="40">
                     <div id="sub-error-message" style="color: red; font-size: 12px; display: none;">
                         Name should contain at least 3 characters
                     </div>
                 </div>
                 <div class="modal-body">
-                    <label for="service Icon">Icon</label><br>
+                    <label for="service Icon">Image</label><br>
                     <input type="file" class="form-control" name="servicePicture" required id="icon_path"
                         accept=".jpg,.jpeg,.png"><br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
-
-
+                    <small id="charCount">Recommended dimensions: 400x400 px</small>
+                    <small id="error-message" style="color: red; display: none;"></small>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success"
@@ -143,7 +142,7 @@
                     <label for="">Sub Service</label>
                     <input type="text" class="form-control" name="name" id="sub-service" placeholder="Title" required>
                     <div id="sub-error-message" style="color: red; font-size: 12px; display: none;">
-                        Name should contain at least 3 characters
+                        Name should contain at least 2 characters
                     </div>
                 </div>
 
@@ -156,9 +155,11 @@
                 </div>
                 <div class="modal-body">
                     <label for="name" class="col-form-label">Image</label>
-                    <input type="file" class="modal-file" name="servicePicture" id="icon_path"
-                        accept=".jpg,.jpeg,.png"><br>
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                    <input type="file" class="modal-file" name="servicePicture" id="icon_path" accept=".jpg,.jpeg,.png"
+                        onchange="validateImage(this)">
+                    <br>
+                    <small id="charCount">Recommended dimensions: 400x400 px,</small>
+                    <p id="error_message" style="color: red; display: none;"></p>
                 </div>
 
                 <div class="modal-body">
@@ -264,12 +265,88 @@
 </script>
 
 <script>
+    const fileInput = document.getElementById('icon_path');
+    const errorMessage = document.getElementById('error-message');
+
+    fileInput.addEventListener('change', async (event) => {
+        errorMessage.style.display = 'none'; // Reset error message
+        const file = event.target.files[0];
+
+        if (!file) return; // No file selected
+
+        // Validate file size (e.g., 2 MB limit)
+        const maxSizeInBytes = 2 * 1024 * 1024; // 2 MB
+        if (file.size > maxSizeInBytes) {
+            errorMessage.textContent = 'File size exceeds 2 MB.';
+            errorMessage.style.display = 'block';
+            fileInput.value = ''; // Reset file input
+            return;
+        }
+
+        // Validate dimensions (400x400 px)
+        const image = new Image();
+        image.src = URL.createObjectURL(file);
+
+        image.onload = () => {
+            if (image.width !== 400 || image.height !== 400) {
+                errorMessage.textContent = 'Image dimensions must be 400x400 px.';
+                errorMessage.style.display = 'block';
+                fileInput.value = ''; // Reset file input
+            } else {
+                console.log('Image is valid.');
+            }
+            URL.revokeObjectURL(image.src); // Free up memory
+        };
+    });
+</script>
+
+<script>
+    function validateImage(input) {
+        const file = input.files[0];
+        const errorElement = document.getElementById('error_message');
+        errorElement.style.display = 'none';
+
+        if (file) {
+            const allowedFormats = ['image/jpeg', 'image/png'];
+            const img = new Image();
+
+            // Check file type
+            if (!allowedFormats.includes(file.type)) {
+                errorElement.textContent = "Only JPG and PNG formats are allowed.";
+                errorElement.style.display = 'block';
+                input.value = ''; // Reset file input
+                return;
+            }
+
+            // Check dimensions
+            img.onload = function () {
+                const width = img.naturalWidth;
+                const height = img.naturalHeight;
+
+                if (width !== 400 || height !== 400) {
+                    errorElement.textContent = "Image dimensions must be 400x400 px.";
+                    errorElement.style.display = 'block';
+                    input.value = ''; // Reset file input
+                }
+            };
+
+            // Read the image file
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    }
+</script>
+
+<script>
     const subServiceInput = document.getElementById("sub-service");
     const subErrorMessage = document.getElementById("sub-error-message");
 
     subServiceInput.addEventListener("input", function () {
         // Check if the length of the input is less than 3 characters
-        if (subServiceInput.value.length < 3 && subServiceInput.value.trim() !== "") {
+        if (subServiceInput.value.length < 2 && subServiceInput.value.trim() !== "") {
             subErrorMessage.style.display = "block";  // Show error message
             subServiceInput.style.borderColor = "red"; // Apply red border color
         } else {
@@ -308,15 +385,15 @@
 </script>
 <script>
     $(document).ready(function () {
-    $('#deleteModal').on('show.bs.modal', function (event) {
-        var button = $(event.relatedTarget);
-        var serviceId = button.data('id');
-        var categoryId = button.data('category-id');
-        var modal = $(this);
-        modal.find('#deleteForm').attr('action', '/admin/delete-service/' + serviceId);
-        modal.find('#categoryId').val(categoryId);
+        $('#deleteModal').on('show.bs.modal', function (event) {
+            var button = $(event.relatedTarget);
+            var serviceId = button.data('id');
+            var categoryId = button.data('category-id');
+            var modal = $(this);
+            modal.find('#deleteForm').attr('action', '/admin/delete-service/' + serviceId);
+            modal.find('#categoryId').val(categoryId);
+        });
     });
-});
 
 </script>
 <script>

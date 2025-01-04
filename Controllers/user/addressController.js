@@ -7,11 +7,11 @@ const jwt = require("jsonwebtoken");
 module.exports = {
   addAddress: async (req, res) => {
     try {
-      
+
       const { address = "", latitude = "", longitude = "" } = req.body;
       const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const userId = decoded.id;
 
       const createdAddress = await Address.create({
         userId,
@@ -52,27 +52,33 @@ module.exports = {
 
   defaultAddress: async (req, res) => {
     try {
-      const { addressId } = req.body;
+      const { addressId } = req.params;
       const token = req.headers.authorization?.split(' ')[1];
       if (!token) return res.status(401).json({ status: false });
   
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const userId = decoded.id;
   
-      await Address.updateMany({ userId }, { $set: { Default: false } });
+      await Address.updateMany({ userId }, { $set: { status: false } });
   
       const updatedAddress = await Address.findOneAndUpdate(
         { _id: addressId, userId },
-        { $set: { Default: true } },
+        { $set: { status: true } },
         { new: true }
       );
+  
       if (!updatedAddress) return res.status(404).json({ status: false });
   
-      return res.status(200).json({ message: 'Default address updatedAddress', status: true });
+      return res.status(200).json({
+        message: 'Default address updated successfully.',
+        status: true,
+      });
     } catch (error) {
+      console.error('Error:', error);
       return res.status(500).json({ status: false });
     }
-  },
+  }
+  ,
 
   select_location: async (req, res) => {
     try {
@@ -80,31 +86,31 @@ module.exports = {
       if (!authHeader) {
         return res.status(401).json({ message: 'Authorization token missing' });
       }
-  
+
       const token = authHeader.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const serviceProviderId = decoded.id;
-  
+
       const addresses = req.body;
       if (!Array.isArray(addresses) || addresses.length === 0) {
         return res.status(400).json({ message: 'Invalid input. Provide an array of addresses.' });
       }
-  
+
       const formattedAddresses = addresses.map(addr => ({
         address: addr.address,
         latitude: addr.latitude,
         longitude: addr.longitude,
         serviceProviderId,
-        userId: serviceProviderId, 
+        userId: serviceProviderId,
       }));
-  
+
       const savedAddresses = await Address.insertMany(formattedAddresses);
       await User.findByIdAndUpdate(serviceProviderId, { selectLocation: true }, { new: true });
-  
+
       return res.status(201).json({
         message: 'Addresses added successfully',
-        addresses: savedAddresses  
-          });
+        addresses: savedAddresses
+      });
     } catch (error) {
       return res.status(500).json({
         message: 'Error adding addresses',
@@ -119,16 +125,16 @@ module.exports = {
       if (!token) {
         return res.status(401).json({ message: 'Authorization token missing' });
       }
-  
+
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const serviceProviderId = decoded.id;
-  
+
       const locations = await Address.find({ serviceProviderId }).sort({ createdAt: -1 });
-  
+
       if (!locations || locations.length === 0) {
         return res.status(404).json({ message: 'Locations not found' });
       }
-  
+
       return res.status(200).json({
         success: true,
         locations: locations,
@@ -140,8 +146,8 @@ module.exports = {
       });
     }
   }
-  
-  
+
+
   ,
 
 
@@ -153,22 +159,22 @@ module.exports = {
       const authHeader = req.headers.authorization;
       if (!authHeader) {
         return res.status(401).json({ message: 'Authorization token is missing' });
-      } 
+      }
       const token = authHeader.split(' ')[1];
       if (!token) {
         return res.status(401).json({ message: 'Token is missing' });
-      } 
+      }
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const userId = decoded.id;  
-      const address = await Address.findById(addressId).populate('user').exec(); 
+      const userId = decoded.id;
+      const address = await Address.findById(addressId).populate('user').exec();
       if (!address) {
         return res.status(404).json({ message: 'Address not found' });
-      }  
+      }
       if (address.user._id.toString() !== userId) {
         return res.status(403).json({ message: 'Access denied: This address does not belong to the current user' });
       }
       return res.status(200).json(address);
-  
+
     } catch (error) {
       return res.status(500).json({ message: 'Error fetching address', error: error.message });
     }
@@ -193,7 +199,7 @@ module.exports = {
 
   getAllAddresses: async (req, res) => {
     try {
-      
+
       const token = req.headers.authorization.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const userId = decoded.id;
