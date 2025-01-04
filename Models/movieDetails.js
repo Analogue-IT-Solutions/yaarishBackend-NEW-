@@ -1,36 +1,13 @@
 const mongoose = require('mongoose');
 
 const MovieDetailsSchema = new mongoose.Schema({
-    theaterName: { 
-        type: String, 
-        required: true 
-    },
-    Location: { 
-        type: String, 
-        required: true 
-    },
-    Area: { 
-        type: String, 
-        required: true 
-    },
-    Address: { 
-        type: String, 
-        required: true 
-    },
-    Screens: { 
-        type: Number, 
-        required: true 
-    },
-    
-
-    theaterLogo: {
-        type: String,
-        required: false
-    },
-    status: { 
-        type: String, 
-        default: 'Active' 
-    },
+    theaterName: { type: String, required: true },
+    location: { type: String, required: true },
+    Area: { type: String, required: true },
+    Address: { type: String, required: true },
+    Screens: { type: Number, required: true },
+    theaterLogo: { type: String, required: false },
+    status: { type: String, default: 'Active' },
 });
 
 const MovieDetails = mongoose.model('MovieDetails', MovieDetailsSchema);

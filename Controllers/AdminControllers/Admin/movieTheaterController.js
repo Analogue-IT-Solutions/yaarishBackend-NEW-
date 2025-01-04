@@ -8,9 +8,7 @@ module.exports = {
 
     movie_theater: async (req, res) => {
         try {
-
-            const movieTheater = await MovieTheater.find({ role: 'movie_theater' });
-
+            const movieTheater = await MovieTheater.find().sort({ createdAt: -1 });
             const executives = await Executive.find({}, 'name _id');
             // console.log(executives);
             return res.render("movieTheater", {
@@ -25,16 +23,64 @@ module.exports = {
             return res.redirect("/admin/dashboard");
         }
     },
+    addMovieTheater: async (req, res) => {
+        try {
+            const { movieTheaterOwnerName, movieTheaterName, email, phoneNumber, password, executiveId } = req.body;
+            if (!movieTheaterOwnerName || !movieTheaterName || !email || !phoneNumber || !executiveId || !password) {
+                req.flash('error', 'All fields are required');
+                return res.redirect('/admin/movieTheater');
+            }
+            const theaterExistsByPhone = await MovieTheater.findOne({ phoneNumber: phoneNumber });
+            const theaterExistsByEmail = await MovieTheater.findOne({ email: email });
+            if (theaterExistsByPhone) {
+                req.flash('error', 'Mobile number already exists');
+                return res.redirect('/admin/movieTheater');
+            }
+            if (theaterExistsByEmail) {
+                req.flash('error', 'Email already exists');
+                return res.redirect('/admin/movieTheater');
+            }
+            const executiveExists = await Executive.findById(executiveId);
+            if (!executiveExists) {
+                req.flash('error', 'Invalid executive details');
+                return res.redirect('/admin/movieTheater');
+            }
+            const newTheater = await MovieTheater.create({
+                movieTheaterOwnerName, movieTheaterName, email, phoneNumber, password,
+                executive: executiveId, executiveName: executiveExists.name, executiveEmail: executiveExists.email, executiveNumber: executiveExists.phone
+            });
+            if (!newTheater) {
+                req.flash('error', 'Error while creating new theater');
+                return res.redirect('/admin/movieTheater');
+            }
+            req.flash("success", "Movie theater added successfully");
+            return res.redirect("/admin/movieTheater");
+        } catch (error) {
+            console.error("Error in movie_theater function:", error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    },
+    singleMovieTheater: async (req, res) => {
+        try {
+            const theaterId = req.params.id;
+            const singleTheater = await MovieTheater.findById(theaterId);
+            return res.render("singleTheater", {
+                singleTheater: singleTheater,
+                success: req.flash("success"),
+                error: req.flash("error"),
+            })
+        } catch (error) {
+            console.error("Error in movie_theater function:", error);
+            req.flash("error", "Internal server error");
+            return res.redirect("/admin/dashboard");
+        }
+    }
 
 
     // storeMovieTheater: async (req, res) => {
     //     try {
-           
-    //         const { Movie_theater_name, email_id, phone_number, Executive } = req.body;
-    //         // if (!Movie_theater_name || !email_id || !phone_number || !Executive) {
-    //         //     req.flash('error', 'All fields are required');
-    //         //     return res.redirect('/admin/movieTheater');
-    //         // }
+
     //         const existingUser = await MovieTheater.findOne({ email_id });
     //         if (existingUser) {
     //             req.flash('error', 'Movie theater admin with this email already exists');

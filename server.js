@@ -151,6 +151,7 @@ hbs.registerHelper("convertPrice", function (value) {
 
 const moment = require('moment');
 const { aadhaarVerification } = require("./middleware/aadhaarVerification.js");
+const beatTheBoxRouter = require("./routes/beatTheBoxRouter.js");
 hbs.registerHelper('formatDate', function (date, format) {
   if (!date) return 'N/A';
   return moment(date).format(format);
@@ -174,6 +175,8 @@ app.use('/api', UserRoutes);
 app.use('/api/movie', MovieRoutes);
 
 app.use('/settings', docsRoutes);
+
+app.use("/theater", beatTheBoxRouter);
 
 // //payment routes
 // app.use('/api', PaymentRoutes)
