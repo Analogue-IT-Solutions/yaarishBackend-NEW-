@@ -110,14 +110,14 @@
             <form action="/admin/store-service/{{category._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
                     <label for="">Sub Service</label>
-                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="Title" required
+                    <input type="text" class="form-control" name="name" id="sub-service" placeholder="sub-service name" required
                         maxlength="40">
                     <div id="sub-error-message" style="color: red; font-size: 12px; display: none;">
                         Name should contain at least 3 characters
                     </div>
                 </div>
                 <div class="modal-body">
-                    <label for="service Icon">Icon</label><br>
+                    <label for="service Icon">Image</label><br>
                     <input type="file" class="form-control" name="servicePicture" required id="icon_path"
                         accept=".jpg,.jpeg,.png"><br>
                     <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
