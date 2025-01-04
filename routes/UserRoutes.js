@@ -120,6 +120,7 @@ router.get('/get-address/:addressId', auth, AddressController.getAddress);
 router.get('/get-All-address', AddressController.getAllAddresses);
 // router.patch('/update/:addressId',auth, AddressController.updateAddress)/;
 router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
+router.put('/update-status',auth, AddressController.defaultAddress);
 
 //wishlist
 router.post('/wishlist-add', auth, WishlistController.addServiceToWishlist);
