@@ -49,6 +49,7 @@ module.exports = {
             // const formattedTime = `${hour.toString().padStart(2, '0')}:${minuteValue.toString().padStart(2, '0')}`;
             // const newTime = new Time({ time: formattedTime });
             // await newTime.save();
+            
             const newTime = await Time.create({ time });
             req.flash("success", "Time slot created successfully");
             return res.redirect('/admin/time');

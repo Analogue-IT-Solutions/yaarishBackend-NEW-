@@ -891,9 +891,7 @@ module.exports = {
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
-			}
-	
-			// Only check onboarding steps if switching from 'user' to 'service_provider'
+			} 
 			if (
 				user.role === "user" &&
 				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
