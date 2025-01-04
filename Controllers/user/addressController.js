@@ -33,7 +33,7 @@ module.exports = {
       }
 
       return res.status(201).json({
-        message: 'Address added successfully',
+        message: 'Address added suessfully',
         address: {
           id: createdAddress._id,
           address: createdAddress.address || "",
@@ -47,6 +47,30 @@ module.exports = {
         message: 'Error adding address',
         error: error.message
       });
+    }
+  },
+
+  defaultAddress: async (req, res) => {
+    try {
+      const { addressId } = req.body;
+      const token = req.headers.authorization?.split(' ')[1];
+      if (!token) return res.status(401).json({ status: false });
+  
+      const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      const userId = decoded.id;
+  
+      await Address.updateMany({ userId }, { $set: { Default: false } });
+  
+      const updatedAddress = await Address.findOneAndUpdate(
+        { _id: addressId, userId },
+        { $set: { Default: true } },
+        { new: true }
+      );
+      if (!updatedAddress) return res.status(404).json({ status: false });
+  
+      return res.status(200).json({ message: 'Default address updatedAddress', status: true });
+    } catch (error) {
+      return res.status(500).json({ status: false });
     }
   },
 
