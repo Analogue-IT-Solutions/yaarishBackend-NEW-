@@ -177,7 +177,7 @@ module.exports = {
 
 			const category = await Category.findById(categoryId);
 			const subcategories = await SubCategory.find({ category: categoryId });
-			const allCategories = await Category.find();
+			const allCategories = await Category.find().sort({ createdAt:-1 });;
 
 			if (!category) {
 				req.flash("error", "Category not found");
