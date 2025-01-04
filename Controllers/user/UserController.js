@@ -282,6 +282,12 @@ module.exports = {
 				return res.status(400).json({ errors });
 			}
 			const userExists = await User.findOne({ phone });
+			if (!userExists) {
+				return res.status(404).json({ message: "User not found" });
+			}
+			if (userExists.status === "Inactive") {
+				return res.status(403).json({ message: "User account is inactive" });
+			}
 			let address;
 			const addressExists = await Address.findOne({ userId: userExists._id });
 	
