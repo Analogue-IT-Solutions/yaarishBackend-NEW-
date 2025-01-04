@@ -3,6 +3,7 @@ const saltRounds = 10;
 const dotenv = require("dotenv").config();
 const axios = require('axios');
 const Country = require('../../Models/Country');
+const Address = require('../../Models/address.js');
 const { generateToken, isAuthenticated, isAdmin, isUnAuthenticated, validPhoneNumber, isValidPassword, validEmail } = require('../../middleware/authMiddleware');
 const Settings = require('../../Models/settings.js');
 const sendEmailOTP = require('../../middleware/emailandotpMiddleware.js');
@@ -281,6 +282,19 @@ module.exports = {
 				return res.status(400).json({ errors });
 			}
 			const userExists = await User.findOne({ phone });
+			let address;
+			const addressExists = await Address.findOne({ userId: userExists._id });
+	
+			if (addressExists) {
+				addressExists.status = false;
+				address = await addressExists.save();
+			} else {
+				address = new Address({
+					userId: userExists._id,
+					status: true,
+				});
+				await address.save();
+			}
 
 			if (!userExists) {
 				return res.status(404).json({ message: "User not found" });
@@ -317,6 +331,7 @@ module.exports = {
 					userName: userExists.name,
 					userId: userExists._id,
 					fcm_token: userExists.fcm_token,
+					address: address.status
 				});
 			} else {
 				const otp = await sendOTP(phone);
@@ -329,6 +344,7 @@ module.exports = {
 					userName: userExists.name,
 					userId: userExists._id,
 					fcm_token: userExists.fcm_token,
+					address: address.status
 				});
 			}
 		} catch (error) {
