@@ -52,23 +52,23 @@ module.exports = {
 
   defaultAddress: async (req, res) => {
     try {
-      const { addressId } = req.body;
+      const { addressId } = req.params;
       const token = req.headers.authorization?.split(' ')[1];
       if (!token) return res.status(401).json({ status: false });
-
+  
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const userId = decoded.id;
-
+  
       await Address.updateMany({ userId }, { $set: { status: false } });
-
+  
       const updatedAddress = await Address.findOneAndUpdate(
         { _id: addressId, userId },
         { $set: { status: true } },
         { new: true }
       );
-
-      if (!updatedAddress) return res.status(404).json({ status: status });
-
+  
+      if (!updatedAddress) return res.status(404).json({ status: false });
+  
       return res.status(200).json({
         message: 'Default address updated successfully.',
         status: true,
@@ -77,7 +77,8 @@ module.exports = {
       console.error('Error:', error);
       return res.status(500).json({ status: false });
     }
-  },
+  }
+  ,
 
   select_location: async (req, res) => {
     try {
