@@ -4,7 +4,7 @@ module.exports = {
 
 
     time: async (req, res) => {
-        const alltime = await Time.find().sort({ createdAt: -1 });
+        const alltime = await Time.find().sort({ time: 1 });
         //console.log("All countries:", allCountries);
         return res.render('alltime', {
             alltime: alltime,
