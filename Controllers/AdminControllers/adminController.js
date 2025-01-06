@@ -437,7 +437,7 @@ module.exports = {
                     select: 'address latitude longitude',
                 })
                 .populate('referralCode');
-            // console.log(user)
+            // console.log(user.address)
             const bookings = await Booking.find({ userId: userId }).populate('serviceProviderId').populate('date').populate('time').populate('categoryId')
 
             // console.log(user);
