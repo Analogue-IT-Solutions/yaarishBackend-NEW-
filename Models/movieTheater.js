@@ -1,7 +1,6 @@
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
 
-
 const movieTheaterSchema = new mongoose.Schema({
     movieTheaterOwnerName: { type: String, required: false },
     movieTheaterName: { type: String, required: false },

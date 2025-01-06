@@ -71,7 +71,7 @@ module.exports = {
   
       return res.status(200).json({
         message: 'Default address updated successfully.',
-        status: true,
+        // status: true,
       });
     } catch (error) {
       console.error('Error:', error);
@@ -145,12 +145,7 @@ module.exports = {
         error: error.message,
       });
     }
-  }
-
-
-  ,
-
-
+  },
 
   getAddress: async (req, res) => {
     const { addressId } = req.params;
