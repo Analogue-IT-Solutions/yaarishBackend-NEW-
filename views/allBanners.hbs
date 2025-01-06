@@ -99,9 +99,11 @@
             <form action="/admin/add-banner" method="post" enctype="multipart/form-data" id="addBannerForm">
                 <div class="modal-body">
                     <label for="bannerPicture">Banner</label>
-                    <input type="file" class="form-control" name="bannerPicture" placeholder="Upload new banner image"
-                        accept=".jpg, .img, .jpeg, .png">
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small>
+                    <input type="file" class="form-control" name="bannerPicture" id="bannerPicture"
+                        placeholder="Upload new banner image" accept=".jpg, .jpeg, .png">
+                    <small id="charCount">Recommended dimensions: 512x512 px, etc.</small>
+                    <small id="error-message" style="color: red; display: none;">Invalid file type or dimensions. Please
+                        upload a valid image.</small>
                 </div>
                 <div class="modal-footer">
                     <button type="submit" class="btn btn-success" id="addButton">Add</button>
@@ -188,6 +190,47 @@
 
         // Disable the button to prevent multiple clicks
         button.disabled = true;
+    });
+</script>
+
+
+<script>
+    document.getElementById('bannerPicture').addEventListener('change', function (event) {
+        const file = event.target.files[0];
+        const errorMessage = document.getElementById('error-message');
+        const validImageTypes = ['image/jpeg', 'image/png'];
+
+        // Check if the file is an image
+        if (file && !validImageTypes.includes(file.type)) {
+            errorMessage.textContent = 'Please upload a JPEG or PNG image.';
+            errorMessage.style.display = 'block';
+            event.target.value = '';  // Clear the file input
+            return;
+        }
+
+        // Check the file dimensions
+        const img = new Image();
+        img.onload = function () {
+            if (img.width !== 512 || img.height !== 512) {
+                errorMessage.textContent = 'Image dimensions should be 512x512 px.';
+                errorMessage.style.display = 'block';
+                event.target.value = '';  // Clear the file input
+            } else {
+                errorMessage.style.display = 'none';
+            }
+        };
+        img.onerror = function () {
+            errorMessage.textContent = 'Invalid image file.';
+            errorMessage.style.display = 'block';
+            event.target.value = '';  // Clear the file input
+        };
+
+        // Read the image to check the dimensions
+        const reader = new FileReader();
+        reader.onload = function (e) {
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
     });
 </script>
 
