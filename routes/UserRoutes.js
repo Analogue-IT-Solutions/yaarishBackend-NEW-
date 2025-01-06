@@ -124,6 +124,8 @@ router.get('/update-status/:addressId',auth, AddressController.defaultAddress);
 
 //wishlist
 router.post('/wishlist-add', auth, WishlistController.addServiceToWishlist);
+router.post('/payment/failure',auth, WishlistController.handlePaymentFailure);
+router.delete('/delete-wishlist/:wishlistId',auth, WishlistController.deleteWishList);
 router.post('/checkout', auth, WishlistController.checkoutWishlist);
 router.post('/payment/initiate/wishlist', auth, WishlistController.initiatePayment);
 router.post('/payment/success/wishlist', WishlistController.handlePaymentSuccess);

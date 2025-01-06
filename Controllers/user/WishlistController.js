@@ -155,10 +155,42 @@ module.exports = {
     
             return res.status(500).json({ message: 'Error creating wishlist', error });
         }
-    }
-    
-    ,
+    },
 
+
+
+    deleteWishList: async (req, res) => {
+        try {
+            // Check for authorization header
+            const authHeader = req.headers.authorization;
+            if (!authHeader) {
+                return res.status(401).json({ message: 'Authorization token is missing' });
+            }
+    
+            const token = authHeader.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    
+            const userId = decoded.id;
+            const { wishlistId } = req.params;
+    
+            // Validate wishlistId
+            if (!wishlistId || !mongoose.Types.ObjectId.isValid(wishlistId)) {
+                return res.status(400).json({ message: 'Invalid wishlist ID' });
+            }
+    
+            // Find and delete the wishlist
+            const wishlist = await Wishlist.findByIdAndDelete({ _id: wishlistId, userId }); // Ensure user ownership
+            if (wishlist) {
+                return res.status(200).json({ message: 'Wishlist deleted successfully' });
+            } else {
+                return res.status(404).json({ message: 'Wishlist not found' });
+            }
+        } catch (error) {
+            console.error('Error deleting wishlist:', error);
+            return res.status(500).json({ message: 'Error deleting wishlist' });
+        }
+    }
+    ,
 
     checkoutWishlist: async (req, res) => {
         try {

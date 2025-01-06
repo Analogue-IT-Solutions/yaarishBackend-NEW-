@@ -210,8 +210,8 @@ module.exports = {
   },
 
   deleteAddress: async (req, res) => {
-    const { addressId } = req.params;
     try {
+      const { addressId } = req.params;
       const deletedAddress = await Address.findByIdAndDelete(addressId);
       if (deletedAddress) {
         return res.status(200).json({ message: 'Address deleted successfully' });
