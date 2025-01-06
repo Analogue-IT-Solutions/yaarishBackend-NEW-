@@ -421,7 +421,6 @@ module.exports = {
 
     getWishlist: async (req, res) => {
         try {
-            // Extract and verify the token from authorization header
             const authHeader = req.headers.authorization;
             if (!authHeader || !authHeader.startsWith('Bearer ')) {
                 return res.status(401).json({
@@ -429,12 +428,9 @@ module.exports = {
                     message: "Authorization header missing or malformed."
                 });
             }
-    
             const token = authHeader.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET);
             const userId = decoded.id;
-    
-            // Fetch wishlist for the user
             const wishlists = await Wishlist.find({ userId })
                 .populate('serviceId', 'name icon_path')
                 .populate('categoryId', 'name icon')
@@ -447,15 +443,12 @@ module.exports = {
                     message: "No wishlist found for the user."
                 });
             }
-    
             const formattedWishlists = wishlists.map(wishlist => {
                 const transformedWishlist = wishlist.toObject();
-    
                 if (transformedWishlist.categoryId?.icon) {
                     transformedWishlist.categoryId.iconPath = transformedWishlist.categoryId.icon;
                     delete transformedWishlist.categoryId.icon;
                 }
-
                 if (transformedWishlist.date?.date) {
                     const originalDate = new Date(transformedWishlist.date.date);
                     transformedWishlist.date.date = originalDate.toISOString().split('T')[0];
@@ -463,13 +456,11 @@ module.exports = {
     
                 return transformedWishlist;
             });
-    
             return res.status(200).json({
                 success: true,
                 message: "Wishlist fetched successfully.",
                 data: formattedWishlists
             });
-    
         } catch (error) {
             console.error("Error fetching wishlist:", error);
             return res.status(500).json({
@@ -479,6 +470,7 @@ module.exports = {
             });
         }
     }
+    
     
 
 

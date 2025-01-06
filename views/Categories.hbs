@@ -131,9 +131,12 @@
                 </div>
                 <div class="modal-body">
                     <label for="drivingLicense">Driving License Proof</label><br>
-                    <input type="checkbox" class="status" name="drivingLicense" data-on-text="on" data-off-text="off"
-                        data-on-color="green" data-off-color="red">
+                    <input type="checkbox" class="status" id="drivingLicense" name="drivingLicense" data-on-text="on"
+                        data-off-text="off" data-on-color="green" data-off-color="red">
+                    <span id="statusText" style="margin-left: 10px;">Off</span>
                 </div>
+
+
                 <div class="modal-body">
                     <label for="status">Status</label>
                     <select name="Status" id="categoryStatus" class="form-control">
@@ -189,7 +192,27 @@
     }
 </script>
 
+<script>
+    const drivingLicenseCheckbox = document.getElementById('drivingLicense');
+    const statusText = document.getElementById('statusText');
 
+    drivingLicenseCheckbox.addEventListener('change', function () {
+        statusText.textContent = this.checked ? 'On' : 'Off';
+    });
+
+    // Ensure the correct value is submitted when the form is submitted
+    const form = document.querySelector('form'); // Assuming the form tag wraps your inputs
+    form.addEventListener('submit', function () {
+        // If checkbox is unchecked, we need to ensure that the drivingLicense value is set to false
+        if (!drivingLicenseCheckbox.checked) {
+            const hiddenInput = document.createElement('input');
+            hiddenInput.setAttribute('type', 'hidden');
+            hiddenInput.setAttribute('name', 'drivingLicense');
+            hiddenInput.setAttribute('value', 'false');
+            form.appendChild(hiddenInput);
+        }
+    });
+</script>
 
 </body>
 <script>

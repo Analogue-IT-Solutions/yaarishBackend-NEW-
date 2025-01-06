@@ -79,7 +79,7 @@ module.exports = {
 		try {
 			// console.log(req.body)
 			const categoryId = req.params.id;
-			const { name, Status } = req.body;
+			const { name, Status, drivingLicense } = req.body;
 			const categoryIcon = req.files ? req.files.categoryPicture : null;
 	
 			if (!categoryId) {
@@ -100,6 +100,10 @@ module.exports = {
 	
 			if (Status) {
 				category.status = Status || category.status;
+			}
+
+			if (req.body.drivingLicense !== undefined) {
+				category.drivingLicense = req.body.drivingLicense === "on";
 			}
 	
 			if (categoryIcon) {
