@@ -32,14 +32,7 @@ module.exports = {
         try {
             const { title, message, image, role } = req.body;
     
-            
-            // if (!title || !message) {
-            //     return res.status(400).json({ message: 'Title and Message are required' });
-            // }
-    
             let imageUrl = null;
-    
-           
             if (image) {
                 const uploadedImageUrl = await uploadFile(image, 'test-bucket-jonnas', 'notifications');
                 if (!uploadedImageUrl) {
@@ -47,23 +40,17 @@ module.exports = {
                 }
                 imageUrl = uploadedImageUrl;
             }
-            
-            
             const users = await User.find({ role, fcm_token: { $ne: [] } });
-            for (let i = 0; i < users.length; i++) {
-                const user = users[i];
-                const fcmTokens = user.fcm_token;
+            const uniqueFcmTokens = new Set();
+            users.forEach(user => {
+                user.fcm_token.forEach(token => uniqueFcmTokens.add(token));
+            });
+            for (const fcmToken of uniqueFcmTokens) {
+                if (!fcmToken) continue;
     
-                for (let j = 0; j < fcmTokens.length; j++) {
-                    const fcmToken = fcmTokens[j];
+                const additionalData = { type: 'admin' };
     
-                    if (!fcmToken) {
-                        continue;
-                    }
-    
-                    const additionalData = { type: 'admin' };
-    
-                    
+                try {
                     await sendWelcomeNotification(
                         fcmToken,
                         title,
@@ -71,15 +58,23 @@ module.exports = {
                         imageUrl,
                         additionalData
                     );
+                    console.log(`Notification sent successfully to token: ${fcmToken}`);
+                } catch (error) {
+                    console.error(`Error sending notification to token ${fcmToken}:`, error);
+                    if (error.errorInfo && error.errorInfo.code === 'messaging/registration-token-not-registered') {
+                        await User.updateOne(
+                            { fcm_token: fcmToken },
+                            { $pull: { fcm_token: fcmToken } }
+                        );
+                        console.log(`Invalid token removed: ${fcmToken}`);
+                    }
                 }
             }
-    
-            
             const newNotification = new Notification({
-                Title: title, 
-                Text: message, 
-                image: imageUrl, 
-                additionalData: { type: 'role' } 
+                Title: title,
+                Text: message,
+                image: imageUrl,
+                additionalData: { type: 'role' }
             });
     
             await newNotification.save();
@@ -92,5 +87,6 @@ module.exports = {
             res.redirect('/admin/notifications');
         }
     }
+    
 
 };
