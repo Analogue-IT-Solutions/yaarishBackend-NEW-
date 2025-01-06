@@ -146,8 +146,8 @@
         </div>
 
         <div class="modal-footer">
-                    <button type="submit" class="btn btn-success" id="addButton">Add Admin</button>
-                </div>
+          <button type="submit" class="btn btn-success" id="addButton">Add Admin</button>
+        </div>
 
       </form>
     </div>
@@ -155,11 +155,11 @@
 </div>
 
 <script>
-  
+
   function changeButtonState() {
     var submitButton = document.getElementById('submitButton');
-    submitButton.textContent = 'Adding...';  
-    submitButton.disabled = true;  
+    submitButton.textContent = 'Adding...';
+    submitButton.disabled = true;
   }
 </script>
 
@@ -300,26 +300,26 @@
 </script>
 
 <script>
-function togglePasswordVisibility(inputId, button) {
-  const input = document.getElementById(inputId);
-  const type = input.type === 'password' ? 'text' : 'password';
-  input.type = type;
-  button.querySelector('i').classList.toggle('fa-eye-slash');
-}
+  function validatePasswords() {
+    var password = document.getElementById('password').value;
+    var confirmPassword = document.getElementById('confirmPassword').value;
+    var errorElement = document.getElementById('passwordError');
 
-function validatePasswordMatch() {
-    // Example validation logic
-    let password = document.getElementById("password").value;
-    let confirmPassword = document.getElementById("confirmPassword").value; 
-    if (password === confirmPassword) {     
-        console.log("Passwords match");
+    if (password !== confirmPassword) {
+      errorElement.style.display = 'block';
+      return false;
     } else {
-        console.log("Passwords do not match");
+      errorElement.style.display = 'none';
+      return true;
     }
-}
-
-
+  }
+  document.querySelector('form').addEventListener('submit', function (event) {
+    if (!validatePasswords()) {
+      event.preventDefault();
+    }
+  });
 </script>
+
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
 
