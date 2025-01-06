@@ -7,6 +7,7 @@ module.exports = {
     login: async (req, res) => {
         try {
             const { email, password } = req.body;
+            console.log(email, password);
             if (!email || !password) {
                 return res.status(400).json({ message: "Invalid email and password" });
             }
@@ -14,9 +15,9 @@ module.exports = {
             if (!theaterExists) {
                 return res.status(400).json({ message: "Invalid theater details" });
             }
-            const isPassordMatched = await theaterExists.matchPassword(password)
+            const isPassordMatched = await theaterExists.matchPassword(password);
             if (!isPassordMatched) {
-                return res.status(401).json({ message: "Password is wrong" });
+                return res.status(400).json({ message: "Password is wrong" });
             }
             req.session.theater = theaterExists;
             return res.status(200).json({ message: "Login successful", token: generateToken(theaterExists._id) });
