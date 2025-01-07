@@ -105,11 +105,15 @@ module.exports = {
       }));
 
       const savedAddresses = await Address.insertMany(formattedAddresses);
-      await User.findByIdAndUpdate(serviceProviderId, { selectLocation: true }, { new: true });
-
+      const updatedUser = await User.findByIdAndUpdate(
+        serviceProviderId,
+        { screen_status: 'Proof_verification' },
+        { new: true }
+      );
       return res.status(201).json({
         message: 'Addresses added successfully',
-        addresses: savedAddresses
+        addresses: savedAddresses,
+        screen_status: updatedUser.screen_status,
       });
     } catch (error) {
       return res.status(500).json({

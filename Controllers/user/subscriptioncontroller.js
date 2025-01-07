@@ -181,13 +181,7 @@ module.exports = {
 			console.error(error);
 			res.status(500).json({ message: "Internal server error" });
 		}
-	}
-	
-	
-	
-	
-
-	,
+	},
 
 	initiatePayment: async (req, res) => {
 		try {
@@ -325,24 +319,23 @@ module.exports = {
 
 			const amount = subscription.price;
 
-			const paymentAmount = 100; // You would get the actual amount from the subscription service
-			const paymentSuccess = true; // Assuming the payment was successful
+			const paymentAmount = 100; 
+			const paymentSuccess = true; 
 
 			if (paymentSuccess) {
-				// Credit the referrer's wallet (if referral exists)
 				if (referrer) {
-					referrer.wallet += paymentAmount; // Credit the referrer's wallet
+					referrer.wallet += paymentAmount; 
 					referrer.walletTransactions.push({
 						amount: paymentAmount,
 						type: "credit",
 						description: `Referral bonus for referral code ${userdata.referralCode}`,
 						date: Date.now()
 					});
-					await referrer.save(); // Save referrer data
+					await referrer.save(); 
 				}
 
-				// Debit the service provider's wallet (the user making the payment)
-				userdata.wallet -= paymentAmount; // Debit the user's wallet for payment
+				
+				userdata.wallet -= paymentAmount; 
 				userdata.walletTransactions.push({
 					amount: paymentAmount,
 					type: "debit",
@@ -353,7 +346,6 @@ module.exports = {
 			}
 			const txnId = `Txn${new Date().getTime()}`;
 
-			// Create an order in the database
 			const newOrder = await Order.create({
 				userId,
 				subscriptionId,

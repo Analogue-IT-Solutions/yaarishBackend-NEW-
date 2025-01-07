@@ -106,15 +106,16 @@ module.exports = {
 			updatedUser.driving_license = driving_license;
 			updatedUser.passport = passport;
 
-			updatedUser.selectServices = true;
+			updatedUser.screen_status = "Location";
 
 			await updatedUser.save();
 
 
 			return res.status(200).json({
 				message: "Services updated successfully",
-				user: updatedUser,
+				// user: updatedUser,
 				services: categories,
+				screen_status:updatedUser.screen_status,
 				adhar_card,
 				driving_license,
 				passport

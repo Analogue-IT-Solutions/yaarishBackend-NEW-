@@ -53,6 +53,12 @@ const UserSchema = new mongoose.Schema({
     selectSubscription: { type: Boolean },
     proofVerification: { type: Boolean },
     is_address: { type: Boolean, required: false, default: false }, // if the value is true re-direct to address screen, if value is false re-direct to dashboard
+    screen_status: {
+        type: String,
+        default: "Select_services",
+        required: false
+
+    },
     services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }],
     fcm_token: { type: [String], default: [] },
 }, {
