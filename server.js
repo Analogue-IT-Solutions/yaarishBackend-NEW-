@@ -17,7 +17,7 @@ const docsRoutes = require('./routes/adminRoutes/docsRoutes.js');
 const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter.js");
 const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 
-const schedulers = require('./Controllers/schedulers.js');
+const {initScheduledJobs, intiScheduledOtp} = require('./Controllers/schedulers.js');
 
 const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
 const { aadhaarSendingOTP, aadhaarVerifyingOTP } = require("./middleware/aadhaarVerification.js");
@@ -25,6 +25,8 @@ const { verifyDrivingLicense } = require("./middleware/drivingLicense.js");
 const { passportVerification } = require("./middleware/passportVerification.js");
 
 connectDatabase();
+initScheduledJobs();
+intiScheduledOtp();
 // passportVerification("");
 // aadhaarSendingOTP("650490788146");
 // aadhaarVerifyingOTP("TS-BMI-526501", 354207);

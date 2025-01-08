@@ -1,34 +1,51 @@
 const mongoose = require('mongoose');
-const cron = require('node-cron');
+const CronJob = require('node-cron');
 const Notification = require('../Models/NotificationModel');
+const User = require('../Models/userModel');
 
 
 
-const deleteOldNotifications = async () => {
-    try {
-        const cutoffTime = new Date(Date.now() - 5000);
-        const notifications = await Notification.find({ date: { $lt: cutoffTime } });
-
-        if (notifications.length === 0) {
-            console.log('No notifications older than 5 seconds.');
-            return;
-        }
-
-        for (let i = 0; i < notifications.length; i++) {
-            const notification = notifications[i];
-            await Notification.findByIdAndDelete(notification._id);
-        }
-
-        console.log(`Deleted ${notifications.length} notifications older than 5 seconds.`);
-    } catch (error) {
-        console.error('Error deleting old notifications:', error);
-    }
+exports.initScheduledJobs = () => {
+    const scheduledJobFunction = CronJob.schedule("0 0 1 * *", () => {
+        deleteNotification();
+    });
+    scheduledJobFunction.start();
 };
     
-    // // Call the function every 5 seconds
-    // setInterval(deleteOldNotifications, 5000);
+async function deleteNotification() {
+    try {
+        const now = new Date();
+        await Notification.deleteMany({ createdAt: { $lt: now } });
+        console.log('Old notifications deleted successfully');
+    } catch (error) {
+        console.error('Error deleting notifications:', error);
+    }
+}
 
-// cron.schedule('*/5 * * * * *', () => {
-//     console.log('Running scheduled task...');
-//     deleteOldNotifications();
-// });
+exports.intiScheduledOtp = () => {
+    const scheduledJobFunction = CronJob.schedule("*/1 * * * * *",() => {
+        deleteUserIfNotVerified();
+    });
+};
+
+async function deleteUserIfNotVerified() {
+    try {
+        const now = new Date();
+        const usersToDelete = await User.find({
+            otp_expiry: { $lt: now },
+            otp_status: { $ne: 'verified' }
+        });
+        if (usersToDelete.length > 0) {
+            await User.deleteMany({
+                otp_expiry: { $lt: now },
+                otp_status: { $ne: 'verified' }
+            });
+
+            console.log('Users without verification are deleted successfully.');
+        } else {
+            console.log('No unverified users to delete.');
+        }
+    } catch (error) {
+        console.error('Error deleting users:', error);
+    }
+}

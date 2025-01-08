@@ -290,7 +290,7 @@ module.exports = {
 			}
 			let address;
 			const addressExists = await Address.findOne({ userId: userExists._id });
-	
+
 			if (addressExists) {
 				addressExists.status = false;
 				address = await addressExists.save();
@@ -563,13 +563,19 @@ module.exports = {
 				return res.status(404).json({ error: 'User not found' });
 			}
 
-			const otp = user.otp;
+			const { otp, otp_expiry } = user;
+
 			if (!otp) {
 				return res.status(400).json({ error: 'OTP not found' });
 			}
+			if (Date.now() > new Date(otp_expiry).getTime()) {
+				return res.status(400).json({ error: 'OTP has expired' });
+			}
+
 			if (otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
+
 
 			const { fcm_token } = req.body;
 			if (fcm_token && Array.isArray(fcm_token)) {
@@ -585,14 +591,14 @@ module.exports = {
 			}
 
 			user.otp_status = 'Verified';
-			user.screen_status= "Services"
+			user.screen_status = "Services"
 			await user.save();
 
 			return res.status(200).json({
 				message: "OTP Verified Successfully" + (user.role === 'service_provider' ? " and Service Provider Authenticated" : ""),
 				userName: user.name,
 				sp_authenticated: user.sp_authenticated
-				
+
 			});
 
 		} catch (error) {
@@ -886,14 +892,14 @@ module.exports = {
 			if (!token) {
 				return res.status(401).json({ message: "Authorization token is required" });
 			}
-	
+
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
+
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
-			} 
+			}
 			if (
 				user.role === "user" &&
 				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
@@ -902,26 +908,26 @@ module.exports = {
 					message: "Complete all onboarding steps before switching roles",
 				});
 			}
-	
+
 			const { confirmSwitch } = req.body;
 			if (confirmSwitch === undefined) {
 				return res.status(400).json({
 					message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
 				});
 			}
-	
+
 			if (!confirmSwitch) {
 				return res.status(200).json({
 					message: "Role switch canceled by user.",
 					role: user.role,
 				});
 			}
-	
+
 			// Switch roles only if user is switching to service provider
 			const updatedRole = user.role === "user" ? "service_provider" : "user";
 			user.role = updatedRole;
 			await user.save();
-	
+
 			res.status(200).json({
 				message: `Role successfully updated to ${updatedRole}`,
 				role: updatedRole,

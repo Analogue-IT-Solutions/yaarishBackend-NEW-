@@ -19,7 +19,7 @@ const notificationSchema = new mongoose.Schema({
    
  additionalData: { type: Object, required: false }
 }, {
-    timestamps: true
+    timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
 });
 
 const Notification = mongoose.model('Notification', notificationSchema);

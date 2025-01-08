@@ -29,6 +29,11 @@ const orderSchema = new mongoose.Schema({
         type: Object,
         default: {},
     },
+    expiryDate: {
+        type: Number,
+        required: false,
+        default: "......"
+    },
     createdAt: {
         type: Date,
         default: Date.now,

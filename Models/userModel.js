@@ -13,6 +13,29 @@ const UserSchema = new mongoose.Schema({
     role: { type: String, required: true, enum: ["admin", "user", "service_provider"], default: 'user' },
     activeRole: { type: String, enum: ["user", "service_provider"], default: 'user' },
     country_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Country', required: false },
+    photo: { type: String, required: false },
+    status: { type: String, required: false, default: 'Active' },
+    otp: { type: String },
+    otp_status: { type: String, required: false },
+    otp_expiry: {
+        type: Date, 
+        required: false,
+        default: () => new Date(Date.now() + 10 * 60 * 1000), 
+    },
+    fcm_token: { type: [String], default: [] },
+
+    //auth verification
+    passport_status: { type: Boolean, default: false },
+    aadhar_status: { type: Boolean, default: false },
+    driving_license_status: { type: Boolean, default: false },
+    aadhar_no: { type: String, required: false, default: "" },
+    aadhaarData: { type: Object, required: false, default: {} },
+    passport_no: { type: String, required: false, default: "" },
+    passportDetails: { type: String, required: false, default: "" },
+    drivers_license_no: { type: String, required: false, default: "" },
+    decryptLink: { type: String, required: false },
+
+    //wallet
     wallet: { type: Number, required: true, default: 0 },
     walletTransactions: [
         {
@@ -22,45 +45,40 @@ const UserSchema = new mongoose.Schema({
             date: { type: Date, default: Date.now },
         },
     ],
+
+
+    //refferal
     referralCode: { type: String, unique: true, required: false },
     referredBy: { type: String },
     referralUsed: { type: Boolean, default: false },
+
+    //address
     address: { type: mongoose.Schema.Types.ObjectId, ref: 'Address', required: false },
-    passport_status: { type: Boolean, default: false },
-    aadhar_status: { type: Boolean, default: false },
-    driving_license_status: { type: Boolean, default: false },
-    photo: { type: String, required: false },
-    status: { type: String, required: false, default: 'Active' },
-    otp: { type: String },
-    otp_status: { type: String, required: false },
     lat: { type: String, required: false },
     long: { type: String, required: false },
-    aadhar_no: { type: String, required: false, default: "" },
-    aadhaarData: { type: Object, required: false, default: {} },
-    passport_no: { type: String, required: false, default: "" },
-    passportDetails: { type: String, required: false, default: "" },
+    is_address: { type: Boolean, required: false, default: false }, // if the value is true re-direct to address screen, if value is false re-direct to dashboard
+
+    //user services
     categories: [{ type: String }],
-    pin_codes: [{ type: String, required: false }],
-    drivers_license_no: { type: String, required: false, default: "" },
+    services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }],
+
     subscription_end: { type: Date, required: false },
     suvscription_status: { type: String, default: false },
     sp_authenticated: { type: Boolean, default: false },
     can_access: { type: Boolean, default: false },
     requiredVerification: { type: String, default: false }, //aadhaar, passport, driving
-    decryptLink: { type: String, required: false },
     // selectServices: { type: Boolean },
     // selectLocation: { type: Boolean },
     // selectSubscription: { type: Boolean },
     // proofVerification: { type: Boolean },
-    is_address: { type: Boolean, required: false, default: false }, // if the value is true re-direct to address screen, if value is false re-direct to dashboard
+
+    //Verification screen status for verification screens for service provider after vderify otp screen
     screen_status: {
         type: String,
         default: "Select_services",
         required: false
 
     },
-    services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }],
-    fcm_token: { type: [String], default: [] },
 }, {
     timestamps: true
 });
@@ -81,14 +99,14 @@ UserSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
 
-UserSchema.methods.toggleRole = async function () {
-    if (this.role === "admin") {
-        throw new Error("Admin role cannot be toggled.");
-    }
-    this.role = this.role === "user" ? "service_provider" : "user";
-    await this.save();
-    return this.role;
-};
+// UserSchema.methods.toggleRole = async function () {
+//     if (this.role === "admin") {
+//         throw new Error("Admin role cannot be toggled.");
+//     }
+//     this.role = this.role === "user" ? "service_provider" : "user";
+//     await this.save();
+//     return this.role;
+// };
 
 
 UserSchema.pre("save", function (next) {
@@ -97,6 +115,12 @@ UserSchema.pre("save", function (next) {
     }
     next();
 });
+
+UserSchema.methods.generateOtp = function () {
+    const otp = Math.floor(100000 + Math.random() * 900000).toString(); // Generate a 6-digit OTP
+    this.otp = otp;
+    this.otp_expiry = Date.now() + 10 * 60 * 1000; 
+  };
 
 const User = mongoose.model("User", UserSchema);
 module.exports = User;

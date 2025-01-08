@@ -13,6 +13,7 @@ const SubscriptionSchema = new Schema({
         type: Number,
         required: true
     },
+    
     discount: {
         type: String,
         required: true
