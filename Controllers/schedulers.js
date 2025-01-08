@@ -22,10 +22,12 @@ async function deleteNotification() {
     }
 }
 
-exports.intiScheduledOtp = () => {
-    const scheduledJobFunction = CronJob.schedule("*/1 * * * * *",() => {
+exports. initScheduledOtp = () => {
+    const scheduledJobFunction = CronJob.schedule("*/10 * * * *", () => {
         deleteUserIfNotVerified();
     });
+    
+    scheduledJobFunction.start(); 
 };
 
 async function deleteUserIfNotVerified() {
@@ -43,7 +45,7 @@ async function deleteUserIfNotVerified() {
 
             console.log('Users without verification are deleted successfully.');
         } else {
-            console.log('No unverified users to delete.');
+            // console.log('No unverified users to delete.');
         }
     } catch (error) {
         console.error('Error deleting users:', error);
