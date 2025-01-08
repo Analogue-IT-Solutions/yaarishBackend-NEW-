@@ -1,5 +1,6 @@
 const session = require("express-session");
 const User = require("../Models/userModel");
+const Subscriber = require('../Models/subscriber');
 const jwt = require("jsonwebtoken");
 
 
@@ -17,9 +18,21 @@ exports.validPassword = function (password) {
     return { isValid: true };
 };
 
-// exports.isSubscriber = async (req, res, next) => {
-//     if (!req,session.is)
-// }
+exports.isSubscriberActive = async (req, res, next) => {
+    try {
+        const subscriber = await Subscriber.findOne({ user: req.user._id });
+        if (!subscriber) {
+            return res.status(404).json({ message: 'Subscriber not found' });
+        }
+        if (subscriber.status !== 'Active') {
+            return res.status(403).json({ message: 'Access denied. Subscription is not active' });
+        }
+        next();
+    } catch (err) {
+        console.error(err);
+        return res.status(500).json({ message: 'Internal server error' });
+    }
+};
 
 
 exports.bindUserWithRequest = () => {

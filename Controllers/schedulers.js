@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const CronJob = require('node-cron');
 const Notification = require('../Models/NotificationModel');
 const User = require('../Models/userModel');
+const Subscribers = require('../Models/subscriber');
 
 
 
@@ -51,3 +52,29 @@ async function deleteUserIfNotVerified() {
         console.error('Error deleting users:', error);
     }
 }
+
+exports.initScheduledSubscriptionUsers = () => {
+    const scheduledJobFunction = CronJob.schedule("*/10 * * * *", () => {
+        inactiveIfExpired();
+
+    });
+
+   
+}
+
+async function inactiveIfExpired() {
+    try {
+        const now = new Date();
+        const updateResult = await Subscribers.updateMany(
+            { status: 'Active', subscription_end: { $lt: now } },
+            { $set: { status: 'Inactive' } }
+        );
+        console.log(`${updateResult.modifiedCount} subscriptions marked as inactive.`);
+        const deleteResult = await Subscribers.deleteMany({ status: 'Inactive' });
+        console.log(`${deleteResult.deletedCount} inactive subscriptions deleted.`);
+    } catch (error) {
+        console.error('Error updating or deleting subscription statuses:', error);
+    }
+}
+
+
