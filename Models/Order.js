@@ -6,6 +6,18 @@ const orderSchema = new mongoose.Schema({
         ref: 'User',
         required: true,
     },
+    ServiceProvidername: {
+        type: String,
+        required: false
+
+    },
+
+    ServiceProviderphone: {
+        type: String,
+        required: false
+    },
+
+    
     subscriptionId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'Subscription',
@@ -28,11 +40,6 @@ const orderSchema = new mongoose.Schema({
     paymentGatewayResponse: {
         type: Object,
         default: {},
-    },
-    expiryDate: {
-        type: Number,
-        required: false,
-        default: "......"
     },
     createdAt: {
         type: Date,

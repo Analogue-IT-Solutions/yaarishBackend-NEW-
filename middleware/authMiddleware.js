@@ -1,3 +1,4 @@
+const session = require("express-session");
 const User = require("../Models/userModel");
 const jwt = require("jsonwebtoken");
 
@@ -15,6 +16,10 @@ exports.validPassword = function (password) {
 
     return { isValid: true };
 };
+
+// exports.isSubscriber = async (req, res, next) => {
+//     if (!req,session.is)
+// }
 
 
 exports.bindUserWithRequest = () => {
