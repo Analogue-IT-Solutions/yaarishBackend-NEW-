@@ -463,6 +463,7 @@ module.exports = {
 					subscription_Id: order.subscriptionId,
 					order_Id: order.txnId,
 					expiryDate: subscriptionEnd,
+					status: 'Active',
 				});
 				await subscriber.save();
 

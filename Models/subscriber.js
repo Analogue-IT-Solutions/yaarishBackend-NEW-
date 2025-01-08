@@ -16,8 +16,12 @@ const subscriberSchema = new mongoose.Schema({
     },
     order_Id: {type: String , required: false},
     subscription_end: {
-        type: Number, required: false, default: "......"},   
-    }, {
+        type: Number, required: false, default: "......"},
+        
+        status: { type: String, required: false, default: 'Active' }    
+    },
+    
+    {
         timestamps: true,
         toJSON: { virtuals: true },
         toObject: { virtuals: true }
