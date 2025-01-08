@@ -20,8 +20,9 @@ const UserSchema = new mongoose.Schema({
     otp_expiry: {
         type: Date, 
         required: false,
-        default: () => new Date(Date.now() + 10 * 60 * 1000), 
+        default: () => new Date(Date.now() + 10 * 1000), // 10 seconds
     },
+    
     fcm_token: { type: [String], default: [] },
 
     //auth verification
