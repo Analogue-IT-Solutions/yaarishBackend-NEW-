@@ -48,10 +48,10 @@ const UserSchema = new mongoose.Schema({
     can_access: { type: Boolean, default: false },
     requiredVerification: { type: String, default: false }, //aadhaar, passport, driving
     decryptLink: { type: String, required: false },
-    selectServices: { type: Boolean },
-    selectLocation: { type: Boolean },
-    selectSubscription: { type: Boolean },
-    proofVerification: { type: Boolean },
+    // selectServices: { type: Boolean },
+    // selectLocation: { type: Boolean },
+    // selectSubscription: { type: Boolean },
+    // proofVerification: { type: Boolean },
     is_address: { type: Boolean, required: false, default: false }, // if the value is true re-direct to address screen, if value is false re-direct to dashboard
     screen_status: {
         type: String,

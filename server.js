@@ -17,6 +17,7 @@ const docsRoutes = require('./routes/adminRoutes/docsRoutes.js');
 const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter.js");
 const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 
+const schedulers = require('./Controllers/schedulers.js');
 
 const { isAdmin, isValidToken, isValidVendorToken, isAuthenticated } = require("./middleware/authMiddleware.js");
 const { aadhaarSendingOTP, aadhaarVerifyingOTP } = require("./middleware/aadhaarVerification.js");

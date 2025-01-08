@@ -585,12 +585,14 @@ module.exports = {
 			}
 
 			user.otp_status = 'Verified';
+			user.screen_status= "Services"
 			await user.save();
 
 			return res.status(200).json({
 				message: "OTP Verified Successfully" + (user.role === 'service_provider' ? " and Service Provider Authenticated" : ""),
 				userName: user.name,
 				sp_authenticated: user.sp_authenticated
+				
 			});
 
 		} catch (error) {

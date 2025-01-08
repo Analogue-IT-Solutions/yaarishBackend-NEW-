@@ -1,6 +1,6 @@
 const bcrypt = require("bcryptjs");
 
-const movieTheater = require("../../Models/movieTheater");
+const movieTheater = require("../../Models/movieTheater.js");
 const { generateToken } = require("../../middleware/theaterMiddleWare.js");
 
 module.exports = {
