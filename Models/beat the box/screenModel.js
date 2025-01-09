@@ -1,11 +1,11 @@
 const mongoose = require("mongoose");
 
 const screenSchema = new mongoose.Schema({
-  screenNumber: {
+  screenNumber: [{
     type: String,
     required: true,
-  },
-  movieTheaterId: {
+  }],
+  movieTheater: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
     ref: 'MovieTheater', 

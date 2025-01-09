@@ -5,38 +5,33 @@ const jwt = require("jsonwebtoken");
 module.exports = {
     AddScreen: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const authHeader = req.headers.authorization;
+            if (!authHeader) {
+                return res.status(401).json({ message: 'Authorization header missing' });
+            }
+            const token = authHeader.split(' ')[1];
+            const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
             const movieTheaterId = decoded.id;
-    
-            console.log('Decoded Token:', decoded);
-    
             const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
             if (!existingMovieTheater) {
-                return res.status(404).json({ message: "Movie Theater not found" });
+                return res.status(404).json({ message: 'Movie Theater not found' });
             }
-    
-            console.log('Found Movie Theater:', existingMovieTheater);
-            const existingScreen = await Screen.findOne({ movieTheaterId });
-            console.log('Existing Screen:', existingScreen);
-    
+            const existingScreen = await Screen.findOne({ movieTheater: movieTheaterId, screenNumber: { $in: req.body.screenNumber } });
+            if (existingScreen) {
+                return res.status(400).json({ message: 'Screen already exists for this movie theater' });
+            }
             const newScreen = new Screen({
                 screenNumber: req.body.screenNumber,
-                movieTheaterId
+                movieTheater: movieTheaterId,
             });
-    
             await newScreen.save();
-    
             res.status(201).json({
-                message: 'Screen created successfully',
-                screen: newScreen
+                message: 'Screen created successfully'
             });
-    
         } catch (error) {
-            console.error('Error in AddScreen:', error.message);
             res.status(500).json({
                 message: 'Failed to create screen',
-                error: error.message
+                error: error.message,
             });
         }
     },
@@ -49,7 +44,7 @@ module.exports = {
             }
     
             const token = authHeader.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
             const movieTheaterId = decoded.id;
             const { id } = req.params;
             const { screenNumber } = req.body;
@@ -74,16 +69,10 @@ module.exports = {
                 screen
             });
         } catch (error) {
-            if (error.name === 'JsonWebTokenError') {
-                return res.status(401).json({ message: "Invalid token" });
-            }
-            if (error.name === 'TokenExpiredError') {
-                return res.status(401).json({ message: "Token expired" });
-            }
-    
+            console.error("Error in screens", error);
             res.status(500).json({
-                message: 'Failed to update screen',
-                error: error.message
+                message: "Failed to create screen.",
+                error: error.message,
             });
         }
     },
