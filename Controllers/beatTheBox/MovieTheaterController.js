@@ -1,17 +1,28 @@
-const MovieTheater = require('../../Models/movieTheater');
+const MovieTheater = require('../../Models/beat the box/movieTheater.js');
 const mongoose = require('mongoose');
-const MovieDetails = require('../../Models/movieDetails');
-const BankDetails = require('../../Models/BankDetails.js');
+const MovieDetails = require('../../Models/beat the box/movieDetails.js');
+const BankDetails = require('../../Models/beat the box/bankDetails.js');
 const { body, validationResult } = require('express-validator');
 const otpStore = []
 const otpCache = new Map();
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const { sendOtp } = require('../../middleware/LoginMiddleware.js');
 const jwt = require("jsonwebtoken");
-const { generateToken } = require('../../middleware/authMiddleware');
+const { generateToken } = require('../../middleware/authMiddleware.js');
 const bcrypt = require("bcryptjs");
 const nodemailer = require('nodemailer'); const { generateRandomPassword } = require('../../middleware/LoginMiddleware.js');
 const { sendMailCredentials } = require('../../middleware/LoginMiddleware.js');
+const path = require("path");
+const AWS = require("aws-sdk");
+
+AWS.config.update({
+    accessKeyId: process.env.ACCESS_KEY_ID,
+    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+    region: process.env.AWS_REGION,
+});
+
+const s3 = new AWS.S3();
+
 
 module.exports = {
 
@@ -45,67 +56,67 @@ module.exports = {
     },
 
 
-    login: async (req, res) => {
-        try {
-            const { email_id, password, fcm_token } = req.body;
+    // login: async (req, res) => {
+    //     try {
+    //         const { email_id, password, fcm_token } = req.body;
 
-            if (!email_id || !password) {
-                return res.status(400).json({ message: "name and password are required." });
-            }
-            const movie = await MovieTheater.findOne({ email_id })
-                .populate('movie_details')
-                .populate('bank_details')
-                .populate('Movie_theater_name');
+    //         if (!email_id || !password) {
+    //             return res.status(400).json({ message: "name and password are required." });
+    //         }
+    //         const movie = await MovieTheater.findOne({ email_id })
+    //             .populate('movie_details')
+    //             .populate('bank_details')
+    //             .populate('Movie_theater_name');
 
-            if (!movie) {
-                return res.status(404).json({ message: "User not found." });
-            }
+    //         if (!movie) {
+    //             return res.status(404).json({ message: "User not found." });
+    //         }
 
-            const isPasswordMatch = await bcrypt.compare(password, movie.password);
-            if (!isPasswordMatch) {
-                return res.status(401).json({ message: "Invalid password." });
-            }
+    //         const isPasswordMatch = await bcrypt.compare(password, movie.password);
+    //         if (!isPasswordMatch) {
+    //             return res.status(401).json({ message: "Invalid password." });
+    //         }
 
-            if (fcm_token) {
-                if (Array.isArray(fcm_token)) {
-                    movie.fcm_token = fcm_token;
-                } else {
-                    movie.fcm_token = [...(movie.fcm_token || []), fcm_token];
-                }
-                await movie.save();
-            }
+    //         if (fcm_token) {
+    //             if (Array.isArray(fcm_token)) {
+    //                 movie.fcm_token = fcm_token;
+    //             } else {
+    //                 movie.fcm_token = [...(movie.fcm_token || []), fcm_token];
+    //             }
+    //             await movie.save();
+    //         }
 
-            const secretKey = process.env.JWT_SECRET;
-            if (!secretKey) {
-                throw new Error('JWT secret key is not defined');
-            }
+    //         const secretKey = process.env.JWT_SECRET;
+    //         if (!secretKey) {
+    //             throw new Error('JWT secret key is not defined');
+    //         }
 
-            const token = jwt.sign(
-                {
-                    id: movie._id,
-                    movieTheaterId: movie._id,
-                    email: movie.email,
-                    activeRole: movie.role
-                },
-                secretKey,
-                { expiresIn: '60d' }
-            );
+    //         const token = jwt.sign(
+    //             {
+    //                 id: movie._id,
+    //                 movieTheaterId: movie._id,
+    //                 email: movie.email,
+    //                 activeRole: movie.role
+    //             },
+    //             secretKey,
+    //             { expiresIn: '60d' }
+    //         );
 
-            return res.status(200).json({
-                message: "Login successful",
-                // user: {
-                    userName: movie.Movie_theater_name,
-                    token: token,
-                    movie_details: movie.movie_details,
-                    bank_details: movie.bank_details,
-                // },
-            });
-            console.log(user)
-        } catch (error) {
-            console.error("Error during login:", error.message);
-            return res.status(500).json({ message: "Server error", error: error.message });
-        }
-    },
+    //         return res.status(200).json({
+    //             message: "Login successful",
+    //             // user: {
+    //             userName: movie.Movie_theater_name,
+    //             token: token,
+    //             movie_details: movie.movie_details,
+    //             bank_details: movie.bank_details,
+    //             // },
+    //         });
+    //         console.log(user)
+    //     } catch (error) {
+    //         console.error("Error during login:", error.message);
+    //         return res.status(500).json({ message: "Server error", error: error.message });
+    //     }
+    // },
 
     change_Password_otp: async (req, res) => {
         try {
@@ -210,75 +221,54 @@ module.exports = {
 
     movie_Details: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+            const token = req.headers.authorization?.split(" ")[1];
+            if (!token) {
+                return res.status(401).json({ message: "No token provided." });
+            }
+            const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
             const movieTheaterId = decoded.id;
-        
-            console.log('Decoded Token:', decoded);
-        
             const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
             if (!existingMovieTheater) {
-                return res.status(404).json({ message: "Movie Theater not found" });
+                return res.status(404).json({ message: "Movie Theater not found." });
             }
-        
-            const defaultLogoUrl = 'https://test-bucket-jonnas.s3.ap-south-1.amazonaws.com/category/1732710930443.png';
-            let logoUrl = defaultLogoUrl;
-            if (req.file) {
-                logoUrl = await this.uploadFile(req.file, 'test-bucket-jonnas', 'logos');
+            const theaterLogo = req.files? req.files.theaterLogo : null;
+            if (!theaterLogo) {
+                return res.status(400).json({message: 'Invalid image'})
             }
-        
-            const { theaterName, Location, Area, Address, Screens } = req.body;
-            if (!theaterName || !Location || !Area || !Address || !Screens) {
-                return res.status(400).json({
-                    message: 'Missing required fields.'
-                });
+           const logo = await uploadFile(theaterLogo, "test-bucket-jonnas", "MovieDetails");
+           if(!logo) {
+            return res.status(400).json({meesage : "Invalid Logo"})
+           }
+            const { theaterName, location, Area, Address, Screens } = req.body;
+            if (!theaterName || !location || !Area || !Address || !Screens) {
+                return res.status(400).json({ message: "Missing required fields." });
             }
-        
             const movieDetails = new MovieDetails({
                 theaterName,
-                Location,
+                location,
                 Area,
                 Address,
                 Screens,
-                theaterLogo: logoUrl,
-                status: req.body.status || 'Active',
+                theaterLogo: logo,
+                status: req.body.status || "Active",
             });
-        
             await movieDetails.save();
-        
-           
-            existingMovieTheater.movie_details = true;
+            existingMovieTheater.screen_status = "BankDetails";
             await existingMovieTheater.save();
-        
-            const secretKey = process.env.JWT_SECRET;
-            if (!secretKey) {
-                throw new Error('JWT secret key is not defined');
-            }
-        
-            const movieToken = jwt.sign(
-                {
-                    id: movieDetails._id,
-                    theaterName: movieDetails.theaterName,
-                    status: movieDetails.status,
-                },
-                secretKey,
-                { expiresIn: '60d' }
-            );
-        
             res.status(201).json({
-                message: 'Movie details created successfully!',
-                token: movieToken,
+                message: "Movie details created successfully!",
+                screen_status: existingMovieTheater.screen_status,
+
             });
-        
         } catch (error) {
-            console.error(error);
+            console.error("Error in movie_Details:", error);
             res.status(500).json({
-                message: 'Failed to create movie details.',
+                message: "Failed to create movie details.",
                 error: error.message,
             });
         }
     }
-    
+
     ,
 
     bank_Details: async (req, res) => {
@@ -287,47 +277,40 @@ module.exports = {
             if (!token) {
                 return res.status(400).json({ message: "Authorization token missing" });
             }
-    
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+            const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
             const movieTheaterId = decoded.id;
-    
+
             const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
             if (!existingMovieTheater) {
                 return res.status(404).json({ message: "Movie Theater not found" });
             }
-    
+
             const { bankName, accountNumber, accountType, Branch, IFSC_code, status = 'Active' } = req.body;
             if (!bankName || !accountNumber || !accountType || !Branch || !IFSC_code) {
                 return res.status(400).json({ message: 'Missing required bank details fields' });
             }
-    
+
             const bankDetails = new BankDetails({
                 bankName,
                 accountNumber,
                 accountType,
                 Branch,
                 IFSC_code,
-                status
+                status,
+                bank_Details: true
             });
-    
+
             await bankDetails.save();
-    
-            existingMovieTheater.bank_details = true;
+            existingMovieTheater.screen_status = "VerificationCompleted";
             await existingMovieTheater.save();
-    
-            const bankToken = jwt.sign(
-                {
-                    id: bankDetails._id,
-                    bankName: bankDetails.bankName,
-                    status: bankDetails.status,
-                },
-                process.env.JWT_SECRET,
-                { expiresIn: '60d' }
-            );
-    
+
             res.status(201).json({
                 message: 'Bank details created successfully!',
-                token: bankToken
+                screen_status: existingMovieTheater.screen_status,
+
+        
+
             });
         } catch (error) {
             console.error(error);
@@ -337,7 +320,7 @@ module.exports = {
             });
         }
     }
-    
+
     ,
 
     updateBankDetails: async (req, res) => {

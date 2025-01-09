@@ -1,16 +1,16 @@
 const express = require("express");
 const router = express.Router();
 
-const MovieTheaterController = require('../Controllers/user/MovieTheaterController');
+const MovieTheaterController = require('../Controllers/beatTheBox/MovieTheaterController');
 const authToken = require('../middleware/movieTheaterMiddleware');
-const ScreenController = require('../Controllers/user/ScreenControllers');
-const SeatLayoutController = require('../Controllers/user/seatLayoutController');
-const MovieController = require('../Controllers/user/MovieController');
+const ScreenController = require('../Controllers/beatTheBox/ScreenControllers');
+const SeatLayoutController = require('../Controllers/beatTheBox/seatLayoutController');
+const MovieController = require('../Controllers/beatTheBox/MovieController');
 
 
 //movie/
 router.post('/register', MovieTheaterController.register_movie);
-router.post('/login', MovieTheaterController.login);
+// router.post('/login', MovieTheaterController.login);
 router.post('/Movie_details', authToken, MovieTheaterController.movie_Details);
 router.post('/Bank_details', authToken, MovieTheaterController.bank_Details);
 router.patch('/update-bank/:id', authToken, MovieTheaterController.updateBankDetails);

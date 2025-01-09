@@ -1,5 +1,5 @@
-const SeatLayout = require('../../Models/seatLayout');
-const Seat = require('../../Models/seat');
+const SeatLayout = require('../../Models/beat the box/seatLayout');
+const Seat = require('../../Models/beat the box/seat');
 
 module.exports = {
   saveLayout: async (req, res) => {

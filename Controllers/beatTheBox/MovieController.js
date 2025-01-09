@@ -1,5 +1,5 @@
-const Movie = require("../../Models/movie");
-const Screen = require("../../Models/screenModel");
+const Movie = require("../../Models/beat the box/movie");
+const Screen = require("../../Models/beat the box/screenModel");
 
 module.exports = {
   addMovie: async (req, res) => {

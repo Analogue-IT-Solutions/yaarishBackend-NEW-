@@ -6,7 +6,7 @@ const MovieDetailsSchema = new mongoose.Schema({
     Area: { type: String, required: true },
     Address: { type: String, required: true },
     Screens: { type: Number, required: true },
-    theaterLogo: { type: String, required: false },
+    theaterLogo: { type: String, required: false, default: "" },
     status: { type: String, default: 'Active' },
 });
 

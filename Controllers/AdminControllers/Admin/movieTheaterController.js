@@ -1,4 +1,4 @@
-const MovieTheater = require('../../../Models/movieTheater');
+const MovieTheater = require('../../../Models/beat the box/movieTheater');
 const Executive = require('../../../Models/Executive');
 const bcrypt = require('bcrypt');
 // const { body, validationResult } = require('express-validator');

@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const MovieTheater = require('../Models/movieTheater');
+const MovieTheater = require('../Models/beat the box/movieTheater');
 
 const authToken = async (req, res, next) => {
     try {
@@ -15,7 +15,7 @@ const authToken = async (req, res, next) => {
             return res.status(400).json({ message: "Token not found" });
         }
 
-        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
 
         if (!decoded) {
             return res.status(403).json({ message: "Invalid Token" });
