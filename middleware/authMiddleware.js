@@ -20,20 +20,22 @@ exports.validPassword = function (password) {
 
 exports.isSubscriberActive = async (req, res, next) => {
     try {
-        const subscriber = await Subscriber.findOne({ user: req.user._id });
+        const subscriber = await User.findOne({ user: req.user._id });
         if (!subscriber) {
             return res.status(404).json({ message: 'Subscriber not found' });
         }
-        if (subscriber.status !== 'Active') {
-            return res.status(403).json({ message: 'Access denied. Subscription is not active' });
+        if (subscriber.suvscription_status !== true) {
+            return res.status(422).json({
+              message: 'Access denied. Subscription is not active',
+              subscription_status: false,
+            });
+          }
+          next();
+        } catch (err) {
+          console.error(err);
+          return res.status(500).json({ message: 'Internal server error', subscription_status: false });
         }
-        next();
-    } catch (err) {
-        console.error(err);
-        return res.status(500).json({ message: 'Internal server error' });
-    }
-};
-
+      };
 
 exports.bindUserWithRequest = () => {
     return async (req, res, next) => {

@@ -1,4 +1,5 @@
 const Address = require('../../Models/address');
+const {isSubscriberActive} = require('../../middleware/authMiddleware');
 const User = require('../../Models/userModel');
 const jwt = require("jsonwebtoken");
 
@@ -86,16 +87,16 @@ module.exports = {
       if (!authHeader) {
         return res.status(401).json({ message: 'Authorization token missing' });
       }
-
+  
       const token = authHeader.split(' ')[1];
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
       const serviceProviderId = decoded.id;
-
+  
       const addresses = req.body;
       if (!Array.isArray(addresses) || addresses.length === 0) {
         return res.status(400).json({ message: 'Invalid input. Provide an array of addresses.' });
       }
-
+  
       const formattedAddresses = addresses.map(addr => ({
         address: addr.address,
         latitude: addr.latitude,
@@ -103,7 +104,20 @@ module.exports = {
         serviceProviderId,
         userId: serviceProviderId,
       }));
-
+  
+    
+      const subscriber = await User.findOne({ user: serviceProviderId });
+  
+      if (!subscriber) {
+        return res.status(404).json({ message: 'Subscriber not found', suvscription_status: false });
+      }
+  
+      if (subscriber.suvscription_status !== true) {
+        return res.status(422).json({
+          message: 'Access denied. Subscription is not active',
+          suvscription_status: false,
+        });
+      }
       const savedAddresses = await Address.insertMany(formattedAddresses);
       const updatedUser = await User.findByIdAndUpdate(
         serviceProviderId,
@@ -119,6 +133,7 @@ module.exports = {
       return res.status(500).json({
         message: 'Error adding addresses',
         error: error.message,
+        suvscription_status: false,  
       });
     }
   },
