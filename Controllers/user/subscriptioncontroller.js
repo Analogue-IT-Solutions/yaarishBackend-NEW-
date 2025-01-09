@@ -427,6 +427,8 @@ module.exports = {
 					return res.status(400).send('User not found!');
 				}
 
+				user.suvscription_status = true
+
 				const subscription = await Subscription.findById(order.subscriptionId);
 				if (!subscription) {
 					return res.status(400).send('Subscription not found!');
@@ -464,6 +466,7 @@ module.exports = {
 					order_Id: order.txnId,
 					expiryDate: subscriptionEnd,
 					status: 'Active',
+					suvscription_status: true
 				});
 				await subscriber.save();
 

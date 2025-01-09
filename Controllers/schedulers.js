@@ -65,16 +65,27 @@ exports.initScheduledSubscriptionUsers = () => {
 async function inactiveIfExpired() {
     try {
         const now = new Date();
-        const updateResult = await Subscribers.updateMany(
-            { status: 'Active', subscription_end: { $lt: now } },
-            { $set: { status: 'Inactive' } }
-        );
-        console.log(`${updateResult.modifiedCount} subscriptions marked as inactive.`);
-        const deleteResult = await Subscribers.deleteMany({ status: 'Inactive' });
-        console.log(`${deleteResult.deletedCount} inactive subscriptions deleted.`);
+        const expiredSubscriptions = await Subscribers.find({
+            status: 'Active',
+            subscription_end: { $lt: now }
+        }).populate('user', '_id'); 
+        const userIds = expiredSubscriptions.map(sub => sub.user._id);
+        if (userIds.length > 0) {
+            const deleteResult = await Subscribers.deleteMany({
+                status: 'Active',
+                subscription_end: { $lt: now }
+            });
+            const updateResult = await User.updateMany(
+                { _id: { $in: userIds } },
+                { $set: { payment_status: false } }
+            );
+            console.log(`${deleteResult.deletedCount} expired subscriptions deleted.`);
+            console.log(`${updateResult.modifiedCount} users' payment statuses updated to false.`);
+        } else {
+            console.log('No expired subscriptions found.');
+        }
     } catch (error) {
-        console.error('Error updating or deleting subscription statuses:', error);
+        console.error('Error deleting expired subscriptions or updating payment status:', error);
     }
 }
-
 

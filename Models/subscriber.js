@@ -15,11 +15,18 @@ const subscriberSchema = new mongoose.Schema({
         required: false,
     },
     order_Id: {type: String , required: false},
+
+    // suvscription_status: {
+    //     type: String, required : false
+    // },
+
     subscription_end: {
         type: Number, required: false, default: "......"},
         
+        
         status: { type: String, required: false, default: 'Active' }    
     },
+    
     
     {
         timestamps: true,

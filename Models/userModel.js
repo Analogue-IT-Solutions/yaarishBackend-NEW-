@@ -64,7 +64,7 @@ const UserSchema = new mongoose.Schema({
     services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }],
 
     subscription_end: { type: Date, required: false },
-    suvscription_status: { type: String, default: false },
+    suvscription_status: { type: Boolean, required: false, default: false },
     sp_authenticated: { type: Boolean, default: false },
     can_access: { type: Boolean, default: false },
     requiredVerification: { type: String, default: false }, //aadhaar, passport, driving
