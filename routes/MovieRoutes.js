@@ -6,6 +6,7 @@ const authToken = require('../middleware/movieTheaterMiddleware');
 const ScreenController = require('../Controllers/beatTheBox/ScreenControllers');
 const SeatLayoutController = require('../Controllers/beatTheBox/seatLayoutController');
 const MovieController = require('../Controllers/beatTheBox/MovieController');
+const CastAndCrewController = require('../Controllers/beatTheBox/crewAndcastController');
 
 
 //movie/
@@ -36,6 +37,10 @@ router.put("/update/:id",authToken, MovieController.editMovie);
 router.put("/add-crew-details/:id",authToken, MovieController.addCrewDetails);
 router.get("/get-movies",authToken, MovieController.getAllMovies);
 router.get("/screen/:screenId",authToken, MovieController.getMoviesByScreen);
+
+
+//cast and crew 
+router.post('/castCrew', authToken,CastAndCrewController.addMembers );
 
 
 

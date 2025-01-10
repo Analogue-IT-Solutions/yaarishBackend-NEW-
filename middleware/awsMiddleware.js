@@ -18,7 +18,7 @@ exports.uploadFile = async (file, bucket, folder) => {
         Key: `${folder}/${filename}`,
         Body: fileContent,
         ContentType: file.mimetype
-    }
+    } 
     const profilePicPath = await s3.upload(params).promise();
     const s3Url = profilePicPath.Location;
     return s3Url;
