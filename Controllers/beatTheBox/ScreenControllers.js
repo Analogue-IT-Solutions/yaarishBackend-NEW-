@@ -16,10 +16,11 @@ module.exports = {
             if (!existingMovieTheater) {
                 return res.status(404).json({ message: 'Movie Theater not found' });
             }
-            const existingScreen = await Screen.findOne({ movieTheater: movieTheaterId, screenNumber: { $in: req.body.screenNumber } });
-            if (existingScreen) {
-                return res.status(400).json({ message: 'Screen already exists for this movie theater' });
-            }
+            // const existingScreen = await Screen.findOne({ movieTheater: movieTheaterId, screenNumber: req.body.screenNumber });
+            // if (existingScreen) {
+            //     return res.status(400).json({ message: 'Screen already exists for this movie theater' });
+            // }
+    
             const newScreen = new Screen({
                 screenNumber: req.body.screenNumber,
                 movieTheater: movieTheaterId,
