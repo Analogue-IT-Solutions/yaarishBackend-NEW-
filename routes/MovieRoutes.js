@@ -5,13 +5,13 @@ const MovieTheaterController = require('../Controllers/beatTheBox/MovieTheaterCo
 const authToken = require('../middleware/movieTheaterMiddleware');
 const ScreenController = require('../Controllers/beatTheBox/ScreenControllers');
 const SeatLayoutController = require('../Controllers/beatTheBox/seatLayoutController');
-const MovieController = require('../Controllers/beatTheBox/MovieController');
-const CastAndCrewController = require('../Controllers/beatTheBox/crewAndcastController');
+const MovieController = require('../Controllers/beatTheBox/movieController');
+const  ShowController = require('..//Controllers/beatTheBox/ShoowControllers');
 
 
-//movie/
+//movie
 router.post('/register', MovieTheaterController.register_movie);
-// router.post('/login', MovieTheaterController.login);
+router.post('/login', MovieTheaterController.login);
 router.post('/Movie_details', authToken, MovieTheaterController.movie_Details);
 router.post('/Bank_details', authToken, MovieTheaterController.bank_Details);
 router.patch('/update-bank/:id', authToken, MovieTheaterController.updateBankDetails);
@@ -27,20 +27,25 @@ router.get('/get-screens',authToken, ScreenController.getScreens );
 
 
 //Seat Layout
-router.post('/save',authToken, SeatLayoutController.saveLayout); 
-router.get('/:layoutId',authToken,SeatLayoutController.getLayout); 
+router.post("/seat-layout",authToken, SeatLayoutController.createSeatLayout); 
+router.get("/seat-layout/:screenId",authToken, SeatLayoutController.getSeatLayout); 
+router.patch("/seat-layout/:screenId",authToken, SeatLayoutController.updateSeatAvailability);
 
 
 //Movie
-router.post("/add",authToken, MovieController.addMovie);
-router.put("/update/:id",authToken, MovieController.editMovie);
-router.put("/add-crew-details/:id",authToken, MovieController.addCrewDetails);
-router.get("/get-movies",authToken, MovieController.getAllMovies);
-router.get("/screen/:screenId",authToken, MovieController.getMoviesByScreen);
+router.post('/movies',authToken, MovieController.createMovie);
+router.get('/movies',authToken, MovieController.getMovies);
+router.get('/movies/:id',authToken, MovieController.getMovieById);
+router.put('/movies/:id',authToken, MovieController.updateMovie);
+
+//show
+router.post("/shows",authToken, ShowController.createShow);
+router.put("/shows/:id",authToken, ShowController.updateShow);
+router.get("/shows",authToken, ShowController.getAllShows);
+router.get("/shows/:id",authToken, ShowController.getShowById);
 
 
-//cast and crew 
-router.post('/castCrew', authToken,CastAndCrewController.addMembers );
+
 
 
 

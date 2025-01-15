@@ -8,7 +8,8 @@ const otpCache = new Map();
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const { sendOtp } = require('../../middleware/LoginMiddleware.js');
 const jwt = require("jsonwebtoken");
-const { generateToken } = require('../../middleware/authMiddleware.js');
+const { generateToken } = require("../../middleware/theaterMiddleWare.js");
+
 const bcrypt = require("bcryptjs");
 const nodemailer = require('nodemailer'); const { generateRandomPassword } = require('../../middleware/LoginMiddleware.js');
 const { sendMailCredentials } = require('../../middleware/LoginMiddleware.js');
@@ -25,6 +26,33 @@ const s3 = new AWS.S3();
 
 
 module.exports = {
+
+
+    login: async (req, res) => {
+        try {
+            const { email, password } = req.body;
+            // console.log(email, password);
+            if (!email || !password) {
+                return res.status(400).json({ message: "Invalid email and password" });
+            }
+            const theaterExists = await MovieTheater.findOne({ email: email });
+            if (!theaterExists) {
+                return res.status(400).json({ message: "Invalid theater details" });
+            }
+            const isPassordMatched = await theaterExists.matchPassword(password);
+            if (!isPassordMatched) {
+                return res.status(400).json({ message: "Password is wrong" });
+            }
+            req.session.theater = theaterExists;
+            
+            
+            return res.status(200).json({ message: "Login successful", token: generateToken(theaterExists._id), screen_status: theaterExists.screen_status, movieTheaterName: theaterExists.movieTheaterName });
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+    },
+
 
 
     register_movie: async (req, res) => {

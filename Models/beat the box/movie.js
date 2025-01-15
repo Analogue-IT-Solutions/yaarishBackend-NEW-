@@ -1,44 +1,22 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
-const movieSchema = new mongoose.Schema(
-  {
-    MovieName: { type: String, required: true },
-    type: { type: String, required: true },
-    duration: { type: Number, required: true },
-    censorship: {
-      type: String,
-      enum: ["13+", "16+", "18+"],
-      required: true,
-    },
-    cast: [
-      {
-        originalName: { type: String, required: false },
-        nameInMovie: { type: String, required: false },
-        castPhoto: { type: String, required: false },
-      }
-    ],
 
-    crew: [
-      {
-        originalName: { type: String, required: false },
-        designation: { type: String, required: false },
-        crewPhone: {type: String, required : false}
-        
+const MovieSchema = new mongoose.Schema({
+  movieName: { type: String, required: true }, 
+  moviePoster: {type: String, required: false},
+  movieType: { type: String, required: true }, 
+  duration: { type: String, required: true }, 
+  censorship: { type: String, required: true }, 
+  language: { type: String, required: true }, 
+  cast: [{ type: mongoose.Schema.Types.ObjectId, ref: 'CastAndCrew' }],
+  crew: [{ type: mongoose.Schema.Types.ObjectId, ref: 'CastAndCrew' }],
+  castName: [{type: String, required: false}],
+  nameInMovie: [{type: String, required: false}],
+  crewName: [{type : String, requird: false}],
+  designation: [{type: String, required: false}],
 
-      }
-    ],
+});
 
-    TicketPrice: { type: Number, required: true },
-    language: { type: String, required: true },
-    showTimings: [
-      {
-        screenId: { type: mongoose.Schema.Types.ObjectId, ref: "Screen", required: true },
-        date: { type: Date, required: false, default: "" },
-        time: { type: String, required: false, default: "" },
-      },
-    ],
-  },
-  { timestamps: true }
-);
+const Movie = mongoose.model('Movie', MovieSchema);
 
-module.exports = mongoose.model("Movie", movieSchema);
+module.exports = Movie;

@@ -1,12 +1,21 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
+const SeatSchema = require('../beat the box/seat');  
 
-const seatLayoutSchema = new mongoose.Schema({
-  screenId: { type: mongoose.Schema.Types.ObjectId, ref: 'Screen', required: true },
-  rows: { type: Number, required: true }, 
-  columns: { type: Number, required: true }, 
-  rowGaps: [Number], 
-  columnGaps: [Number], 
-  seats: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Seat' }], 
-}, { timestamps: true });
+const SeatLayoutSchema = new mongoose.Schema({
+  screenId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Screen",
+    required: true,
+  },
+  layout_status: {
+    type: Boolean, 
+    required: false, 
+    default: false
+  },
+  seatLayout: [{
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'Seat',  
+  }],
+});
 
-module.exports = mongoose.model('SeatLayout', seatLayoutSchema);
+module.exports = mongoose.model("SeatLayout", SeatLayoutSchema);

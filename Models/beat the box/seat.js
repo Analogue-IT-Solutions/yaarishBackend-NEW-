@@ -1,12 +1,38 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
-const seatSchema = new mongoose.Schema({
-  layoutId: { type: mongoose.Schema.Types.ObjectId, ref: 'SeatLayout', required: true },
-  row: { type: Number, required: true }, 
-  column: { type: Number, required: true }, 
-  type: { type: String, enum: ['recliner', 'regular', 'balcony'], required: true },
-  section: { type: String, required: true }, 
-  isAvailable: { type: Boolean, default: true }, 
-}, { timestamps: true });
+const SeatSchema = new mongoose.Schema({
+  screenId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "Screen",
+    required: true,
+  },
+  seatType: {
+    type: String,
+    enum: ["Recliner", "Balcony", "Regular"], 
+    required: true,
+  },
+  row: {
+    type: String, 
+    required: true,
+  },
+  column: {
+    type: Number, 
+    required: true,
+  },
+  seatNumber: {
+    type: String, 
+    required: true,
+  },
+  isAvailable: {
+    type: Boolean,
+    default: true, 
+  },
+  price: {
+    type: Number, 
+  },
+});
 
-module.exports = mongoose.model('Seat', seatSchema);
+
+const Seat = mongoose.model('Seat', SeatSchema);
+
+module.exports = Seat;

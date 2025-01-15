@@ -1,20 +1,23 @@
-const mongoose = require("mongoose");
+const mongoose = require('mongoose');
 
-const crewschema = new mongoose.Schema({
+const CastAndCrewSchema = new mongoose.Schema({
+  cast: [
+    {
+      originalName: { type: String, required: false }, 
+      nameInMovie: { type: String, required: false },
+      castPhoto: {type: String, required: false},
 
-    cast: 
-        {
-          originalName: { type: String, required: false },
-          nameInMovie: { type: String, required: false },
-          castPhoto: { type: String, required: false },
-        },
-      
-  
-      
-      
+    },
+  ],
+  crew: [
+    {
+      originalName: { type: String, required: false }, 
+      designation: { type: String, required: false },
+      crewPhoto: {type: String, required: false},
+    },
+  ],
+});
 
-},
-{ timestamps: true }
-);
+const CastAndCrew = mongoose.model('CastAndCrew', CastAndCrewSchema);
 
-module.exports = mongoose.model("cast", crewschema);
+module.exports = CastAndCrew;
