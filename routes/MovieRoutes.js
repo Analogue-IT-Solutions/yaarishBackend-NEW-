@@ -8,6 +8,7 @@ const SeatLayoutController = require('../Controllers/beatTheBox/seatLayoutContro
 const MovieController = require('../Controllers/beatTheBox/MovieController');
 const  ShowController = require('../Controllers/beatTheBox/ShoowControllers');
 const CastandCrewController = require('../Controllers/beatTheBox/castAndCrewControllers');
+const DateController = require('../Controllers/beatTheBox/DateController');
 
 
 //movie
@@ -50,6 +51,11 @@ router.post('/cast', authToken,CastandCrewController.createCast);
 router.post('/crew', authToken,CastandCrewController.createCrew);
 router.put('/crew/:crewId', authToken, CastandCrewController.updateCrew);
 router.put('/cast/:castId',authToken,  CastandCrewController.updateCast)
+
+//date
+router.post('/add-timings', DateController.addOrUpdateShowTimings);
+router.get('/available-show-timings/:date/:screenId', DateController.getAvailableShowTimings);
+router.get('/movies-by-date/:date', DateController.getMoviesByDate);
 
 
 
