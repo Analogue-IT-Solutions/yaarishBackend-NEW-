@@ -1,5 +1,5 @@
 const mongoose = require("mongoose");
-const SeatSchema = require('../beat the box/seat');  
+const SeatSchema = require('../beatTheBox/seat');  
 
 const SeatLayoutSchema = new mongoose.Schema({
   screenId: {

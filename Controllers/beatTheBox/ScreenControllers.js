@@ -1,5 +1,5 @@
-const Screen = require('../../Models/beat the box/screenModel');
-const MovieTheater = require('../../Models/beat the box/movieTheater');
+const Screen = require('../../Models/beatTheBox/screenModel');
+const MovieTheater = require('../../Models/beatTheBox/movieTheater');
 const jwt = require("jsonwebtoken");
 
 module.exports = {

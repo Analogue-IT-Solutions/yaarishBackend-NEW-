@@ -1,4 +1,4 @@
-const Show = require('../../Models/beat the box/showTiming');
+const Show = require('../../Models/beatTheBox/showTiming');
 
 
 module.exports = {

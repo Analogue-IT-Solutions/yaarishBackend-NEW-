@@ -1,7 +1,7 @@
-const MovieTheater = require('../../Models/beat the box/movieTheater.js');
+const MovieTheater = require('../../Models/beatTheBox/movieTheater.js');
 const mongoose = require('mongoose');
-const MovieDetails = require('../../Models/beat the box/movieDetails.js');
-const BankDetails = require('../../Models/beat the box/bankDetails.js');
+const MovieDetails = require('../../Models/beatTheBox/movieDetails.js');
+const BankDetails = require('../../Models/beatTheBox/bankDetails.js');
 const { body, validationResult } = require('express-validator');
 const otpStore = []
 const otpCache = new Map();

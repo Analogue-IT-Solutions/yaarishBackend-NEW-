@@ -1,5 +1,5 @@
 const jwt = require('jsonwebtoken');
-const MovieTheater = require('../Models/beat the box/movieTheater');
+const MovieTheater = require('../Models/beatTheBox/movieTheater');
 
 const authToken = async (req, res, next) => {
     try {

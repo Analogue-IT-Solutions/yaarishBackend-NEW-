@@ -1,4 +1,4 @@
-const Movie = require('../../Models/beat the box/Movie.js');
+const Movie = require('../../Models/beatTheBox/Movie.js');
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const path = require("path");
 const AWS = require("aws-sdk");
