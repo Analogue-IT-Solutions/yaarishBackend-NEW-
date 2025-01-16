@@ -79,12 +79,27 @@
             </div>
             <form id="addServiceForm" action="/admin/store-category" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="service">Service</label>
-                    <input type="text" class="form-control" name="name" id="service" placeholder="Title" required>
+                    <label for="categoryName">Service</label>
+                    <input type="text" class="form-control" id="service" name="name" placeholder="Title" required>
                     <div id="error-message" style="color: red; font-size: 12px; display: none;">
-                        Name should contain at least 3 characters
+                        Name should contain between 2 and 40 characters
                     </div>
                 </div>
+
+                <script>
+                    const serviceInput = document.getElementById("service");
+                    const errorMessage = document.getElementById("error-message");
+
+                    serviceInput.addEventListener("input", function () {
+                        const serviceValue = serviceInput.value;
+                        if (serviceValue.length < 2 || serviceValue.length > 40) {
+                            errorMessage.style.display = "block";
+                        } else {
+                            errorMessage.style.display = "none";
+                        }
+                    });
+                </script>
+
                 <div class="modal-body">
                     <label for="Category Picture">Service Image</label><br>
                     <input type="file" class="modal-file" name="categoryPicture" required id="categoryPicture"
@@ -108,6 +123,22 @@
     </div>
 </div>
 
+<script>
+    document.getElementById('addServiceForm').addEventListener('submit', function (e) {
+        var submitButton = document.getElementById('submitButton');
+
+        // Disable the submit button to prevent multiple clicks
+        submitButton.disabled = true;
+        submitButton.textContent = "Submitting...";  // Optional: Change button text to indicate submission
+
+        // You can also show a loading spinner here if needed
+
+        // Let the form continue submission
+        return true;  // Allow form submission
+    });
+</script>
+
+
 <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModal" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -116,13 +147,13 @@
             </div>
             <form action="/admin/update-category/{{this._id}}" method="post" enctype="multipart/form-data">
                 <div class="modal-body">
-                    <label for="categoryName">Service</label>
+                    <label for="categoryName">Serviceeeeee</label>
                     <input type="text" class="form-control" id="service" name="name" placeholder="Title" required>
                     <div id="error-message" style="color: red; font-size: 12px; display: none;">
                         Name should contain at least 2 characters
                     </div>
                 </div>
-                
+
                 <div class="modal-body">
                     <label for="drivingLicense">Driving License Proof</label><br>
                     <input type="checkbox" class="status" id="drivingLicense" name="drivingLicense" data-on-text="on"

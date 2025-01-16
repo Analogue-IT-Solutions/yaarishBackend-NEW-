@@ -15,3 +15,7 @@ const ShowSchema = new mongoose.Schema({
 },{
     timestamps: true
 });
+
+const Show = mongoose.model('Show', ShowSchema);
+
+module.exports = Show;
