@@ -5,7 +5,7 @@ const MovieTheaterController = require('../Controllers/beatTheBox/MovieTheaterCo
 const authToken = require('../middleware/movieTheaterMiddleware');
 const ScreenController = require('../Controllers/beatTheBox/ScreenControllers');
 const SeatLayoutController = require('../Controllers/beatTheBox/seatLayoutController');
-const MovieController = require('../Controllers/beatTheBox/movieController');
+const MovieController = require('../Controllers/beatTheBox/MovieController');
 const  ShowController = require('../Controllers/beatTheBox/ShoowControllers');
 
 
