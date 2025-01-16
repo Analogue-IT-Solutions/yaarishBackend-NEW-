@@ -106,7 +106,7 @@
                         upload a valid image.</small>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success" id="addButton">Add</button>
+                    <button type="submit" class="btn btn-success" id="addButton" disabled>Add</button>
                 </div>
             </form>
         </div>
@@ -114,17 +114,59 @@
 </div>
 
 <script>
+    const validFileTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+    const maxWidth = 512; // Max width in px
+    const maxHeight = 512; // Max height in px
+
+    const bannerPictureInput = document.getElementById('bannerPicture');
+    const errorMessage = document.getElementById('error-message');
+    const addButton = document.getElementById('addButton');
+
+    // Function to check if the banner is valid
+    function validateBanner() {
+        const file = bannerPictureInput.files[0];
+        
+        if (!file) {
+            addButton.disabled = true;
+            errorMessage.style.display = 'none';
+            return;
+        }
+
+        // Check file type
+        if (!validFileTypes.includes(file.type)) {
+            errorMessage.textContent = 'Invalid file type. Please upload a .jpg, .jpeg, or .png image.';
+            errorMessage.style.display = 'block';
+            addButton.disabled = true;
+            return;
+        }
+
+        // Check image dimensions
+        const img = new Image();
+        img.onload = function () {
+            if (img.width > maxWidth || img.height > maxHeight) {
+                errorMessage.textContent = `Invalid dimensions. Image should be no larger than ${maxWidth}x${maxHeight} px.`;
+                errorMessage.style.display = 'block';
+                addButton.disabled = true;
+            } else {
+                errorMessage.style.display = 'none';
+                addButton.disabled = false;
+            }
+        };
+        img.src = URL.createObjectURL(file);
+    }
+
+    // Validate banner on file input change
+    bannerPictureInput.addEventListener('change', validateBanner);
+
+    // Handle form submission
     document.getElementById('addBannerForm').addEventListener('submit', function (event) {
-        // Get the button element
-        var button = document.getElementById('addButton');
-
-        // Change the button text to 'Adding...'
-        button.innerHTML = 'Adding...';
-
-        // Disable the button to prevent multiple clicks
-        button.disabled = true;
+        // Disable the button after form submission
+        addButton.innerHTML = 'Adding...';
+        addButton.disabled = true;
     });
 </script>
+
+
 
 <!-- Update Modal -->
 {{!-- <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">

@@ -172,7 +172,7 @@
       <div class="modal-header">
         <h3 style="color: black; font-weight: bold;">Update Admin</h3>
       </div>
-      <form action="/admin/update-admin/{{this._id}}" method="post" enctype="multipart/form-data">
+      <form id="updateForm" action="/admin/update-admin/{{this._id}}" method="post" enctype="multipart/form-data">
         <div class="modal-body">
           <label for="update-name">Name</label>
           <input type="text" class="form-control" name="name" id="update-name" placeholder="Name" required
@@ -182,34 +182,45 @@
           </small>
         </div>
 
-       <div class="modal-body">
-  <label for="update-email">Email</label>
-  <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
-    maxlength="50" oninput="validateEmail(this)" aria-invalid="false">
-  <small id="emailError" class="text-danger" style="display: none;">
-    Please enter a valid email address (e.g., example@domain.com).
-  </small>
-</div>
+        <div class="modal-body">
+          <label for="update-email">Email</label>
+          <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
+            maxlength="50" oninput="validateEmail(this)" aria-invalid="false">
+          <small id="emailError" class="text-danger" style="display: none;">
+            Please enter a valid email address (e.g., example@domain.com).
+          </small>
+        </div>
 
-<script>
-  function validateEmail(input) {
-    const emailValue = input.value.trim().toLowerCase();
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
-    const errorElement = document.getElementById('emailError');
+        <script>
+          // Email validation function
+          function validateEmail(input) {
+            const emailValue = input.value.trim().toLowerCase();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+            const errorElement = document.getElementById('emailError');
 
-    if (!emailRegex.test(emailValue)) {
-      errorElement.style.display = 'block';
-      input.style.border = '1px solid red';
-      input.setAttribute('aria-invalid', 'true');
-    } else {
-      errorElement.style.display = 'none';
-      input.style.border = '';
-      input.setAttribute('aria-invalid', 'false');
-    }
+            if (!emailRegex.test(emailValue)) {
+              errorElement.style.display = 'block';
+              input.style.border = '1px solid red';
+              input.setAttribute('aria-invalid', 'true');
+            } else {
+              errorElement.style.display = 'none';
+              input.style.border = '';
+              input.setAttribute('aria-invalid', 'false');
+            }
 
-    input.value = emailValue; 
-  }
-</script>
+            input.value = emailValue; 
+          }
+
+          // Form submission check
+          document.getElementById('updateForm').addEventListener('submit', function(event) {
+            const emailInput = document.getElementById('update-email');
+            const isEmailValid = emailInput.getAttribute('aria-invalid') === 'false'; // Check if email is valid
+            if (!isEmailValid) {
+              event.preventDefault(); // Prevent form submission if email is invalid
+              alert('Please enter a valid email address.');
+            }
+          });
+        </script>
 
         <div class="modal-body">
           <label for="phone">Mobile</label>
@@ -224,6 +235,7 @@
             <option value="Inactive">Inactive</option>
           </select>
         </div>
+
         <div class="modal-footer">
           <button type="submit" class="btn btn-success">Update</button>
         </div>
@@ -231,6 +243,9 @@
     </div>
   </div>
 </div>
+
+
+
 
 <!-- Delete Modal -->
 <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModal" aria-hidden="true">

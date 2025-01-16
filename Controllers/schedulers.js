@@ -24,7 +24,7 @@ async function deleteNotification() {
 }
 
 exports. initScheduledOtp = () => {
-    const scheduledJobFunction = CronJob.schedule("*/10 * * * * *", () => {
+    const scheduledJobFunction = CronJob.schedule("*/10 * * * *", () => {
         deleteUserIfNotVerified();
     });
     
