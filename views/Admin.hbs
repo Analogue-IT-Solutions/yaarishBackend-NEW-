@@ -182,40 +182,34 @@
           </small>
         </div>
 
-        <div class="modal-body">
-          <label for="update-email">Email</label>
-          <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
-            maxlength="50" oninput="validateEmail(this)">
-          <small id="emailError" class="text-danger" style="display: none;">
-            Please enter a valid email address (e.g., example@domain.com).
-          </small>
-        </div>
+       <div class="modal-body">
+  <label for="update-email">Email</label>
+  <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
+    maxlength="50" oninput="validateEmail(this)" aria-invalid="false">
+  <small id="emailError" class="text-danger" style="display: none;">
+    Please enter a valid email address (e.g., example@domain.com).
+  </small>
+</div>
 
-        <script>
-          function validateName(input) {
-            const nameRegex = /^[a-zA-Z\s]{3,30}$/;
-            const errorElement = document.getElementById('nameError');
+<script>
+  function validateEmail(input) {
+    const emailValue = input.value.trim().toLowerCase();
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
+    const errorElement = document.getElementById('emailError');
 
-            if (!nameRegex.test(input.value)) {
-              errorElement.style.display = 'block';
-            } else {
-              errorElement.style.display = 'none';
-            }
-          }
+    if (!emailRegex.test(emailValue)) {
+      errorElement.style.display = 'block';
+      input.style.border = '1px solid red';
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      errorElement.style.display = 'none';
+      input.style.border = '';
+      input.setAttribute('aria-invalid', 'false');
+    }
 
-          function validateEmail(input) {
-            input.value = input.value.toLowerCase();
-
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
-            const errorElement = document.getElementById('emailError');
-
-            if (!emailRegex.test(input.value)) {
-              errorElement.style.display = 'block';
-            } else {
-              errorElement.style.display = 'none';
-            }
-          }
-        </script>
+    input.value = emailValue; 
+  }
+</script>
 
         <div class="modal-body">
           <label for="phone">Mobile</label>

@@ -24,34 +24,45 @@ async function deleteNotification() {
 }
 
 exports. initScheduledOtp = () => {
-    const scheduledJobFunction = CronJob.schedule("*/10 * * * *", () => {
+    const scheduledJobFunction = CronJob.schedule("*/10 * * * * *", () => {
         deleteUserIfNotVerified();
     });
     
     scheduledJobFunction.start(); 
 };
 
-async function deleteUserIfNotVerified() {
+async function deleteUserIfNotVerified(currentUserRole)  {
     try {
+        if (currentUserRole === 'admin') {
+            console.log('Admin role detected. Deletion will not proceed.');
+            return; 
+        }
+        
+
         const now = new Date();
         const usersToDelete = await User.find({
             otp_expiry: { $lt: now },
-            otp_status: { $ne: 'verified' }
+            otp_status: { $ne: 'verified' },
+            role: { $in: ['user', 'service_provider'] },
+            
         });
+
         if (usersToDelete.length > 0) {
             await User.deleteMany({
                 otp_expiry: { $lt: now },
-                otp_status: { $ne: 'verified' }
+                otp_status: { $ne: 'verified' },
+                role: { $in: ['user', 'service_provider'] }
+                ,
             });
-
-            console.log('Users without verification are deleted successfully.');
+            console.log('Unverified users and service providers deleted successfully.');
         } else {
-            // console.log('No unverified users to delete.');
+            console.log('No unverified users or service providers to delete.');
         }
     } catch (error) {
         console.error('Error deleting users:', error);
     }
 }
+
 
 exports.initScheduledSubscriptionUsers = () => {
     const scheduledJobFunction = CronJob.schedule("*/10 * * * *", () => {
