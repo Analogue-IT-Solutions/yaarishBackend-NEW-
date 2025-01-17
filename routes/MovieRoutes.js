@@ -36,19 +36,19 @@ router.patch("/seat-layout/:screenId",authToken, SeatLayoutController.updateSeat
 
 //Movie
 router.post('/movies',authToken, MovieController.createMovie);
-router.get('/movies',authToken, MovieController.getMovies);
+router.get('/get-movies',authToken, MovieController.getMovies);
 router.get('/movies/:id',authToken, MovieController.getMovieById);
-router.put('/movies/:id',authToken, MovieController.updateMovie);
+router.put('/update-movies/:id',authToken, MovieController.updateMovie);
 
 //show
 router.post("/shows",authToken, ShowController.createShow);
 router.put("/shows/:id",authToken, ShowController.updateShow);
-router.get("/shows",authToken, ShowController.getAllShows);
-router.get("/shows/:id",authToken, ShowController.getShowById);
+router.get("/get-shows",authToken, ShowController.getAllShows);
+router.get("/get-shows/:id",authToken, ShowController.getShowById);
 
 //cast and crew 
-router.post('/cast', authToken,CastandCrewController.createCast);
-router.post('/crew', authToken,CastandCrewController.createCrew);
+router.post('/cast/:movieId', authToken,CastandCrewController.createCast);
+router.post('/crew/:movieId', authToken,CastandCrewController.createCrew);
 router.put('/crew/:crewId', authToken, CastandCrewController.updateCrew);
 router.put('/cast/:castId',authToken,  CastandCrewController.updateCast)
 

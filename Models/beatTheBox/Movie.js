@@ -8,12 +8,22 @@ const MovieSchema = new mongoose.Schema({
   duration: { type: String, required: true }, 
   censorship: { type: String, required: true }, 
   language: { type: String, required: true }, 
-  cast: [{ type: mongoose.Schema.Types.ObjectId, ref: 'CastAndCrew' }],
-  crew: [{ type: mongoose.Schema.Types.ObjectId, ref: 'CastAndCrew' }],
-  castName: [{type: String, required: false}],
-  nameInMovie: [{type: String, required: false}],
-  crewName: [{type : String, requird: false}],
-  designation: [{type: String, required: false}],
+  cast: [
+    {
+      castId: { type: mongoose.Schema.Types.ObjectId, ref: 'CastAndCrew' }, 
+      originalName: { type: String, required: false }, 
+      nameInMovie: { type: String, required: false }, 
+      castPhoto: { type: String, required: false }, 
+    },
+  ],
+  crew: [
+    {
+      crewId: { type: mongoose.Schema.Types.ObjectId, ref: 'CastAndCrew' }, 
+      originalName: { type: String, required: false },
+      designation: { type: String, required: false }, 
+      crewPhoto: { type: String, required: false }, 
+    },
+  ]
 
 });
 
