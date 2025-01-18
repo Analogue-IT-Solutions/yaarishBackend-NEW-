@@ -5,11 +5,13 @@ const screenSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  status: {type: String, required: false, default: 'Active'},
   movieTheater: {
     type: mongoose.Schema.Types.ObjectId,
     required: true,
     ref: 'MovieTheater', 
   },
+
   
   
 }, { timestamps: true });

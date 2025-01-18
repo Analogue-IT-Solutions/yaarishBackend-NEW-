@@ -2,12 +2,13 @@ const mongoose = require('mongoose');
 
 
 const MovieSchema = new mongoose.Schema({
-  movieName: { type: String, required: true }, 
+  movieName: { type: String, required: false }, 
   moviePoster: {type: String, required: false},
-  movieType: { type: String, required: true }, 
-  duration: { type: String, required: true }, 
-  censorship: { type: String, required: true }, 
-  language: { type: String, required: true }, 
+  movieType: { type: String, required: false }, 
+  duration: { type: String, required: false }, 
+  censorship: { type: String, required: false }, 
+  language: { type: String, required: false }, 
+  status: {type: String, required: false, default: "Active"},
   cast: [
     {
       castId: { type: mongoose.Schema.Types.ObjectId, ref: 'CastAndCrew' }, 

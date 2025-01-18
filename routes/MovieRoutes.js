@@ -55,9 +55,9 @@ router.put('/cast/:castId/:movieId',authToken,  CastandCrewController.updateCast
 router.get('/getCatAndCrew',authToken, CastandCrewController.getCast);
 
 //date
-router.post('/add-timings', DateController.addOrUpdateShowTimings);
-router.get('/available-show-timings/:date/:screenId', DateController.getAvailableShowTimings);
-router.get('/movies-by-date/:date', DateController.getMoviesByDate);
+router.post('/add-date-movie',authToken, DateController.addMovieToDate);
+// router.get('/available-show-timings/:date/:screenId', DateController.getAvailableShowTimings);
+// router.get('/movies-by-date/:date', DateController.getMoviesByDate);
 
 
 

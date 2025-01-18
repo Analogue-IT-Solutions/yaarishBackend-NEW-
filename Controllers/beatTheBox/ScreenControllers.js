@@ -20,14 +20,15 @@ module.exports = {
             // if (existingScreen) {
             //     return res.status(400).json({ message: 'Screen already exists for this movie theater' });
             // }
-    
+
             const newScreen = new Screen({
                 screenNumber: req.body.screenNumber,
                 movieTheater: movieTheaterId,
             });
             await newScreen.save();
             res.status(201).json({
-                message: 'Screen created successfully'
+                message: 'Screen created successfully',
+                newScreen
             });
         } catch (error) {
             res.status(500).json({
@@ -39,44 +40,28 @@ module.exports = {
 
     updateScreen: async (req, res) => {
         try {
-            const authHeader = req.headers.authorization;
-            if (!authHeader || !authHeader.startsWith("Bearer ")) {
-                return res.status(400).json({ message: "Bearer token required" });
-            }
-    
-            const token = authHeader.split(' ')[1];
+            const token = req.headers.authorization.split(' ')[1];
             const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
             const movieTheaterId = decoded.id;
+        
             const { id } = req.params;
-            const { screenNumber } = req.body;
-    
-            if (!id) {
-                return res.status(400).json({ message: "Screen ID is required" });
-            }
-            if (!screenNumber) {
-                return res.status(400).json({ message: "Screen number is required" });
-            }
-    
-            const screen = await Screen.findOne({ _id: id, movieTheaterId });
+            const updates = req.body;
+        
+            const screen = await Screen.findOne({ _id: id, movieTheater: movieTheaterId });
             if (!screen) {
-                return res.status(404).json({ message: "Screen not found or unauthorized" });
+              return res.status(404).json({ message: 'Screen not found or unauthorized access' });
             }
-    
-            screen.screenNumber = screenNumber;
-            await screen.save();
-    
-            res.status(200).json({
-                message: 'Screen updated successfully',
-                screen
-            });
-        } catch (error) {
-            console.error("Error in screens", error);
-            res.status(500).json({
-                message: "Failed to create screen.",
-                error: error.message,
-            });
-        }
-    },
+        
+            const updatedScreen = await Screen.findByIdAndUpdate(id, updates, { new: true });
+            if (!updatedScreen) {
+              return res.status(404).json({ message: 'Screen not found' });
+            }
+        
+            res.status(200).json({ message: 'Screen updated successfully', updatedScreen });
+          } catch (error) {
+            res.status(500).json({ message: 'Failed to update screen', error: error.message });
+          }
+        },
 
     getScreens: async (req, res) => {
         try {
@@ -88,7 +73,7 @@ module.exports = {
             if (!screen) {
                 return res.status(404).json({ message: "User not found" });
             }
-            const allScreens = await Screen.find();
+            const allScreens = await Screen.find({ status: 'Active' });
             return res.status(200).json({
                 success: true,
                 message: 'Screens retrieved successfully.',

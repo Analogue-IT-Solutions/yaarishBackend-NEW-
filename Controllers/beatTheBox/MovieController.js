@@ -2,16 +2,24 @@ const Movie = require('../../Models/beatTheBox/Movie.js');
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const path = require("path");
 const AWS = require("aws-sdk");
+const jwt = require("jsonwebtoken");
 
 AWS.config.update({
-    accessKeyId: process.env.ACCESS_KEY_ID,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-    region: process.env.AWS_REGION,
+  accessKeyId: process.env.ACCESS_KEY_ID,
+  secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
+  region: process.env.AWS_REGION,
 });
 
 module.exports = {
   createMovie: async (req, res) => {
     try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({ message: 'Authorization header missing' });
+      }
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+      const movieTheaterId = decoded.id;
       const { movieName, movieType, duration, censorship, language } = req.body;
       if (!movieName || !movieType || !duration || !censorship || !language) {
         return res.status(400).json({ message: 'Missing required fileds' });
@@ -42,7 +50,14 @@ module.exports = {
 
   getMovies: async (req, res) => {
     try {
-      const movies = await Movie.find();
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({ message: 'Authorization header missing' });
+      }
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+      const movieTheaterId = decoded.id;
+      const movies = await Movie.find({ status: "Active" });
       res.status(200).json(movies);
     } catch (error) {
       res.status(500).json({ message: 'Failed to retrieve movies', error: error.message });
@@ -51,6 +66,13 @@ module.exports = {
 
   getMovieById: async (req, res) => {
     try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({ message: 'Authorization header missing' });
+      }
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+      const movieTheaterId = decoded.id;
       const { id } = req.params;
       const movie = await Movie.findById(id);
       if (!movie) {
@@ -64,6 +86,13 @@ module.exports = {
 
   updateMovie: async (req, res) => {
     try {
+      const authHeader = req.headers.authorization;
+      if (!authHeader) {
+        return res.status(401).json({ message: 'Authorization header missing' });
+      }
+      const token = authHeader.split(' ')[1];
+      const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
+      const movieTheaterId = decoded.id;
       const { id } = req.params;
       const updates = req.body;
       const updatedMovie = await Movie.findByIdAndUpdate(id, updates, { new: true });
