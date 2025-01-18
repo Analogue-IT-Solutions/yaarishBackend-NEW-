@@ -44,8 +44,8 @@ module.exports = {
                 return res.status(400).json({ message: "Password is wrong" });
             }
             req.session.theater = theaterExists;
-            
-            
+
+
             return res.status(200).json({ message: "Login successful", token: generateToken(theaterExists._id), screen_status: theaterExists.screen_status, movieTheaterName: theaterExists.movieTheaterName });
         } catch (error) {
             console.log(error);
@@ -259,14 +259,14 @@ module.exports = {
             if (!existingMovieTheater) {
                 return res.status(404).json({ message: "Movie Theater not found." });
             }
-            const theaterLogo = req.files? req.files.theaterLogo : null;
+            const theaterLogo = req.files ? req.files.theaterLogo : null;
             if (!theaterLogo) {
-                return res.status(400).json({message: 'Invalid image'})
+                return res.status(400).json({ message: 'Invalid image' })
             }
-           const logo = await uploadFile(theaterLogo, "test-bucket-jonnas", "MovieDetails");
-           if(!logo) {
-            return res.status(400).json({meesage : "Invalid Logo"})
-           }
+            const logo = await uploadFile(theaterLogo, "test-bucket-jonnas", "MovieDetails");
+            if (!logo) {
+                return res.status(400).json({ meesage: "Invalid Logo" })
+            }
             const { theaterName, location, Area, Address, Screens } = req.body;
             if (!theaterName || !location || !Area || !Address || !Screens) {
                 return res.status(400).json({ message: "Missing required fields." });
@@ -337,7 +337,7 @@ module.exports = {
                 message: 'Bank details created successfully!',
                 screen_status: existingMovieTheater.screen_status,
 
-        
+
 
             });
         } catch (error) {
@@ -382,7 +382,22 @@ module.exports = {
                 error: error.message
             });
         }
-    }
+    },
+
+    Profile: async (req, res) => {
+        try {
+            const profile = await MovieTheater.find();
+            res.status(200).json({
+                message: 'Successfully fetched profile of movie theater',
+                Profile: profile,
+            });
+
+        } catch (error) {
+            res.status(500).json({ message: 'Failed to retrive Profile' })
+        }
+    },
+
+
 
 };
 

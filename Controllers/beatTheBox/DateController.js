@@ -5,16 +5,16 @@ const show = require('../../Models/beatTheBox/showTiming');
 module.exports = {
     addOrUpdateShowTimings : async (req, res) => {
         try {
-            const { movieId, date, selectedShowTimings, screenId } = req.body;
-            if (!screenId || !movieId || !date || !selectedShowTimings) {
+            const { movie, dateSlots, selectedShowTimings, screen } = req.body;
+            if (!screen || !movie|| !selectedShowTimings) {
                 return res.status(400).json({ message: 'Missing required fields.' });
             }
-            const allShowTimings = await show.find({ screenId });
+            const allShowTimings = await show.find({ screen });
             const gapShows = allShowTimings
                 .filter(show => !selectedShowTimings.includes(show._id.toString()))
                 .map(show => show._id);
-            const dateEntry = await DateModel.findOneAndUpdate(
-                { date, movie: movieId, screenId },
+            const dateEntry = await Date.findOneAndUpdate(
+                { dateSlots, movie: movie, screen },
                 {
                     $set: { showTimings: selectedShowTimings, gapShows },
                 },

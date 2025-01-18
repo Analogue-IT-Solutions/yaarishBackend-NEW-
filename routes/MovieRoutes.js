@@ -20,6 +20,7 @@ router.patch('/update-bank/:id', authToken, MovieTheaterController.updateBankDet
 router.post('/passord-verification', authToken, MovieTheaterController.change_Password_otp);
 router.post('/verify-otp-movie', authToken, MovieTheaterController.verify_otp_movie);
 router.post ('/change-password', authToken, MovieTheaterController.change_password);
+router.get('/Profile',authToken, MovieTheaterController.Profile);
 
 //Screen
 router.post('/create-screen',authToken, ScreenController.AddScreen);
@@ -57,6 +58,8 @@ router.get('/getCatAndCrew',authToken, CastandCrewController.getCast);
 router.post('/add-timings', DateController.addOrUpdateShowTimings);
 router.get('/available-show-timings/:date/:screenId', DateController.getAvailableShowTimings);
 router.get('/movies-by-date/:date', DateController.getMoviesByDate);
+
+
 
 
 
