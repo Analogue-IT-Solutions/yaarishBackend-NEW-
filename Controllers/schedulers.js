@@ -31,29 +31,26 @@ exports. initScheduledOtp = () => {
     scheduledJobFunction.start(); 
 };
 
-async function deleteUserIfNotVerified(currentUserRole)  {
+async function deleteUserIfNotVerified(currentUserRole) {
     try {
         if (currentUserRole === 'admin') {
             console.log('Admin role detected. Deletion will not proceed.');
-            return; 
+            return;
         }
-        
 
         const now = new Date();
-        const usersToDelete = await User.find({
-            otp_expiry: { $lt: now },
+        const tenMinutesAgo = new Date(now.getTime() - 10 * 60 * 1000);
+
+        const filterCriteria = {
+            otp_expiry: { $lt: tenMinutesAgo },
             otp_status: { $ne: 'verified' },
-            role: { $in: ['user', 'service_provider'] },
-            
-        });
+            role: { $in: ['user', 'service_provider'] }
+        };
+
+        const usersToDelete = await User.find(filterCriteria);
 
         if (usersToDelete.length > 0) {
-            await User.deleteMany({
-                otp_expiry: { $lt: now },
-                otp_status: { $ne: 'verified' },
-                role: { $in: ['user', 'service_provider'] }
-                ,
-            });
+            await User.deleteMany(filterCriteria);
             console.log('Unverified users and service providers deleted successfully.');
         } else {
             console.log('No unverified users or service providers to delete.');
@@ -62,6 +59,7 @@ async function deleteUserIfNotVerified(currentUserRole)  {
         console.error('Error deleting users:', error);
     }
 }
+
 
 
 exports.initScheduledSubscriptionUsers = () => {
