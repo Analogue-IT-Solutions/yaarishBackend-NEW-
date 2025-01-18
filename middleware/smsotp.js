@@ -1,4 +1,5 @@
 const axios = require('axios');
+const User = require('../Models/userModel')
 
 // Function to generate a random 6-digit OTP
 const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
@@ -11,8 +12,8 @@ async function sendOTP(toMobileNo) {
   }
   const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // Set expiry to 10 minutes from now
 
-    user.otp = otp;
-    user.otp_expiry = otpExpiry;
+  User.otp = otp;
+  User.otp_expiry = otpExpiry;
   const apiUrl = 'http://login4.spearuc.com/MOBILE_APPS_API/sms_api.php';
   const params = {
     type: 'smsquicksend',
