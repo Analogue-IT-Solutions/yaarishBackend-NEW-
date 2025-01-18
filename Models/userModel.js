@@ -20,7 +20,6 @@ const UserSchema = new mongoose.Schema({
     otp_expiry: {
         type: Date, 
         required: false,
-        default: () => new Date(Date.now() + 10 * 1000),
     },
     
     fcm_token: { type: [String], default: [] },

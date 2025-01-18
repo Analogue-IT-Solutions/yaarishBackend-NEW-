@@ -537,449 +537,458 @@ module.exports = {
 
 	verify_otp: async (req, res) => {
 		try {
+			// Validate OTP input
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
 				.run(req);
-
+	
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-
+	
+			// Check authorization header
 			if (!req.headers.authorization) {
 				return res.status(401).json({ error: 'Authorization header missing' });
 			}
-
+	
+			// Decode JWT and extract user ID
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-
+	
+			// Validate user ID
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
-
+	
+			// Fetch the user by ID
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
-
+	
+			// Validate OTP and expiry
 			const { otp, otp_expiry } = user;
-
-			if (!otp) {
-				return res.status(400).json({ error: 'OTP not found' });
+			if (!otp || !otp_expiry) {
+				return res.status(400).json({ error: 'OTP not found or expired' });
 			}
+	
 			if (Date.now() > new Date(otp_expiry).getTime()) {
 				return res.status(400).json({ error: 'OTP has expired' });
 			}
-
-			if (otp !== req.body.otp) {
+	
+			if (user.otp !== req.body.otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
-
-
+	
+			// Handle FCM token update
 			const { fcm_token } = req.body;
-			if (fcm_token && Array.isArray(fcm_token)) {
-				user.fcm_token = fcm_token;
-				await user.save();
-			} else if (fcm_token) {
-				user.fcm_token = [fcm_token];
+			if (fcm_token) {
+				if (Array.isArray(fcm_token)) {
+					user.fcm_token = fcm_token;
+				} else {
+					user.fcm_token = [fcm_token];
+				}
 				await user.save();
 			}
-
+	
+			// Update user status based on role
 			if (user.role === 'service_provider') {
 				user.sp_authenticated = true;
 			}
-
+	
 			user.otp_status = 'Verified';
-			user.screen_status = "Services"
+			user.screen_status = "Services";
 			await user.save();
-
+	
+			// Response
 			return res.status(200).json({
-				message: "OTP Verified Successfully" + (user.role === 'service_provider' ? " and Service Provider Authenticated" : ""),
+				message: `OTP Verified Successfully${user.role === 'service_provider' ? " and Service Provider Authenticated" : ""}`,
 				userName: user.name,
-				sp_authenticated: user.sp_authenticated
-
+				sp_authenticated: user.sp_authenticated || false,
 			});
-
+	
 		} catch (error) {
 			return res.status(500).json({ error: 'Server error', message: error.message });
 		}
-	},
+	}
+	,
 
-	resend_otp: async (req, res) => {
-		try {
-			const { phone } = req.body;
-			const user = await User.findOne({ phone });
-			if (!user) {
-				return res.status(404).json({ message: "User not found" });
+		resend_otp: async (req, res) => {
+			try {
+				const { phone } = req.body;
+				const user = await User.findOne({ phone });
+				if (!user) {
+					return res.status(404).json({ message: "User not found" });
+				}
+				const otp = await sendOTP(phone);
+				user.otp = otp;
+				user.otp_status = 'Sent';
+				await user.save();
+				return res.status(200).json({ message: "OTP Sent" });
+
+			} catch (error) {
+				console.error('Error resending OTP:', error.message);
+				return res.status(500).json({ error: 'Server error', message: error.message });
 			}
-			const otp = await sendOTP(phone);
-			user.otp = otp;
-			user.otp_status = 'Sent';
-			await user.save();
-			return res.status(200).json({ message: "OTP Sent" });
+		},
 
-		} catch (error) {
-			console.error('Error resending OTP:', error.message);
-			return res.status(500).json({ error: 'Server error', message: error.message });
-		}
-	},
+			profile: async (req, res) => {
+				try {
 
-	profile: async (req, res) => {
-		try {
-
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+					const token = req.headers.authorization.split(' ')[1];
+					const decoded = jwt.verify(token, process.env.JWT_SECRET);
+					const userId = decoded.id;
 
 
-			const user = await User.findById(userId)
-				.select('-otp -password -isAdmin')
-				.populate('country_id', 'name');
+					const user = await User.findById(userId)
+						.select('-otp -password -isAdmin')
+						.populate('country_id', 'name');
 
-			if (!user) {
-				return res.status(404).json({ message: 'User not found' });
-			}
-			if (user.country_id) {
+					if (!user) {
+						return res.status(404).json({ message: 'User not found' });
+					}
+					if (user.country_id) {
 
-				user.country = `${user.country_id.name} (ID: ${user.country_id._id})`;
-			} else {
-				user.country = null;
-			}
+						user.country = `${user.country_id.name} (ID: ${user.country_id._id})`;
+					} else {
+						user.country = null;
+					}
 
 
-			return res.status(200).json({
-				user: {
-					...user.toObject(),
-					referralCode: user.referralCode || null,
+					return res.status(200).json({
+						user: {
+							...user.toObject(),
+							referralCode: user.referralCode || null,
+						},
+					});
+
+				} catch (error) {
+					console.error('Error fetching profile:', error);
+					return res.status(500).json({ message: 'Internal server error' });
+				}
+			},
+
+				update_profile: async (req, res) => {
+					try {
+						const token = req.headers.authorization.split(' ')[1];
+						const decoded = jwt.verify(token, process.env.JWT_SECRET);
+						const userId = decoded.id;
+						const { name } = req.body;
+						const photo = req.files ? req.files.photo : null;
+						if (!userId) {
+							return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
+						}
+						const user = await User.findById(userId);
+						if (!user) {
+							return res.status(404).json({ status: 'fail', message: 'User not found!' });
+						}
+						if (name) {
+							user.name = name;
+						}
+						if (photo) {
+							// console.log("photo", photo);
+							if (user.photo) {
+								await deleteFile(user.photo, "test-bucket-jonnas", "profilePictures");
+							}
+							const picturePicturePath = await uploadFile(photo, "test-bucket-jonnas", "profilePictures");
+							user.photo = picturePicturePath;
+						}
+						await user.save();
+						return res.status(200).json({
+							status: 'success',
+							message: 'Profile updated successfully!',
+							// user,
+						});
+					} catch (error) {
+						console.error('Error updating profile:', error);
+						return res.status(500).json({
+							status: 'error',
+							message: 'Internal server error',
+							error: error.message,
+						});
+					}
 				},
-			});
-
-		} catch (error) {
-			console.error('Error fetching profile:', error);
-			return res.status(500).json({ message: 'Internal server error' });
-		}
-	},
-
-	update_profile: async (req, res) => {
-		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-			const { name } = req.body;
-			const photo = req.files ? req.files.photo : null;
-			if (!userId) {
-				return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
-			}
-			const user = await User.findById(userId);
-			if (!user) {
-				return res.status(404).json({ status: 'fail', message: 'User not found!' });
-			}
-			if (name) {
-				user.name = name;
-			}
-			if (photo) {
-				// console.log("photo", photo);
-				if (user.photo) {
-					await deleteFile(user.photo, "test-bucket-jonnas", "profilePictures");
-				}
-				const picturePicturePath = await uploadFile(photo, "test-bucket-jonnas", "profilePictures");
-				user.photo = picturePicturePath;
-			}
-			await user.save();
-			return res.status(200).json({
-				status: 'success',
-				message: 'Profile updated successfully!',
-				// user,
-			});
-		} catch (error) {
-			console.error('Error updating profile:', error);
-			return res.status(500).json({
-				status: 'error',
-				message: 'Internal server error',
-				error: error.message,
-			});
-		}
-	},
 
 
 
-	// change_role: async (req, res) => {
-	// 	await body('role')
-	// 		.notEmpty().withMessage('Role is required').bail()
-	// 		.isIn(['user', 'service_provider']).withMessage('Role must be user, service_provider')
-	// 		.run(req);
+					// change_role: async (req, res) => {
+					// 	await body('role')
+					// 		.notEmpty().withMessage('Role is required').bail()
+					// 		.isIn(['user', 'service_provider']).withMessage('Role must be user, service_provider')
+					// 		.run(req);
 
-	// 	// Collect validation errors
-	// 	const errors = validationResult(req);
+					// 	// Collect validation errors
+					// 	const errors = validationResult(req);
 
-	// 	if (!errors.isEmpty()) {
-	// 		return res.status(400).json({ errors: errors.array() });
-	// 	}
+					// 	if (!errors.isEmpty()) {
+					// 		return res.status(400).json({ errors: errors.array() });
+					// 	}
 
-	// 	const user = await User.findById(req.user.id);
-	// 	user.role = req.body.role;
-	// 	await user.save();
-	// 	return res.status(200).json({ 'message': 'User Role changed' });
-	// },
+					// 	const user = await User.findById(req.user.id);
+					// 	user.role = req.body.role;
+					// 	await user.save();
+					// 	return res.status(200).json({ 'message': 'User Role changed' });
+					// },
 
-	switchProfile: async (req, res) => {
-		try {
-			const user = await User.findById(req.user._id);
-			if (!user) return res.status(404).json({ message: "User not found" });
+					switchProfile: async (req, res) => {
+						try {
+							const user = await User.findById(req.user._id);
+							if (!user) return res.status(404).json({ message: "User not found" });
 
-			user.activeRole = user.activeRole === "user" ? "service_provider" : "user";
-			await user.save();
+							user.activeRole = user.activeRole === "user" ? "service_provider" : "user";
+							await user.save();
 
-			return res.status(200).json({
-				message: `Profile switched to ${user.activeRole} successfully.`,
-				activeRole: user.activeRole
-			});
-		} catch (error) {
-			return res.status(500).json({ message: "An error occurred while switching profiles", error });
-		}
-	},
-
-
-	getUserDashboard: async (req, res) => {
-		try {
-
-			return res.status(200).json({ message: "User Dashboard Data" });
-		} catch (error) {
-			return res.status(500).json({ message: "An error occurred while fetching user dashboard data", error });
-		}
-	},
+							return res.status(200).json({
+								message: `Profile switched to ${user.activeRole} successfully.`,
+								activeRole: user.activeRole
+							});
+						} catch (error) {
+							return res.status(500).json({ message: "An error occurred while switching profiles", error });
+						}
+					},
 
 
-	getServiceProviderDashboard: async (req, res) => {
-		try {
+						getUserDashboard: async (req, res) => {
+							try {
 
-			return res.status(200).json({ message: "Service Provider Dashboard Data" });
-		} catch (error) {
-			return res.status(500).json({ message: "An error occurred while fetching service provider dashboard data", error });
-		}
-	},
-
-	logout: async (req, res) => {
-		try {
-			const token = req.headers.authorization?.split(' ')[1];
-			if (!token) {
-				return res.status(400).json({ message: "Token is missing" });
-			}
-
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-
-			await User.findByIdAndUpdate(userId, { authToken: null });
-
-			req.session?.destroy((err) => {
-				if (err) {
-					console.error("Error destroying session:", err);
-					return res.status(500).json({ message: "Failed to log out" });
-				}
-				res.status(200).json({ message: "Logged out successfully" });
-			});
-		} catch (error) {
-			console.error("Logout Error:", error);
-			res.status(500).json({ message: "Internal server error" });
-		}
-	}
-	,
-
-	getPrivacyPolicy: async (req, res) => {
-		try {
-			const settings = await Settings.findOne({});
-			if (!settings) {
-				return res.status(404).json({ message: "Settings not found" });
-			}
-			const result = {
-				userPrivacyPolicy: settings.userPrivacyPolicy,
-				serviceProviderPrivacyPolicy: settings.serviceProviderPrivacyPolicy
-			};
-			return res.render('privacyPolicy', { result });
-
-		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
-	},
+								return res.status(200).json({ message: "User Dashboard Data" });
+							} catch (error) {
+								return res.status(500).json({ message: "An error occurred while fetching user dashboard data", error });
+							}
+						},
 
 
-	getRefundPolicy: async (req, res) => {
-		try {
-			const settings = await Settings.findOne({});
-			if (!settings) {
-				return res.status(404).json({ message: "Settings not found" });
-			}
-			const result = {
-				userRefundPolicy: settings.userRefundPolicy,
-				serviceProviderRefundPolicy: settings.serviceProviderRefundPolicy
-			};
-			return res.render('RefundPolicy', { result });
-		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
-	},
+							getServiceProviderDashboard: async (req, res) => {
+								try {
+
+									return res.status(200).json({ message: "Service Provider Dashboard Data" });
+								} catch (error) {
+									return res.status(500).json({ message: "An error occurred while fetching service provider dashboard data", error });
+								}
+							},
+
+								logout: async (req, res) => {
+									try {
+										const token = req.headers.authorization?.split(' ')[1];
+										if (!token) {
+											return res.status(400).json({ message: "Token is missing" });
+										}
+
+										const decoded = jwt.verify(token, process.env.JWT_SECRET);
+										const userId = decoded.id;
+
+										await User.findByIdAndUpdate(userId, { authToken: null });
+
+										req.session?.destroy((err) => {
+											if (err) {
+												console.error("Error destroying session:", err);
+												return res.status(500).json({ message: "Failed to log out" });
+											}
+											res.status(200).json({ message: "Logged out successfully" });
+										});
+									} catch (error) {
+										console.error("Logout Error:", error);
+										res.status(500).json({ message: "Internal server error" });
+									}
+								}
+									,
+
+									getPrivacyPolicy: async (req, res) => {
+										try {
+											const settings = await Settings.findOne({});
+											if (!settings) {
+												return res.status(404).json({ message: "Settings not found" });
+											}
+											const result = {
+												userPrivacyPolicy: settings.userPrivacyPolicy,
+												serviceProviderPrivacyPolicy: settings.serviceProviderPrivacyPolicy
+											};
+											return res.render('privacyPolicy', { result });
+
+										} catch (error) {
+											res.status(500).json({ message: error.message });
+										}
+									},
 
 
-	getTermsAndConditions: async (req, res) => {
-		try {
-			const settings = await Settings.findOne({});
-			if (!settings) {
-				return res.status(404).json({ message: "Settings not found" });
-			}
-			const result = {
-				userTermsAndConditions: settings.userTermsAndConditions,
-				serviceProviderTermsAndConditions: settings.serviceProviderTermsAndConditions
-			};
-			return res.render('TermsandConditions', { result });
-		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
-	},
+										getRefundPolicy: async (req, res) => {
+											try {
+												const settings = await Settings.findOne({});
+												if (!settings) {
+													return res.status(404).json({ message: "Settings not found" });
+												}
+												const result = {
+													userRefundPolicy: settings.userRefundPolicy,
+													serviceProviderRefundPolicy: settings.serviceProviderRefundPolicy
+												};
+												return res.render('RefundPolicy', { result });
+											} catch (error) {
+												res.status(500).json({ message: error.message });
+											}
+										},
 
 
-	getAboutUs: async (req, res) => {
-		try {
-			const settings = await Settings.findOne({});
-			if (!settings) {
-				return res.status(404).json({ message: "Settings not found" });
-			}
-			const result = {
-				userAboutUs: settings.userAboutUs,
-				serviceProviderAboutUs: settings.serviceProviderAboutUs
-			};
-			return res.render('AboutApp', { result });
-		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
-	},
-
-	HelpAndSupport: async (req, res) => {
-		try {
-			// const settings = await Settings.findOne({});
-			// if (!settings) {
-			// 	return res.status(404).json({ message: "Settings not found" });
-			// }
-			// const result = {
-			// 	userAboutUs: settings.userAboutUs,
-			// 	serviceProviderAboutUs: settings.serviceProviderAboutUs
-			// };
-			return res.render('helpandsupport');
-		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
-	},
-
-	DeleteAccountPolicy: async (req, res) => {
-		try {
-			// const settings = await Settings.findOne({});
-			// if (!settings) {
-			// 	return res.status(404).json({ message: "Settings not found" });
-			// }
-			// const result = {
-			// 	userAboutUs: settings.userAboutUs,
-			// 	serviceProviderAboutUs: settings.serviceProviderAboutUs
-			// };
-			return res.render('DeleteAccountPolicy');
-		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
-	},
-
-	Profiletoggle: async (req, res) => {
-		try {
-			const token = req.headers.authorization?.split(' ')[1];
-			if (!token) {
-				return res.status(401).json({ message: "Authorization token is required" });
-			}
-
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-
-			const user = await User.findById(userId);
-			if (!user) {
-				return res.status(404).json({ message: "User not found" });
-			}
-			if (
-				user.role === "user" &&
-				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
-			) {
-				return res.status(427).json({
-					message: "Complete all onboarding steps before switching roles",
-				});
-			}
-
-			const { confirmSwitch } = req.body;
-			if (confirmSwitch === undefined) {
-				return res.status(400).json({
-					message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
-				});
-			}
-
-			if (!confirmSwitch) {
-				return res.status(200).json({
-					message: "Role switch canceled by user.",
-					role: user.role,
-				});
-			}
-
-			// Switch roles only if user is switching to service provider
-			const updatedRole = user.role === "user" ? "service_provider" : "user";
-			user.role = updatedRole;
-			await user.save();
-
-			res.status(200).json({
-				message: `Role successfully updated to ${updatedRole}`,
-				role: updatedRole,
-			});
-		} catch (error) {
-			res.status(500).json({ message: "Internal server error", error: error.message });
-		}
-	}
-	,
+											getTermsAndConditions: async (req, res) => {
+												try {
+													const settings = await Settings.findOne({});
+													if (!settings) {
+														return res.status(404).json({ message: "Settings not found" });
+													}
+													const result = {
+														userTermsAndConditions: settings.userTermsAndConditions,
+														serviceProviderTermsAndConditions: settings.serviceProviderTermsAndConditions
+													};
+													return res.render('TermsandConditions', { result });
+												} catch (error) {
+													res.status(500).json({ message: error.message });
+												}
+											},
 
 
-	getSettings: async (req, res) => {
-		try {
+												getAboutUs: async (req, res) => {
+													try {
+														const settings = await Settings.findOne({});
+														if (!settings) {
+															return res.status(404).json({ message: "Settings not found" });
+														}
+														const result = {
+															userAboutUs: settings.userAboutUs,
+															serviceProviderAboutUs: settings.serviceProviderAboutUs
+														};
+														return res.render('AboutApp', { result });
+													} catch (error) {
+														res.status(500).json({ message: error.message });
+													}
+												},
 
-			const settings = await Settings.findOne();
+													HelpAndSupport: async (req, res) => {
+														try {
+															// const settings = await Settings.findOne({});
+															// if (!settings) {
+															// 	return res.status(404).json({ message: "Settings not found" });
+															// }
+															// const result = {
+															// 	userAboutUs: settings.userAboutUs,
+															// 	serviceProviderAboutUs: settings.serviceProviderAboutUs
+															// };
+															return res.render('helpandsupport');
+														} catch (error) {
+															res.status(500).json({ message: error.message });
+														}
+													},
 
-			if (!settings) {
-				return res.status(404).json({ message: 'Settings not found' });
-			}
+														DeleteAccountPolicy: async (req, res) => {
+															try {
+																// const settings = await Settings.findOne({});
+																// if (!settings) {
+																// 	return res.status(404).json({ message: "Settings not found" });
+																// }
+																// const result = {
+																// 	userAboutUs: settings.userAboutUs,
+																// 	serviceProviderAboutUs: settings.serviceProviderAboutUs
+																// };
+																return res.render('DeleteAccountPolicy');
+															} catch (error) {
+																res.status(500).json({ message: error.message });
+															}
+														},
 
-			res.status(200).json(settings);
-		} catch (error) {
-			console.error('Error fetching settings:', error);
-			res.status(500).json({ message: 'Internal Server Error', error: error.message });
-		}
-	},
+															Profiletoggle: async (req, res) => {
+																try {
+																	const token = req.headers.authorization?.split(' ')[1];
+																	if (!token) {
+																		return res.status(401).json({ message: "Authorization token is required" });
+																	}
+
+																	const decoded = jwt.verify(token, process.env.JWT_SECRET);
+																	const userId = decoded.id;
+
+																	const user = await User.findById(userId);
+																	if (!user) {
+																		return res.status(404).json({ message: "User not found" });
+																	}
+																	if (
+																		user.role === "user" &&
+																		(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
+																	) {
+																		return res.status(427).json({
+																			message: "Complete all onboarding steps before switching roles",
+																		});
+																	}
+
+																	const { confirmSwitch } = req.body;
+																	if (confirmSwitch === undefined) {
+																		return res.status(400).json({
+																			message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
+																		});
+																	}
+
+																	if (!confirmSwitch) {
+																		return res.status(200).json({
+																			message: "Role switch canceled by user.",
+																			role: user.role,
+																		});
+																	}
+
+																	// Switch roles only if user is switching to service provider
+																	const updatedRole = user.role === "user" ? "service_provider" : "user";
+																	user.role = updatedRole;
+																	await user.save();
+
+																	res.status(200).json({
+																		message: `Role successfully updated to ${updatedRole}`,
+																		role: updatedRole,
+																	});
+																} catch (error) {
+																	res.status(500).json({ message: "Internal server error", error: error.message });
+																}
+															}
+																,
 
 
-	getWalletBalance: async (req, res) => {
-		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-			const user = await User.findById(userId).select("wallet").exec();
-			if (!user) {
-				return res.status(404).json({ message: "User not found" });
-			}
-			res.status(200).json({ wallet: user.wallet });
-		} catch (error) {
-			res.status(500).json({ message: "Failed to fetch wallet balance", error });
-		}
-	}
+																getSettings: async (req, res) => {
+																	try {
+
+																		const settings = await Settings.findOne();
+
+																		if (!settings) {
+																			return res.status(404).json({ message: 'Settings not found' });
+																		}
+
+																		res.status(200).json(settings);
+																	} catch (error) {
+																		console.error('Error fetching settings:', error);
+																		res.status(500).json({ message: 'Internal Server Error', error: error.message });
+																	}
+																},
+
+
+																	getWalletBalance: async (req, res) => {
+																		try {
+																			const token = req.headers.authorization.split(' ')[1];
+																			const decoded = jwt.verify(token, process.env.JWT_SECRET);
+																			const userId = decoded.id;
+																			const user = await User.findById(userId).select("wallet").exec();
+																			if (!user) {
+																				return res.status(404).json({ message: "User not found" });
+																			}
+																			res.status(200).json({ wallet: user.wallet });
+																		} catch (error) {
+																			res.status(500).json({ message: "Failed to fetch wallet balance", error });
+																		}
+																	}
 
 
 
 
 
-	//// steps: {
-	// 	selectServices: user.selectServices,
-	// 	selectLocation: user.selectLocation,
-	// 	selectSubscription: user.selectSubscription,
-	// 	proofVerification: user.proofVerification,
-	// },
+		//// steps: {
+		// 	selectServices: user.selectServices,
+		// 	selectLocation: user.selectLocation,
+		// 	selectSubscription: user.selectSubscription,
+		// 	proofVerification: user.proofVerification,
+		// },
 
-};
+	};

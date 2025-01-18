@@ -9,6 +9,10 @@ async function sendOTP(toMobileNo) {
  if (toMobileNo == '8012981059' || toMobileNo == '8012981059') {
     otp = '123456'; // Return the fixed OTP for these numbers
   }
+  const otpExpiry = new Date(Date.now() + 10 * 60 * 1000); // Set expiry to 10 minutes from now
+
+    user.otp = otp;
+    user.otp_expiry = otpExpiry;
   const apiUrl = 'http://login4.spearuc.com/MOBILE_APPS_API/sms_api.php';
   const params = {
     type: 'smsquicksend',
