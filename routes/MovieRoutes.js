@@ -49,8 +49,8 @@ router.get("/get-shows/:id",authToken, ShowController.getShowById);
 //cast and crew 
 router.post('/cast/:movieId', authToken,CastandCrewController.createCast);
 router.post('/crew/:movieId', authToken,CastandCrewController.createCrew);
-router.put('/crew/:crewId', authToken, CastandCrewController.updateCrew);
-router.put('/cast/:castId',authToken,  CastandCrewController.updateCast)
+router.put('/crew/:castId/:movieId', authToken, CastandCrewController.updateCrew);
+router.put('/cast/:movieId',authToken,  CastandCrewController.updateCast);
 
 //date
 router.post('/add-timings', DateController.addOrUpdateShowTimings);

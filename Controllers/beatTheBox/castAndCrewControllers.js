@@ -14,60 +14,63 @@ AWS.config.update({
 module.exports = {
   createCast: async (req, res) => {
     try {
-      const { originalName, nameInMovie } = req.body;
       const { movieId } = req.params;
+      const { originalName, nameInMovie } = req.body;
       const castPhoto = req.files ? req.files.castPhoto : null;
+  
       if (!castPhoto) {
         return res.status(400).json({ message: 'Invalid castPhoto' });
-      }
-      console.log(originalName, nameInMovie, castPhoto);
+      } 
       const Photo = await uploadFile(castPhoto, "test-bucket-jonnas", "cast");
       if (!Photo) {
         return res.status(400).json({ message: "Failed to upload castPhoto" });
-      }
+      } 
       const newCastMember = {
         originalName,
         nameInMovie,
-        castPhoto: Photo,
+        castPhoto: Photo
       };
-      let castAndCrew = await CastAndCrew.findOne();
-      if (!castAndCrew) {
-        castAndCrew = new CastAndCrew({ cast: [newCastMember] });
-      } else {
-        castAndCrew.cast.push(newCastMember);
-      }
-      await castAndCrew.save();
       const movie = await Movie.findById(movieId);
       if (!movie) {
         return res.status(404).json({ message: "Movie not found" });
       }
+      let castAndCrew = await CastAndCrew.findOne({ movieId });
+      if (!castAndCrew) {
+        castAndCrew = new CastAndCrew({
+          movieId,
+          cast: [newCastMember]
+        });
+      } else {
+        castAndCrew.cast.push(newCastMember);
+      } 
+      await castAndCrew.save();
       const castEntry = {
         castId: castAndCrew._id,
         originalName: newCastMember.originalName,
         nameInMovie: newCastMember.nameInMovie,
         castPhoto: newCastMember.castPhoto,
+        movieId
       };
       movie.cast.push(castEntry);
       await movie.save();
-
       res.status(201).json({
         message: 'Cast member added successfully',
+        movie: movieId,
         cast: castAndCrew.cast,
       });
     } catch (error) {
-      console.log(error, 'error')
       res.status(500).json({
         message: 'Failed to add cast member',
         error: error.message,
       });
     }
-  },
+  }
+  ,
 
   createCrew: async (req, res) => {
     try {
-      const { originalName, designation } = req.body;
       const { movieId } = req.params;
-      
+      const { originalName, designation } = req.body;
       if (!originalName || !designation || !movieId) {
         return res.status(400).json({ message: 'Missing required fields' });
       }
@@ -84,28 +87,32 @@ module.exports = {
         designation,
         crewPhoto: CrewPic,
       };
-      let castAndCrew = await Crew.findOne();
-      if (!castAndCrew) {
-        castAndCrew = new Crew({ movieId, crew: [newCrewMember] });
-      } else {
-        castAndCrew.crew.push(newCrewMember);
-      }
-      await castAndCrew.save();
       const movie = await Movie.findById(movieId);
       if (!movie) {
         return res.status(404).json({ message: 'Movie not found' });
       }
+      let castAndCrew = await Crew.findOne({ movieId });
+      if (!castAndCrew) {
+        castAndCrew = new Crew({
+          movieId,
+          crew: [newCrewMember],
+        });
+      } else {
+        castAndCrew.crew.push(newCrewMember);
+      }
+      await castAndCrew.save();
       const crewEntry = {
         crewId: castAndCrew._id,
         originalName: newCrewMember.originalName,
         designation: newCrewMember.designation,
         crewPhoto: newCrewMember.crewPhoto,
+        movieId
       };
       movie.crew.push(crewEntry);
       await movie.save();
-  
       res.status(201).json({
         message: 'Crew member added successfully',
+        movie: movieId,
         crew: castAndCrew.crew,
       });
     } catch (error) {
@@ -114,90 +121,117 @@ module.exports = {
         error: error.message,
       });
     }
-  }
-  ,
+  },
 
   updateCrew: async (req, res) => {
     try {
-      const { crewId, originalName, designation, movieId } = req.body;
-      if (!crewId || !originalName || !designation) {
-        return res.status(400).json({ message: 'Missing fields required' });
+      const { crewId } = req.params;
+      const { originalName, designation } = req.body;
+      const crewPhotoFile = req.files ? req.files.crewPhoto : null;
+      
+      if (!originalName && !designation && !crewPhotoFile) {
+        return res.status(400).json({ message: 'No updates provided' });
       }
-      const crew = await CastAndCrew.findById(crewId);
-      if (!crew) {
+  
+      let castAndCrew = await Crew.findOne();
+      if (!castAndCrew) {
+        return res.status(404).json({ message: 'Crew not found' });
+      }
+  
+      const crewMember = castAndCrew.crew.id(crewId);
+      if (!crewMember) {
         return res.status(404).json({ message: 'Crew member not found' });
       }
-      let crewPhoto = crew.crewPhoto;
-      if (req.files && req.files.crewPhoto) {
-        const newCrewPhoto = req.files.crewPhoto;
-        crewPhoto = await uploadFile(newCrewPhoto, "test-bucket-jonnas", "crew");
-        if (!crewPhoto) {
-          return res.status(400).json({ message: "Invalid crewpic" });
+  
+      if (originalName) crewMember.originalName = originalName;
+      if (designation) crewMember.designation = designation;
+  
+      if (crewPhotoFile) {
+        const CrewPic = await uploadFile(crewPhotoFile, 'test-bucket-jonnas', 'crew');
+        if (!CrewPic) {
+          return res.status(400).json({ message: 'Failed to upload crew photo' });
         }
+        crewMember.crewPhoto = CrewPic;
       }
-      crew.originalName = originalName;
-      crew.designation = designation;
-      crew.crewPhoto = crewPhoto;
-      const updatedCrew = await crew.save();
-      if (movieId) {
-        const movie = await Movie.findById(movieId);
-        if (!movie) {
-          return res.status(404).json({ message: 'Movie not found' });
-        }
-        const crewIndex = movie.crew.indexOf(crewId);
-        if (crewIndex !== -1) {
-          movie.crewName[crewIndex] = originalName;
-          movie.designation[crewIndex] = designation;
-          await movie.save();
-        } else {
-          return res.status(404).json({ message: 'Crew member not found in movie crew list' });
-        }
-      }
-      res.status(200).json({ message: 'Crew updated successfully!', crew: updatedCrew });
-    } catch (error) {
-      res.status(500).json({ message: 'Error updating crew', error });
-    }
-  },
-
-  updateCast: async (req, res) => {
-    try {
-      const { castId, originalName, nameInMovie, movieId } = req.body;
-
-      if (!castId || !originalName || !nameInMovie) {
-        return res.status(400).json({ message: 'Cast ID, original name, and name in movie are required.' });
-      }
-      const existingCast = await CastAndCrew.findById(castId);
-      if (!existingCast) {
-        return res.status(404).json({ message: 'Cast not found.' });
-      }
-      let updatedPhoto = existingCast.castPhoto;
-      if (req.files && req.files.castPhoto) {
-        const castPhoto = req.files.castPhoto;
-        updatedPhoto = await uploadFile(castPhoto, "test-bucket-jonnas", "cast");
-        if (!updatedPhoto) {
-          return res.status(400).json({ message: 'Invalid cast photo.' });
-        }
-      }
-      existingCast.originalName = originalName;
-      existingCast.nameInMovie = nameInMovie;
-      existingCast.castPhoto = updatedPhoto;
-
-      const savedCast = await existingCast.save();
-      const movie = await Movie.findById(movieId);
+  
+      await castAndCrew.save();
+  
+      const movie = await Movie.findById(castAndCrew.movieId);
       if (!movie) {
         return res.status(404).json({ message: 'Movie not found' });
       }
-      const castIndex = movie.cast.indexOf(castId);
-      if (castIndex !== -1) {
-        movie.castName[castIndex] = originalName;
-        movie.nameInMovie[castIndex] = nameInMovie;
+  
+      const movieCrewEntry = movie.crew.find(entry => entry.crewId.toString() === crewId);
+      if (movieCrewEntry) {
+        movieCrewEntry.originalName = crewMember.originalName;
+        movieCrewEntry.designation = crewMember.designation;
+        movieCrewEntry.crewPhoto = crewMember.crewPhoto;
         await movie.save();
       }
-      res.status(200).json({ message: 'Cast updated successfully!', cast: savedCast });
+  
+      res.status(200).json({
+        message: 'Crew member updated successfully',
+        crew: castAndCrew.crew,
+      });
     } catch (error) {
-      res.status(500).json({ message: 'Error updating cast', error });
+      res.status(500).json({
+        message: 'Failed to update crew member',
+        error: error.message,
+      });
     }
-  },
+  }
+  ,
+
+  updateCast: async (req, res) => {
+    try {
+      const { castId } = req.params;
+      const { originalName, nameInMovie } = req.body;
+      const castPhoto = req.files ? req.files.castPhoto : null;
+      
+      if (!originalName && !nameInMovie && !castPhoto) {
+        return res.status(400).json({ message: 'No updates provided' });
+      }
+      let castAndCrew = await CastAndCrew.findOne();
+      if (!castAndCrew) {
+        return res.status(404).json({ message: 'Cast and Crew not found' });
+      }
+      const castMember = castAndCrew.cast.id(castId);
+      if (!castMember) {
+        return res.status(404).json({ message: 'Cast member not found' });
+      }
+      if (originalName) castMember.originalName = originalName;
+      if (nameInMovie) castMember.nameInMovie = nameInMovie;
+      if (castPhoto) {
+        const Photo = await uploadFile(castPhoto, "test-bucket-jonnas", "cast");
+        if (!Photo) {
+          return res.status(400).json({ message: "Failed to upload cast photo" });
+        }
+        castMember.castPhoto = Photo;
+      }
+      await castAndCrew.save();
+      const movie = await Movie.findById(castMember.movieId);
+      if (!movie) {
+        return res.status(404).json({ message: "Movie not found" });
+      }
+      const movieCastEntry = movie.cast.find(entry => entry.castId.toString() === castId);
+      if (movieCastEntry) {
+        movieCastEntry.originalName = castMember.originalName;
+        movieCastEntry.nameInMovie = castMember.nameInMovie;
+        movieCastEntry.castPhoto = castMember.castPhoto;
+        await movie.save();
+      }
+      res.status(200).json({
+        message: 'Cast member updated successfully',
+        cast: castAndCrew.cast,
+      });
+    } catch (error) {
+      console.log(error, 'error')
+      res.status(500).json({
+        message: 'Failed to update cast member',
+        error: error.message,
+      });
+    }
+  } ,
 
 
 
