@@ -537,7 +537,6 @@ module.exports = {
 
 	verify_otp: async (req, res) => {
 		try {
-			// Validate OTP input
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
 				.run(req);
@@ -546,23 +545,15 @@ module.exports = {
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-	
-			// Check authorization header
 			if (!req.headers.authorization) {
 				return res.status(401).json({ error: 'Authorization header missing' });
 			}
-	
-			// Decode JWT and extract user ID
 			const token = req.headers.authorization.split(' ')[1];
 			const decoded = jwt.verify(token, process.env.JWT_SECRET);
 			const userId = decoded.id;
-	
-			// Validate user ID
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
-	
-			// Fetch the user by ID
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
@@ -570,8 +561,8 @@ module.exports = {
 	
 			// Validate OTP and expiry
 			const { otp, otp_expiry } = user;
-			if (!otp || !otp_expiry) {
-				return res.status(400).json({ error: 'OTP not found or expired' });
+			if (!otp) {
+				return res.status(400).json({ error: 'OTP not found' });
 			}
 	
 			if (Date.now() > new Date(otp_expiry).getTime()) {
