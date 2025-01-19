@@ -1,21 +1,12 @@
 const mongoose = require("mongoose");
 
 const screenSchema = new mongoose.Schema({
-  screenNumber: {
-    type: String,
-    required: true,
-  },
-  status: {type: String, required: false, default: 'Active'},
-  movieTheater: {
-    type: mongoose.Schema.Types.ObjectId,
-    required: true,
-    ref: 'MovieTheater', 
-  },
-
-  
-  
+  screenNumber: { type: String, required: true, },
+  status: { type: String, required: false, default: 'Active' },
+  movieTheater: { type: mongoose.Schema.Types.ObjectId, required: true, ref: 'MovieTheater', },
+  layout_status: { type: Boolean, required: false, default: false },
+  seatLayout: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Seat' }]
 }, { timestamps: true });
-
 
 const Screen = mongoose.model('Screen', screenSchema);
 
