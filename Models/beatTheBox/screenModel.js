@@ -1,7 +1,7 @@
 const mongoose = require("mongoose");
 
 const screenSchema = new mongoose.Schema({
-  screenNumber: { type: String, required: true },
+  screenName: { type: String, required: true },
   status: { type: String, required: false, default: 'Active' },
   movieTheater: { type: mongoose.Schema.Types.ObjectId, required: false, ref: 'MovieTheater', },
   layout_status: { type: Boolean, required: false, default: false },

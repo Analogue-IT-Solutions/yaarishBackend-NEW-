@@ -7,8 +7,10 @@ const ScreenController = require('../Controllers/beatTheBox/ScreenControllers');
 const SeatLayoutController = require('../Controllers/beatTheBox/seatLayoutController');
 const MovieController = require('../Controllers/beatTheBox/MovieController');
 const  ShowController = require('../Controllers/beatTheBox/ShoowControllers');
+const crewController = require("../Controllers/beatTheBox/crewController.js");
 const CastandCrewController = require('../Controllers/beatTheBox/castAndCrewControllers');
 const DateController = require('../Controllers/beatTheBox/DateController');
+const CastController = require("../Controllers/beatTheBox/CastController");
 
 
 //movie
@@ -23,36 +25,45 @@ router.post ('/change-password', authToken, MovieTheaterController.change_passwo
 router.get('/Profile',authToken, MovieTheaterController.Profile);
 
 //Screen
-router.post('/create-screen',authToken, ScreenController.AddScreen);
-router.patch('/update-screen/:id', authToken,ScreenController.updateScreen);
+router.post('/create-screen',authToken, ScreenController.AddScreen); //validation for screen name pending
+router.patch('/update-screen', authToken,ScreenController.updateScreen);//validation for screen name pending
 router.get('/get-screens',authToken, ScreenController.getScreens );
 
-
-
 //Seat Layout
-router.post("/seat-layout",authToken, SeatLayoutController.createSeatLayout); 
-router.get("/seat-layout/:screenId",authToken, SeatLayoutController.getSeatLayout); 
+router.post("/seat-layout",authToken, SeatLayoutController.createSeatLayout);
+router.get("/seat-layout/:screenId",authToken, SeatLayoutController.getSeatLayout);
 router.patch("/seat-layout/:screenId",authToken, SeatLayoutController.updateSeatAvailability);
-
-
-//Movie
-router.post('/movies',authToken, MovieController.createMovie);
-router.get('/get-movies',authToken, MovieController.getMovies);
-router.get('/movies/:id',authToken, MovieController.getMovieById);
-router.put('/update-movies/:id',authToken, MovieController.updateMovie);
 
 //show
 router.post("/shows",authToken, ShowController.createShow);
-router.put("/shows/:id",authToken, ShowController.updateShow);
+router.put("/shows",authToken, ShowController.updateShow);
 router.get("/get-shows",authToken, ShowController.getAllShows);
-router.get("/get-shows/:id",authToken, ShowController.getShowById);
+// router.get("/get-shows/:id",authToken, ShowController.getShowById);
+
+//Movie
+router.post('/movies',authToken, MovieController.createMovie);
+router.put('/update-movies',authToken, MovieController.updateMovie);
+router.get('/get-movies/:id',authToken, MovieController.getMovies);
+// router.get('/movie/:id',authToken, MovieController.getMovieById);
+
+// cast
+router.get('/cast/:id', authToken,CastController.getMovieCastMembers);
+router.post('/cast', authToken,CastController.addCast);
+router.patch('/cast', authToken,CastController.updateCast);
+router.delete('/cast/:id', authToken,CastController.deleteCast);
+
+//crew
+router.get('/crew/:id', authToken,crewController.getMovieCrewMembers);
+router.post('/crew', authToken,crewController.addCrew);
+router.patch('/crew', authToken,crewController.updateCrew);
+router.delete('/crew/:id', authToken,crewController.deleteCrew);
 
 //cast and crew 
-router.post('/cast/:movieId', authToken,CastandCrewController.createCast);
-router.post('/crew/:movieId', authToken,CastandCrewController.createCrew);
-router.put('/crew/:crewId/:movieId', authToken, CastandCrewController.updateCrew);
-router.put('/cast/:castId/:movieId',authToken,  CastandCrewController.updateCast);
-router.get('/getCatAndCrew',authToken, CastandCrewController.getCast);
+// router.post('/cast/:movieId', authToken,CastandCrewController.createCast);
+// router.post('/crew/:movieId', authToken,CastandCrewController.createCrew);
+// router.put('/crew/:crewId/:movieId', authToken, CastandCrewController.updateCrew);
+// router.put('/cast/:castId/:movieId',authToken,  CastandCrewController.updateCast);
+// router.get('/getCatAndCrew',authToken, CastandCrewController.getCast);
 
 //date
 router.post('/add-date-movie',authToken, DateController.addMovieToDate);

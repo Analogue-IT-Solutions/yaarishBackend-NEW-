@@ -1,72 +1,81 @@
+const Screen = require('../../Models/beatTheBox/screenModel');
 const Show = require('../../Models/beatTheBox/showTiming');
 
 
 module.exports = {
-    createShow : async (req, res) => {
-        try {
-          const { showTime, screenId, screenNumber } = req.body;
-          const newShow = new Show({
-            showTime,
-            screenId,
-            screenNumber,
-          });
-      
-          await newShow.save();
-          return res.status(201).json({
-            message: "Show created successfully",
-            show: newShow,
-          });
-        } catch (error) {
-          return res.status(500).json({ error: "Failed to create show" });
-        }
-      },
-
-      updateShow : async (req, res) => {
-        try {
-          const { id } = req.params;
-          const { showTime, screenId, screenNumber } = req.body;
-          let show = await Show.findById(id);
-      
-          if (!show) {
-            return res.status(404).json({ error: "Show not found" });
-          }
-          show.showTime = showTime || show.showTime;
-          show.screenId = screenId || show.screenId;
-          show.screenNumber = screenNumber || show.screenNumber;
-          if (screenId) {
-            show = await show.populate("screenId").execPopulate();
-          }
-          await show.save();
-          return res.status(200).json({
-            message: "Show updated successfully",
-            show,
-          });
-        } catch (error) {
-          return res.status(500).json({ error: "Failed to update show" });
-        }
-      },
-
-      getAllShows : async (req, res) => {
-        try {
-          const shows = await Show.find().populate("screenId").exec();
-          return res.status(200).json({ shows });
-        } catch (error) {
-          return res.status(500).json({ error: "Failed to fetch shows" });
-        }
-      },
-
-      getShowById : async (req, res) => {
-        try {
-          const { id } = req.params;
-          const show = await Show.findById(id).populate("screenId").exec();
-      
-          if (!show) {
-            return res.status(404).json({ error: "Show not found" });
-          }
-      
-          return res.status(200).json({ show });
-        } catch (error) {
-          return res.status(500).json({ error: "Failed to fetch show" });
-        }
+  createShow: async (req, res) => {
+    try {
+      const { showName, showTime, screenId } = req.body;
+      const screenExists = await Screen.findById(screenId);
+      if (!screenExists) {
+        return res.status(404).json({ message: 'Movie Theater not found' });
       }
+      const showNameInLowerCase = showName.toLowerCase();
+      const showExistsByName = await Show.findOne({ showName: showNameInLowerCase, screenId });
+      if (showExistsByName) {
+        return res.status(400).json({ message: 'Show name already exists' });
+      }
+      const showExistsByTimeAndScreen = await Show.findOne({ showTime, screenId });
+      if (showExistsByTimeAndScreen) {
+        return res.status(400).json({ message: 'Show time already exists for this screen' });
+      }
+      await Show.create({ showName: showNameInLowerCase, showTime, screenId });
+      return res.status(201).json({ message: "Show created successfully" });
+    } catch (error) {
+      return res.status(500).json({ error: "Failed to create show" });
+    }
+  },
+
+  updateShow: async (req, res) => {
+    try {
+      const { showId, showTime, showName } = req.body;
+      const show = await Show.findById(showId);
+      if (!show) {
+        return res.status(404).json({ error: "Show not found" });
+      }
+      if (showTime) {
+        const showExistsByTimeAndScreen = await Show.findOne({ showTime, screenId: show.screenId });
+        if (showExistsByTimeAndScreen) {
+          return res.status(400).json({ message: 'Show time already exists for this screen' });
+        }
+        show.showTime = showTime || show.showTime;
+      }
+      if (showName) {
+        const showNameInLowerCase = showName.toLowerCase();
+        const showExists = await Show.findOne({ showName: showNameInLowerCase });
+        if (showExists) {
+          return res.status(400).json({ message: 'Show already exists' });
+        }
+        show.showName = showName || show.showName;
+      }
+      await show.save();
+      return res.status(200).json({ message: "Show updated successfully" });
+    } catch (error) {
+      return res.status(500).json({ error: "Failed to update show" });
+    }
+  },
+
+  getAllShows: async (req, res) => {
+    try {
+      const shows = await Show.find().sort({ createdAt: -1 });
+      return res.status(200).json({ shows });
+    } catch (error) {
+      return res.status(500).json({ error: "Failed to fetch shows" });
+    }
+  },
+
+  // getShowById: async (req, res) => {
+  //   try {
+  //     const { id } = req.params;
+  //     const show = await Show.findById(id).populate("screenId").exec();
+
+  //     if (!show) {
+  //       return res.status(404).json({ error: "Show not found" });
+  //     }
+
+  //     return res.status(200).json({ show });
+  //   } catch (error) {
+  //     return res.status(500).json({ error: "Failed to fetch show" });
+  //   }
+  // }
 }
