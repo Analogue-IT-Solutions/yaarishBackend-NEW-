@@ -1,6 +1,5 @@
 const mongoose = require('mongoose');
 
-
 const MovieSchema = new mongoose.Schema({
   movieName: { type: String, required: false },
   moviePoster: { type: String, required: false },

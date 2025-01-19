@@ -57,7 +57,8 @@ module.exports = {
 
   getAllShows: async (req, res) => {
     try {
-      const shows = await Show.find().sort({ createdAt: -1 });
+      const screenId = req.params.id;
+      const shows = await Show.find({ screenId: screenId }).sort({ createdAt: -1 });
       return res.status(200).json({ shows });
     } catch (error) {
       return res.status(500).json({ error: "Failed to fetch shows" });

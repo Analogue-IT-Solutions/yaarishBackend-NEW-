@@ -11,6 +11,7 @@ const crewController = require("../Controllers/beatTheBox/crewController.js");
 const CastandCrewController = require('../Controllers/beatTheBox/castAndCrewControllers');
 const DateController = require('../Controllers/beatTheBox/DateController');
 const CastController = require("../Controllers/beatTheBox/CastController");
+const datesAndShowsController = require("../Controllers/beatTheBox/datesAndShowsController.js");
 
 
 //movie
@@ -37,7 +38,7 @@ router.patch("/seat-layout/:screenId",authToken, SeatLayoutController.updateSeat
 //show
 router.post("/shows",authToken, ShowController.createShow);
 router.put("/shows",authToken, ShowController.updateShow);
-router.get("/get-shows",authToken, ShowController.getAllShows);
+router.get("/get-shows/:id",authToken, ShowController.getAllShows);
 // router.get("/get-shows/:id",authToken, ShowController.getShowById);
 
 //Movie
@@ -58,19 +59,14 @@ router.post('/crew', authToken,crewController.addCrew);
 router.patch('/crew', authToken,crewController.updateCrew);
 router.delete('/crew/:id', authToken,crewController.deleteCrew);
 
-//cast and crew 
-// router.post('/cast/:movieId', authToken,CastandCrewController.createCast);
-// router.post('/crew/:movieId', authToken,CastandCrewController.createCrew);
-// router.put('/crew/:crewId/:movieId', authToken, CastandCrewController.updateCrew);
-// router.put('/cast/:castId/:movieId',authToken,  CastandCrewController.updateCast);
-// router.get('/getCatAndCrew',authToken, CastandCrewController.getCast);
-
 //date
-router.post('/add-date-movie',authToken, DateController.addMovieToDate);
+// router.post('/add-date-movie',authToken, DateController.addMovieToDate);
 // router.get('/available-show-timings/:date/:screenId', DateController.getAvailableShowTimings);
 // router.get('/movies-by-date/:date', DateController.getMoviesByDate);
 
-
+// time slots
+router.get('/timeslots/:id', authToken,datesAndShowsController.getDatesAndShows);
+router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
 
 
 
