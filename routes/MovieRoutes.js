@@ -67,6 +67,7 @@ router.delete('/crew/:id', authToken,crewController.deleteCrew);
 // time slots
 router.get('/timeslots/:id', authToken,datesAndShowsController.getDatesAndShows);
 router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
+router.put('/updateTimeslots/:dateId',authToken,datesAndShowsController.updateDatesAndShows);
 
 
 
