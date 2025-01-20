@@ -28,7 +28,7 @@ module.exports = {
 
   updateShow: async (req, res) => {
     try {
-      const { showId, showTime, showName } = req.body;
+      const { showId, showTime, showName, status } = req.body;
       const show = await Show.findById(showId);
       if (!show) {
         return res.status(404).json({ error: "Show not found" });
@@ -47,6 +47,7 @@ module.exports = {
           return res.status(400).json({ message: 'Show already exists' });
         }
         show.showName = showName || show.showName;
+        show.status = status || show.status;
       }
       await show.save();
       return res.status(200).json({ message: "Show updated successfully" });
@@ -58,10 +59,19 @@ module.exports = {
   getAllShows: async (req, res) => {
     try {
       const screenId = req.params.id;
-      const shows = await Show.find({ screenId: screenId }).sort({ createdAt: -1 });
+      const shows = await Show.find({ screenId: screenId, status: 'Active' }).sort({ createdAt: -1 });
       return res.status(200).json({ shows });
     } catch (error) {
       return res.status(500).json({ error: "Failed to fetch shows" });
+    }
+  },
+
+  getShows: async (req, res) => {
+    try{
+      const shows = await Show.find({status: 'Active'}).sort({createdAt: -1});
+      return res.status(200).json({shows});
+    } catch (error) {
+      return res.status(500).json({error: "Failed to fetch shows"});
     }
   },
 

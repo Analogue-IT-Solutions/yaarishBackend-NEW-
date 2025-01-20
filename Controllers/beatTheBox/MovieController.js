@@ -67,6 +67,15 @@ module.exports = {
     }
   },
 
+  getAllMovie: async (req, res) => {
+    try{
+      const movies = await Movie.find({status: 'Active'}).sort({createdAt: -1});
+      return res.status(200).json({movies});
+    } catch (error) {
+      res.status(500).json({message: 'Failed to retrive mvoies', error: error.message});
+    }
+  },
+
   getMovieById: async (req, res) => {
     try {
       const movieId = req.params.id;
