@@ -68,59 +68,25 @@ module.exports = {
     },
     updateDatesAndShows: async (req, res) => {
         try {
-            const {dateId} = req.params
-            const { movieId, date, show, status } = req.body;
-            if (!movieId || !date || !Array.isArray(show) || show.length === 0) {
-                return res.status(400).json({ message: "Invalid input: movieId, date, and show are required." });
-            }
-            const existingRecord = await datesAndShows.findById(dateId);
-            if (!existingRecord) {
+            const dateId = req.params.id;
+            const datesAndShowsExists = await datesAndShows.findById(dateId);
+            if (!datesAndShowsExists) {
                 return res.status(404).json({ message: "Record not found." });
             }
-            const movieExists = await Movie.findById(movieId);
-            if (!movieExists) {
-                return res.status(400).json({ message: "Invalid movie details." });
+            if (datesAndShowsExists.status === "Active") {
+                datesAndShowsExists.status = "Inactive";
+                await datesAndShowsExists.save();
+                return res.status(200).json({ message: "Status is Inactive." });
+            } else {
+                datesAndShowsExists.status = "Active";
+                await datesAndShowsExists.save();
+                return res.status(200).json({ message: "Status is Active." });
             }
-            // const allocatedScreenId = movieExists.screen;
-            // const invalidShow = await Shows.findOne({
-            //     _id: { $in: show },
-            //     screenId: { $ne: allocatedScreenId },
-            // });
-            // if (invalidShow) {
-            //     return res.status(400).json({
-            //         error: `Show with ID ${invalidShow._id} is not allocated to the correct screen.`,
-            //     });
-            // }
-            const [day, month, year] = date.split('/');
-            if (!day || !month || !year) {
-                return res.status(400).json({ message: "Invalid date format. Please use DD/MM/YYYY." });
-            }
-            const formattedDate = new Date(`${year}-${month}-${day}`);
-            const conflictingShows = await datesAndShows.find({
-                _id: { $ne: dateId },
-                date: formattedDate,
-                show: { $in: show },
-            });
-            if (conflictingShows.length > 0) {
-                return res.status(400).json({
-                    message: `One or more shows are already scheduled for this date.`,
-                });
-            }
-            existingRecord.movie = movieId;
-            existingRecord.screen = movieExists.screen;
-            existingRecord.date = formattedDate;
-            existingRecord.show = show;
-            existingRecord.status = status;
-            await existingRecord.save();
-            return res.status(200).json({ message: "Date and Time updated successfully." });
         } catch (error) {
             console.error(error);
             return res.status(500).json({ message: "Internal server error." });
         }
     },
-
-
-    
 }
 // if (isNaN(formattedDate.getTime())) {
 //     return res.status(400).json({ message: "Invalid date format. Please provide a valid date." });
