@@ -14,3 +14,4 @@ const DateSchema = new mongoose.Schema({
 const TimeSlots = mongoose.model('TimeSlots', DateSchema);
 
 module.exports = TimeSlots;
+9
