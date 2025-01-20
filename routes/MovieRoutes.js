@@ -19,7 +19,7 @@ router.post('/register', MovieTheaterController.register_movie);
 router.post('/login', MovieTheaterController.login);
 router.post('/Movie_details', authToken, MovieTheaterController.movie_Details);
 router.post('/Bank_details', authToken, MovieTheaterController.bank_Details);
-router.patch('/update-bank/:id', authToken, MovieTheaterController.updateBankDetails);
+// router.patch('/update-bank/:id', authToken, MovieTheaterController.updateBankDetails);
 router.post('/passord-verification', authToken, MovieTheaterController.change_Password_otp);
 router.post('/verify-otp-movie', authToken, MovieTheaterController.verify_otp_movie);
 router.post ('/change-password', authToken, MovieTheaterController.change_password);
@@ -39,12 +39,14 @@ router.patch("/seat-layout/:screenId",authToken, SeatLayoutController.updateSeat
 router.post("/shows",authToken, ShowController.createShow);
 router.put("/shows",authToken, ShowController.updateShow);
 router.get("/get-shows/:id",authToken, ShowController.getAllShows);
+router.get('/getAllShows', authToken, ShowController.getShows);
 // router.get("/get-shows/:id",authToken, ShowController.getShowById);
 
 //Movie
 router.post('/movies',authToken, MovieController.createMovie);
 router.put('/update-movies',authToken, MovieController.updateMovie);
 router.get('/get-movies/:id',authToken, MovieController.getMovies);
+router.get('/getAll-movies', authToken, MovieController.getAllMovie);
 // router.get('/movie/:id',authToken, MovieController.getMovieById);
 
 // cast
