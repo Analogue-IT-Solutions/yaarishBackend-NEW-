@@ -5,6 +5,7 @@ const datesAndShowsSchema = new mongoose.Schema({
     movie: { type: mongoose.Schema.Types.ObjectId, ref: "Movie", required: true},
     date: { type: Date, required: true },
     show: [{ type: mongoose.Schema.Types.ObjectId, ref: "Shows", required: true }],
+    status: {type: String, required: false, default: 'Active'},
 }, {
     timestamps: true
 });

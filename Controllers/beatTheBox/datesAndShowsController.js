@@ -69,7 +69,7 @@ module.exports = {
     updateDatesAndShows: async (req, res) => {
         try {
             const {dateId} = req.params
-            const { movieId, date, show } = req.body;
+            const { movieId, date, show, status } = req.body;
             if (!movieId || !date || !Array.isArray(show) || show.length === 0) {
                 return res.status(400).json({ message: "Invalid input: movieId, date, and show are required." });
             }
@@ -110,13 +110,16 @@ module.exports = {
             existingRecord.screen = movieExists.screen;
             existingRecord.date = formattedDate;
             existingRecord.show = show;
+            existingRecord.status = status;
             await existingRecord.save();
             return res.status(200).json({ message: "Date and Time updated successfully." });
         } catch (error) {
             console.error(error);
             return res.status(500).json({ message: "Internal server error." });
         }
-    }
+    },
+
+
     
 }
 // if (isNaN(formattedDate.getTime())) {
