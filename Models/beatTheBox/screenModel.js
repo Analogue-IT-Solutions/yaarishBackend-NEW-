@@ -5,6 +5,7 @@ const screenSchema = new mongoose.Schema({
   status: { type: String, required: false, default: 'Active' },
   movieTheater: { type: mongoose.Schema.Types.ObjectId, required: false, ref: 'MovieTheater', },
   layout_status: { type: Boolean, required: false, default: false },
+  status: {type: String, required: false, default: 'Active'},
   // seatLayout: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Seat' }]
 }, { timestamps: true });
 

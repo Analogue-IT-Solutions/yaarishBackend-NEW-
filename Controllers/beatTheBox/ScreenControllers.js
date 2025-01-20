@@ -61,7 +61,7 @@ module.exports = {
     getScreens: async (req, res) => {
         try {
             const movieTheaterId = req.movieTheaterId;
-            const allScreens = await Screen.find({ movieTheater: movieTheaterId }).sort({ createdAt:-1 });
+            const allScreens = await Screen.find({ movieTheater: movieTheaterId, status: 'Active' }).sort({ createdAt:-1 });
             if (!allScreens) {
                 return res.status(404).json({ message: "User not found" });
             }
