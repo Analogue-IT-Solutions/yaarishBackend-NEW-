@@ -70,7 +70,7 @@ module.exports = {
   getAllMovie: async (req, res) => {
     try{
       const movieTheaterId = req.movieTheaterId;
-      const movies = await Movie.find({status: 'Active'}).sort({createdAt: -1});
+      const movies = await Movie.find({movieTheaterId: movieTheaterId, status: 'Active'}).sort({createdAt: -1});
       return res.status(200).json({movies});
     } catch (error) {
       res.status(500).json({message: 'Failed to retrive mvoies', error: error.message});

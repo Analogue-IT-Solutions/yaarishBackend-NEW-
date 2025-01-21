@@ -73,9 +73,7 @@ router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
 router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesAndShows);
 
 
-//city
-router.post('/city', authToken, CityController.addCity);
-router.put('/updateCity', authToken, CityController.updateCity);
+
 router.get('/getCity', authToken, CityController.getCities);  
 
 

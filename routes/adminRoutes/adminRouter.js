@@ -11,6 +11,7 @@ const NotificationController = require('../../Controllers/AdminControllers/Admin
 const executiveController = require('../../Controllers/AdminControllers/Admin/executiveController');
 const movieTheaterController = require('../../Controllers/AdminControllers/Admin/movieTheaterController');
 const TimeController = require('../../Controllers/AdminControllers/Admin/timeController');
+const CityController = require('../../Controllers/AdminControllers/Admin/cityController');
 
 adminRouter.get("/dashboard", adminController.dashBoard);
 adminRouter.get("/update-profile", adminController.update_profile);
@@ -73,6 +74,11 @@ adminRouter.get("/delete-banner/:id", BannerController.deleteBanner);
 adminRouter.get('/time', TimeController.time);
 adminRouter.post('/addtime', TimeController.addTime);
 adminRouter.get('/delete-time/:id', TimeController.deleteTime);
+
+//city
+adminRouter.get('/city', CityController.allCities);
+adminRouter.post('/addCity', CityController.addCity);
+adminRouter.post('/updateCity/:id', CityController.updateCity);
 
 
 
