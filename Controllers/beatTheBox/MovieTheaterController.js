@@ -9,7 +9,7 @@ const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const { sendOtp } = require('../../middleware/LoginMiddleware.js');
 const jwt = require("jsonwebtoken");
 const { generateToken } = require("../../middleware/theaterMiddleWare.js");
-
+const City = require('../../Models/beatTheBox/city.js');
 const bcrypt = require("bcryptjs");
 const nodemailer = require('nodemailer'); const { generateRandomPassword } = require('../../middleware/LoginMiddleware.js');
 const { sendMailCredentials } = require('../../middleware/LoginMiddleware.js');
@@ -82,69 +82,6 @@ module.exports = {
             res.status(500).json({ message: 'An error occurred while registering the movie theater.' });
         }
     },
-
-
-    // login: async (req, res) => {
-    //     try {
-    //         const { email_id, password, fcm_token } = req.body;
-
-    //         if (!email_id || !password) {
-    //             return res.status(400).json({ message: "name and password are required." });
-    //         }
-    //         const movie = await MovieTheater.findOne({ email_id })
-    //             .populate('movie_details')
-    //             .populate('bank_details')
-    //             .populate('Movie_theater_name');
-
-    //         if (!movie) {
-    //             return res.status(404).json({ message: "User not found." });
-    //         }
-
-    //         const isPasswordMatch = await bcrypt.compare(password, movie.password);
-    //         if (!isPasswordMatch) {
-    //             return res.status(401).json({ message: "Invalid password." });
-    //         }
-
-    //         if (fcm_token) {
-    //             if (Array.isArray(fcm_token)) {
-    //                 movie.fcm_token = fcm_token;
-    //             } else {
-    //                 movie.fcm_token = [...(movie.fcm_token || []), fcm_token];
-    //             }
-    //             await movie.save();
-    //         }
-
-    //         const secretKey = process.env.JWT_SECRET;
-    //         if (!secretKey) {
-    //             throw new Error('JWT secret key is not defined');
-    //         }
-
-    //         const token = jwt.sign(
-    //             {
-    //                 id: movie._id,
-    //                 movieTheaterId: movie._id,
-    //                 email: movie.email,
-    //                 activeRole: movie.role
-    //             },
-    //             secretKey,
-    //             { expiresIn: '60d' }
-    //         );
-
-    //         return res.status(200).json({
-    //             message: "Login successful",
-    //             // user: {
-    //             userName: movie.Movie_theater_name,
-    //             token: token,
-    //             movie_details: movie.movie_details,
-    //             bank_details: movie.bank_details,
-    //             // },
-    //         });
-    //         console.log(user)
-    //     } catch (error) {
-    //         console.error("Error during login:", error.message);
-    //         return res.status(500).json({ message: "Server error", error: error.message });
-    //     }
-    // },
 
     change_Password_otp: async (req, res) => {
         try {
@@ -282,12 +219,19 @@ module.exports = {
                 status: req.body.status || "Active",
             });
             await movieDetails.save();
+            existingMovieTheater.movie_details = movieDetails._id;
+            existingMovieTheater.movieTheaterName = movieDetails.theaterName;
+            existingMovieTheater.location = movieDetails.location;
+            existingMovieTheater.Area = movieDetails.Area;
+            existingMovieTheater.Address = movieDetails.Address;
+            existingMovieTheater.latitude = movieDetails.latitude;
+            existingMovieTheater.longitude = movieDetails.longitude;
             existingMovieTheater.screen_status = "BankDetails";
+    
             await existingMovieTheater.save();
             res.status(201).json({
                 message: "Movie details created successfully!",
                 screen_status: existingMovieTheater.screen_status,
-
             });
         } catch (error) {
             console.error("Error in movie_Details:", error);
@@ -296,9 +240,7 @@ module.exports = {
                 error: error.message,
             });
         }
-    }
-
-    ,
+    },
 
     bank_Details: async (req, res) => {
         try {
@@ -331,6 +273,12 @@ module.exports = {
             });
 
             await bankDetails.save();
+            existingMovieTheater.bank_details = bankDetails._id;
+            existingMovieTheater.bankName = bankDetails.bankName;
+            existingMovieTheater.accountNumber = bankDetails.accountNumber;
+            existingMovieTheater.accountType = bankDetails.accountType;
+            existingMovieTheater.Branch = bankDetails.Branch;
+            existingMovieTheater.IFSC_code = bankDetails.IFSC_code;
             existingMovieTheater.screen_status = "VerificationCompleted";
             await existingMovieTheater.save();
 
@@ -348,9 +296,7 @@ module.exports = {
                 error: error.message
             });
         }
-    }
-
-    ,
+    },
 
     // updateBankDetails: async (req, res) => {
     //     try {

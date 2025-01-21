@@ -69,6 +69,7 @@ module.exports = {
 
   getAllMovie: async (req, res) => {
     try{
+      const movieTheaterId = req.movieTheaterId;
       const movies = await Movie.find({status: 'Active'}).sort({createdAt: -1});
       return res.status(200).json({movies});
     } catch (error) {
