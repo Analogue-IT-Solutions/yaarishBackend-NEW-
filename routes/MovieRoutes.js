@@ -40,7 +40,7 @@ router.get('/get-screens',authToken, ScreenController.getScreens );
 router.post("/shows",authToken, ShowController.createShow);
 router.put("/shows",authToken, ShowController.updateShow);
 router.get("/get-shows/:id",authToken, ShowController.getAllShows);
-router.get('/getAllShows', authToken, ShowController.getShows);
+// router.get('/getAllShows', authToken, ShowController.getShows);
 // router.get("/get-shows/:id",authToken, ShowController.getShowById);
 
 //Movie

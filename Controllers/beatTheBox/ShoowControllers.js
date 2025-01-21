@@ -66,15 +66,15 @@ module.exports = {
     }
   },
 
-  getShows: async (req, res) => {
-    try{
-      const movieTheaterId = req.movieTheaterId;
-      const shows = await Show.find({movieTheaterId:movieTheaterId, status: 'Active'}).sort({createdAt: -1});
-      return res.status(200).json({shows});
-    } catch (error) {
-      return res.status(500).json({error: "Failed to fetch shows"});
-    }
-  },
+  // getShows: async (req, res) => {
+  //   try{
+  //     const movieTheaterId = req.movieTheaterId;
+  //     const shows = await Show.find({movieTheaterId:movieTheaterId, status: 'Active'}).sort({createdAt: -1});
+  //     return res.status(200).json({shows});
+  //   } catch (error) {
+  //     return res.status(500).json({error: "Failed to fetch shows"});
+  //   }
+  // },
 
   // getShowById: async (req, res) => {
   //   try {

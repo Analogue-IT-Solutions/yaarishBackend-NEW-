@@ -8,8 +8,8 @@ const MovieSchema = new mongoose.Schema({
   censorship: { type: String, required: false },
   language: { type: String, required: false },
   status: { type: String, required: false, default: "Active" },
-  screen: { type: mongoose.Schema.Types.ObjectId, ref: "Screen", required: true },
-  city: { type: mongoose.Schema.Types.ObjectId, ref: "City", required: true },
+  screen: { type: mongoose.Schema.Types.ObjectId, ref: "Screen", required: false },
+  location: { type: String, required: false },
   
 }, {
   timestamps: true

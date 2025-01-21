@@ -1,4 +1,5 @@
 const Movie = require('../../Models/beatTheBox/Movie.js');
+const MovieTheater = require('../../Models/beatTheBox/movieTheater.js');
 const Screen = require('../../Models/beatTheBox/screenModel.js');
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 
@@ -67,15 +68,22 @@ module.exports = {
     }
   },
 
-  getAllMovie: async (req, res) => {
-    try{
-      const movieTheaterId = req.movieTheaterId;
-      const movies = await Movie.find({movieTheaterId: movieTheaterId, status: 'Active'}).sort({createdAt: -1});
-      return res.status(200).json({movies});
-    } catch (error) {
-      res.status(500).json({message: 'Failed to retrive mvoies', error: error.message});
+  
+getAllMovie: async (req, res) => {
+  try {
+    const movieTheaterId = req.movieTheaterId;
+    const movieTheater = await MovieTheater.findById(movieTheaterId);
+    if (!movieTheater) {
+      return res.status(404).json({ message: 'Movie theater not found' });
     }
-  },
+    const movies = await Movie.find({
+      status: 'Active',
+    }).sort({ createdAt: -1 });
+    return res.status(200).json({ movies });
+  } catch (error) {
+    return res.status(500).json({ message: 'Failed to retrieve movies', error: error.message });
+  }
+},
 
   getMovieById: async (req, res) => {
     try {
