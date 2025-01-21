@@ -8,7 +8,7 @@ module.exports = {
       const { showName, showTime, screenId } = req.body;
       const screenExists = await Screen.findById(screenId);
       if (!screenExists) {
-        return res.status(404).json({ message: 'Movie Theater not found' });
+        return res.status(404).json({ message: 'screen not found' });
       }
       const showNameInLowerCase = showName.toLowerCase();
       const showExistsByName = await Show.findOne({ showName: showNameInLowerCase, screenId });
