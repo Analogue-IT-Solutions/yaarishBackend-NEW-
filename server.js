@@ -170,7 +170,6 @@ app.get("/", async (req, res) => {
 app.use("/auth", adminAuthRouter);
 app.use("/admin", isAdmin, adminRouter);
 
-
 //user routes
 app.use('/api', UserRoutes);
 
@@ -178,7 +177,6 @@ app.use('/api', UserRoutes);
 app.use('/api/movie', MovieRoutes);
 
 app.use('/settings', docsRoutes);
-
 
 // //payment routes
 // app.use('/api', PaymentRoutes)
@@ -191,5 +189,3 @@ app.listen(port, async (req, res) => {
 });
 
 process.env.TZ = "Asia/Calcutta";
-
-//hello

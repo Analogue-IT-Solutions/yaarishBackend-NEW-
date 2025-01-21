@@ -32,9 +32,9 @@ router.patch('/update-screen', authToken,ScreenController.updateScreen);//valida
 router.get('/get-screens',authToken, ScreenController.getScreens );
 
 //Seat Layout
-router.post("/seat-layout",authToken, SeatLayoutController.createSeatLayout);
-router.get("/seat-layout/:screenId",authToken, SeatLayoutController.getSeatLayout);
-router.patch("/seat-layout/:screenId",authToken, SeatLayoutController.updateSeatAvailability);
+// router.post("/seat-layout",authToken, SeatLayoutController.createSeatLayout);
+// router.get("/seat-layout/:screenId",authToken, SeatLayoutController.getSeatLayout);
+// router.patch("/seat-layout/:screenId",authToken, SeatLayoutController.updateSeatAvailability);
 
 //show
 router.post("/shows",authToken, ShowController.createShow);
