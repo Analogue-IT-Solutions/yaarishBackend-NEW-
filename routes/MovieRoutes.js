@@ -12,6 +12,7 @@ const CastandCrewController = require('../Controllers/beatTheBox/castAndCrewCont
 const DateController = require('../Controllers/beatTheBox/DateController');
 const CastController = require("../Controllers/beatTheBox/CastController");
 const datesAndShowsController = require("../Controllers/beatTheBox/datesAndShowsController.js");
+const  CityController = require('../Controllers/beatTheBox/cityController.js');
 
 
 //movie
@@ -70,6 +71,12 @@ router.delete('/crew/:id', authToken,crewController.deleteCrew);
 router.get('/timeslots/:id', authToken,datesAndShowsController.getDatesAndShows);
 router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
 router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesAndShows);
+
+
+//city
+router.post('/city', authToken, CityController.addCity);
+router.put('/updateCity', authToken, CityController.updateCity);
+router.get('/getCity', authToken, CityController.getCities);  
 
 
 
