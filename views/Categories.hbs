@@ -123,6 +123,29 @@
     </div>
 </div>
 
+   <script>
+                    const serviceInput = document.getElementById("service");
+                    const errorMessage = document.getElementById("error-message");
+                    const addServiceForm = document.getElementById("addServiceForm");
+
+                    serviceInput.addEventListener("input", function () {
+                        const serviceValue = serviceInput.value.trim();
+                        if (serviceValue.length < 2 || serviceValue.length > 40) {
+                            errorMessage.style.display = "block";
+                        } else {
+                            errorMessage.style.display = "none";
+                        }
+                    });
+
+                    addServiceForm.addEventListener("submit", function (event) {
+                        const serviceValue = serviceInput.value.trim();
+                        if (serviceValue.length < 2 || serviceValue.length > 40) {
+                            errorMessage.style.display = "block";
+                            event.preventDefault(); 
+                        }
+                    });
+                </script>
+
 <script>
     document.getElementById('addServiceForm').addEventListener('submit', function (e) {
         var submitButton = document.getElementById('submitButton');
@@ -137,6 +160,8 @@
         return true;  // Allow form submission
     });
 </script>
+
+
 
 
 <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModal" aria-hidden="true">

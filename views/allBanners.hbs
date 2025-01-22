@@ -166,35 +166,6 @@
     });
 </script>
 
-
-
-<!-- Update Modal -->
-{{!-- <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 style="color: black; font-weight: bold;">Update Banner</h3>
-            </div>
-            <form action="/admin/update-banner/{{this._id}}" method="post" enctype="multipart/form-data">
-                <div class="modal-body">
-                    <label for="bannerPicture">Banner</label>
-                    <input type="file" class="form-control" name="bannerPicture" accept=".jpg, .img, .jpeg, .png"
-                        placeholder="Upload new banner image">
-                    <small id="charCount">Recommended dimensions: 400x400 px, 512x512 px, etc.,</small><br><br>
-                    <label for="status">Status</label>
-                    <select name="status" class="form-control">
-                        <option value="Active">Active</option>
-                        <option value="In-Active">Inactive</option>
-                    </select>
-                </div>
-                <div class="modal-footer">
-                    <button type="submit" class="btn btn-success">Update</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div> --}}
-
 <div class="modal fade" id="updateModal" tabindex="-1" aria-labelledby="updateModalLabel" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -217,7 +188,7 @@
                     </select>
                 </div>
                 <div class="modal-footer">
-                    <button type="submit" class="btn btn-success" id="updateButton">Update</button>
+                    <button type="submit" class="btn btn-success" id="updateButton" disabled>Update</button>
                 </div>
             </form>
         </div>
@@ -228,6 +199,7 @@ function validateImage() {
     const fileInput = document.getElementById('bannerPicture');
     const file = fileInput.files[0];
     const imageError = document.getElementById('imageError');
+    const updateButton = document.getElementById('updateButton');
     
     if (file) {
         const img = new Image();
@@ -235,15 +207,22 @@ function validateImage() {
             if (img.width !== 512 || img.height !== 512) {
                 imageError.style.display = 'block';
                 fileInput.setCustomValidity('Image dimensions must be 512x512 px.');
+                updateButton.disabled = true; // Disable button
             } else {
                 imageError.style.display = 'none';
                 fileInput.setCustomValidity('');
+                updateButton.disabled = false; // Enable button
             }
         };
         img.src = URL.createObjectURL(file);
+    } else {
+        imageError.style.display = 'none';
+        fileInput.setCustomValidity('');
+        updateButton.disabled = true; // Disable button if no file is selected
     }
 }
 </script>
+
 <script>
     document.getElementById('updateBannerForm').addEventListener('submit', function (event) {
         // Get the button element

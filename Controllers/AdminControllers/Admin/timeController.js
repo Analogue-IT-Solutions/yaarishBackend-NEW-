@@ -36,7 +36,7 @@ module.exports = {
         try {
             const { time } = req.body;
             if (!time) {
-                return res.status(400).json({ message: 'Time, minute, and meridian are required' });
+                return res.status(400).json({ message: 'Please select Time Slots' });
             }
             // let hour = parseInt(time);
             // let minuteValue = parseInt(minute);
@@ -51,7 +51,7 @@ module.exports = {
             // await newTime.save();
             
             const newTime = await Time.create({ time });
-            req.flash("success", "Time slot created successfully");
+            req.flash("success", "Time slot Added successfully");
             return res.redirect('/admin/time');
         } catch (error) {
             console.error(error);
