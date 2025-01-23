@@ -9,7 +9,7 @@ const MovieSchema = new mongoose.Schema({
   language: { type: String, required: false },
   status: { type: String, required: false, default: "Active" },
   screen: { type: mongoose.Schema.Types.ObjectId, ref: "Screen", required: false },
-  location: { type: String, required: false },
+  location: { type: mongoose.Schema.Types.ObjectId, ref: 'city', required: false },
   
 }, {
   timestamps: true
