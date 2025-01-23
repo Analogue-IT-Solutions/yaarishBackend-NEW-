@@ -191,9 +191,9 @@ module.exports = {
             if (!existingMovieTheater) {
                 return res.status(404).json({ message: "Movie Theater not found." });
             }
-            const { theaterName, location, Area, Address, latitude, longitude  } = req.body;
+            const {  location, Area, Address, latitude, longitude  } = req.body;
             const theaterLogo = req.files ? req.files.theaterLogo : null;
-            if (!theaterName || !location || !Area || !Address || !latitude || !longitude) {
+            if ( !location || !Area || !Address || !latitude || !longitude) {
                 return res.status(400).json({ message: "Missing required fields." });
             }
             if (!theaterLogo) {
@@ -203,8 +203,6 @@ module.exports = {
             if (!logo) {
                 return res.status(400).json({ meesage: "Invalid Logo" })
             }
-            // existingMovieTheater.movie_details = existingMovieTheater._id;
-            existingMovieTheater.movieTheaterName = theaterName;
             existingMovieTheater.location = location;
             existingMovieTheater.Area = Area;
             existingMovieTheater.Address = Address;
@@ -263,39 +261,6 @@ module.exports = {
         }
     },
 
-    // updateBankDetails: async (req, res) => {
-    //     try {
-    //         const bankDetails = await BankDetails.findById(req.params.id);
-
-    //         if (!bankDetails) {
-    //             return res.status(404).json({
-    //                 message: 'Bank details not found.'
-    //             });
-    //         }
-
-    //         if (req.body.bankName) bankDetails.bankName = req.body.bankName;
-    //         if (req.body.accountNumber) bankDetails.accountNumber = req.body.accountNumber;
-    //         if (req.body.accountType) bankDetails.accountType = req.body.accountType;
-    //         if (req.body.Branch) bankDetails.Branch = req.body.Branch;
-    //         if (req.body.IFSC_code) bankDetails.IFSC_code = req.body.IFSC_code;
-    //         if (req.body.Bank_Details !== undefined) bankDetails.Bank_Details = req.body.Bank_Details;
-    //         if (req.body.status) bankDetails.status = req.body.status;
-
-    //         await bankDetails.save();
-
-    //         res.status(200).json({
-    //             message: 'Bank details updated successfully!',
-    //             bankDetails
-    //         });
-    //     } catch (error) {
-    //         console.error(error);
-    //         res.status(500).json({
-    //             message: 'Failed to update bank details.',
-    //             error: error.message
-    //         });
-    //     }
-    // },
-
     Profile: async (req, res) => {
         try {
             const movieTheaterId = req.movieTheaterId;
@@ -312,6 +277,22 @@ module.exports = {
             res.status(500).json({ message: 'Failed to retrive Profile' })
         }
     },
+
+    // updateProfile: async (req, res) => {
+    //     try{
+    //         const movieTheaterId = req.movieTheaterId;
+    //         const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
+    //         if (!existingMovieTheater) {
+    //             return res.status(404).json({ message: 'Movie theater not found' });
+    //         }
+    //         const {movieTheaterName, location, Area, Address, latitude, longitude, theaterLogo}
+            
+
+    //     }
+    // }
+
+
+
 
 
 
