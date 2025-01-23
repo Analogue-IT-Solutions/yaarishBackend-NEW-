@@ -16,6 +16,8 @@ const subscriberSchema = new mongoose.Schema({
     },
     order_Id: {type: String , required: false},
 
+    paymentId: {type: String, required: false},
+
     // suvscription_status: {
     //     type: String, required : false
     // },

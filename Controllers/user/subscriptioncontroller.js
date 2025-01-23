@@ -466,7 +466,8 @@ module.exports = {
 					order_Id: order.txnId,
 					expiryDate: subscriptionEnd,
 					status: 'Active',
-					suvscription_status: true
+					suvscription_status: true,
+					paymentId
 				});
 				await subscriber.save();
 

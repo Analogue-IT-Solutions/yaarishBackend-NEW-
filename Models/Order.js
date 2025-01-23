@@ -17,6 +17,9 @@ const orderSchema = new mongoose.Schema({
         required: false
     },
 
+    currency: {type: String, required: false},
+    
+
     
     subscriptionId: {
         type: mongoose.Schema.Types.ObjectId,
