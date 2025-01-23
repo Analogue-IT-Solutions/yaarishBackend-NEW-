@@ -1,0 +1,151 @@
+{
+    "screenId": "hello",
+    "seatTypes": [
+        {
+            "seatType": "Recliner",
+            "price": 500,
+            "rows": [
+                {
+                    "rowId": 1,
+                    "rowLabel": "A",
+                    "columns": [
+                        {
+                            "seatId": "1",
+                            "position": 1
+                        },
+                        {
+                            "seatId": "2",
+                            "position": 2
+                        },
+                        null, //empty column - 1
+                        null, //empty column - 2
+                        {
+                            "seatId": "5",
+                            "position": 5
+                        },
+                        {
+                            "seatId": "6",
+                            "position": 6
+                        }
+                    ]
+                },
+                {
+                    "rowId": 2,
+                    "rowLabel": "B",
+                    "columns": [
+                        null, //empty column - 1
+                        null, //empty column - 2
+                        null, //empty column - 3
+                        null, //empty column - 4
+                        {
+                            "seatId": "5",
+                            "position": 5
+                        },
+                        {
+                            "seatId": "6",
+                            "position": 6
+                        }
+                        {
+                            "seatId": "7",
+                            "position": 7
+                        },
+                    ]
+                },
+                {
+                    "rowId": 3,
+                    "rowLabel": "C",
+                    "columns": [
+                        null,
+                        null,
+                        {
+                            "seatId": "3",
+                            "position": 3
+                        }, 
+                        {
+                            "seatId": "4",
+                            "position": 4
+                        }, 
+                        null,
+                        null,
+                        {
+                            "seatId": "7",
+                            "position": 7
+                        },
+                        {
+                            "seatId": "8",
+                            "position": 8
+                        },
+                        {
+                            "seatId": "9",
+                            "position": 9
+                        }
+                    ]
+                },
+                null, //empty rowId - 4
+                {
+                    "rowId": 5,
+                    "rowLabel": "D",
+                    "columns": [
+                        null, //empty column - 1
+                        null, //empty column - 2
+                        {
+                            "seatId": "3",
+                            "position": 3
+                        },
+                        {
+                            "seatId": "4",
+                            "position": 4
+                        },
+                        null, //empty column - 5
+                        null, // empty column - 6
+                        {
+                            "seatId": "7",
+                            "position": 7
+                        },
+                        {
+                            "seatId": "8",
+                            "position": 8
+                        },
+                        {
+                            "seatId": "9",
+                            "position": 9
+                        }
+                    ]
+                },
+                null, //empty rowId - 6
+            ]
+        },
+        {
+            "seatType": "Gold",
+            "rows": [
+                {
+                    "rowId": 1,
+                    "rowLabel": "A",
+                    "price": 500,
+                    "columns": [
+                        {
+                            "seatId": "1",
+                            "position": 1
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "seatType": "Gold",
+            "rows": [
+                {
+                    "rowId": 1,
+                    "rowLabel": "A",
+                    "price": 500,
+                    "columns": [
+                        {
+                            "seatId": "1",
+                            "position": 1
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}
