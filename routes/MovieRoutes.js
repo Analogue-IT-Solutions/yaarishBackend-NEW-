@@ -25,6 +25,7 @@ router.post('/passord-verification', authToken, MovieTheaterController.change_Pa
 router.post('/verify-otp-movie', authToken, MovieTheaterController.verify_otp_movie);
 router.post ('/change-password', authToken, MovieTheaterController.change_password);
 router.get('/Profile',authToken, MovieTheaterController.Profile);
+router.put('/update-profile', authToken, MovieTheaterController.updateProfile);
 
 //Screen
 router.post('/create-screen',authToken, ScreenController.AddScreen); //validation for screen name pending

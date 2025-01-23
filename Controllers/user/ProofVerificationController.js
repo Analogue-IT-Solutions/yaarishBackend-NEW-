@@ -1,4 +1,4 @@
-const User = require('../../Models/userModel');
+ const User = require('../../Models/userModel');
 const axios = require("axios");
 const jwt = require("jsonwebtoken");
 const { randomUUID } = require('crypto');
@@ -162,7 +162,7 @@ module.exports = {
                                     const aadhaarNo = decryptedAadhaarData.aadhar_no;
                                     user.aadhar_no = aadhaarNo;
                                     user.aadhaarData = decryptedAadhaarData;
-                                    user.proofVerification = true;
+                                    user.screen_status = "dashboard";
                                     await user.save();
 
                                     return res.status(200).json({
@@ -255,7 +255,7 @@ module.exports = {
                         const user = await User.findById(serviceProviderId);
                         if (user) {
                             user.drivers_license_no = drivingLicense;
-                            user.proofVerification = true;
+                            user.screen_status = "dashboard";
                             await user.save();
                             return res.status(200).json({ message: 'Driving license data verified and saved'
                                 // , data: decryptedData

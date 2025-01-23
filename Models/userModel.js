@@ -66,7 +66,7 @@ const UserSchema = new mongoose.Schema({
     suvscription_status: { type: Boolean, required: false, default: false },
     sp_authenticated: { type: Boolean, default: false },
     can_access: { type: Boolean, default: false },
-    requiredVerification: { type: String, default: false }, //aadhaar, passport, driving
+    // requiredVerification: { type: String, default: false }, //aadhaar, passport, driving
     // selectServices: { type: Boolean },
     // selectLocation: { type: Boolean },
     // selectSubscription: { type: Boolean },

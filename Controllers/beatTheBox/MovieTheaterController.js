@@ -278,18 +278,31 @@ module.exports = {
         }
     },
 
-    // updateProfile: async (req, res) => {
-    //     try{
-    //         const movieTheaterId = req.movieTheaterId;
-    //         const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
-    //         if (!existingMovieTheater) {
-    //             return res.status(404).json({ message: 'Movie theater not found' });
-    //         }
-    //         const {movieTheaterName, location, Area, Address, latitude, longitude, theaterLogo}
-            
-
-    //     }
-    // }
+    updateProfile: async (req, res) => {
+        try {
+            const movieTheaterId = req.movieTheaterId;
+            const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
+            const theaterLogo = req.files ? req.files.theaterLogo : null;
+            if (!existingMovieTheater) {
+                return res.status(404).json({ message: 'Movie theater not found' });
+            }
+            const logo = await uploadFile(theaterLogo, "test-bucket-jonnas", "MovieDetails");
+            const { location, Area, Address, latitude, longitude } = req.body;
+            existingMovieTheater.location = location || existingMovieTheater.location;
+            existingMovieTheater.Area = Area || existingMovieTheater.Area;
+            existingMovieTheater.Address = Address || existingMovieTheater.Address;
+            existingMovieTheater.latitude = latitude || existingMovieTheater.latitude;
+            existingMovieTheater.longitude = longitude || existingMovieTheater.longitude;
+            existingMovieTheater.theaterLogo = logo;
+            await existingMovieTheater.save();
+            return res.status(200).json({
+                message: 'Profile updated successfully',
+            });
+        } catch (error) {
+            return res.status(500).json({ message: 'An error occurred while updating the profile' });
+        }
+    }
+    
 
 
 
