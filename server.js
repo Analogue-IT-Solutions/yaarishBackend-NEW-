@@ -16,6 +16,7 @@ const docsRoutes = require('./routes/adminRoutes/docsRoutes.js');
 
 const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter.js");
 const adminRouter = require("./routes/adminRoutes/adminRouter.js");
+const MovieTicketsRoutes = require('./routes/MovieTicketsRoutes/movieTicketRoutes.js');
 
 const {initScheduledJobs, initScheduledOtp} = require('./Controllers/schedulers.js');
 
@@ -177,6 +178,7 @@ app.use('/api', UserRoutes);
 app.use('/api/movie', MovieRoutes);
 
 app.use('/settings', docsRoutes);
+app.use('/movietickets',MovieTicketsRoutes);
 
 // //payment routes
 // app.use('/api', PaymentRoutes)

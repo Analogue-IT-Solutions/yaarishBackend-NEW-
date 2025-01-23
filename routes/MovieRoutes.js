@@ -47,7 +47,6 @@ router.get('/getAllShows', authToken, ShowController.getShows);
 router.post('/movies',authToken, MovieController.createMovie);
 router.put('/update-movies',authToken, MovieController.updateMovie);
 router.get('/get-movies/:id',authToken, MovieController.getMovies);
-router.get('/getAll-movies', authToken, MovieController.getAllMovie);
 // router.get('/movie/:id',authToken, MovieController.getMovieById);
 
 // cast
