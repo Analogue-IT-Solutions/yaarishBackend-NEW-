@@ -22,7 +22,7 @@ const seatTypeSchema = new mongoose.Schema(
   {
     seatType: { type: String, required: true },
     seatingPosition: { type: String, required: true },
-    price: { type: Number, required: false }, // Optional for seat types without price
+    price: { type: Number, required: true }, // Optional for seat types without price
     rows: { type: [rowSchema], required: true, default: [] } // Default empty array for rows
   },
   { _id: false }

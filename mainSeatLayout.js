@@ -2,7 +2,7 @@
     "seatTypes" = [
         {
             "seatType": "Platinum",
-            "seatingPosition" : 1,
+            "seatingPosition": 1,
             "price": 500,
             "rows": [
                 {
@@ -17,7 +17,7 @@
                         { "seatId": "A6", "position": 6 },
                         { "seatId": "A7", "position": 7 },
                         { "seatId": "A8", "position": 8 },
-                        { "seatId": "A9", "position": 9 },
+                        { "seatId": "A9", "position": 9 }
                     ]
                 },
                 {
@@ -32,7 +32,7 @@
                         { "seatId": "B5", "position": 6 },
                         { "seatId": "B6", "position": 7 },
                         { "seatId": "B7", "position": 8 },
-                        { "seatId": "B8", "position": 9 },
+                        { "seatId": "B8", "position": 9 }
                     ]
                 },
                 {
@@ -47,14 +47,14 @@
                         { "seatId": "null", "position": 6 },
                         { "seatId": "null", "position": 7 },
                         { "seatId": "null", "position": 8 },
-                        { "seatId": "null", "position": 9 },
+                        { "seatId": "null", "position": 9 }
                     ]
-                },
+                }
             ]
         },
         {
             "seatType": "Gold",
-            "seatingPosition" : 2,
+            "seatingPosition": 2,
             "price": 300,
             "rows": [
                 {
@@ -69,7 +69,7 @@
                         { "seatId": "C6", "position": 6 },
                         { "seatId": "C7", "position": 7 },
                         { "seatId": "C8", "position": 8 },
-                        { "seatId": "C9", "position": 9 },
+                        { "seatId": "C9", "position": 9 }
                     ]
                 },
                 {
@@ -84,7 +84,7 @@
                         { "seatId": "D5", "position": 6 },
                         { "seatId": "D6", "position": 7 },
                         { "seatId": "D7", "position": 8 },
-                        { "seatId": "D8", "position": 9 },
+                        { "seatId": "D8", "position": 9 }
                     ]
                 },
                 {
@@ -99,7 +99,7 @@
                         { "seatId": "E5", "position": 6 },
                         { "seatId": "E6", "position": 7 },
                         { "seatId": "E7", "position": 8 },
-                        { "seatId": "E8", "position": 9 },
+                        { "seatId": "E8", "position": 9 }
                     ]
                 },
                 {
@@ -114,14 +114,14 @@
                         { "seatId": "null", "position": 6 },
                         { "seatId": "null", "position": 7 },
                         { "seatId": "null", "position": 8 },
-                        { "seatId": "null", "position": 9 },
+                        { "seatId": "null", "position": 9 }
                     ]
-                },
+                }
             ]
         },
         {
             "seatType": "Silver",
-            "seatingPosition" : 3,
+            "seatingPosition": 3,
             "price": 150,
             "rows": [
                 {
@@ -137,7 +137,7 @@
                         { "seatId": "F6", "position": 6 },
                         { "seatId": "F7", "position": 7 },
                         { "seatId": "F8", "position": 8 },
-                        { "seatId": "F9", "position": 9 },
+                        { "seatId": "F9", "position": 9 }
                     ]
                 },
                 {
@@ -152,7 +152,7 @@
                         { "seatId": "G4", "position": 6 },
                         { "seatId": "G5", "position": 7 },
                         { "seatId": "null", "position": 8 },
-                        { "seatId": "null", "position": 9 },
+                        { "seatId": "null", "position": 9 }
                     ]
                 },
                 {
@@ -167,7 +167,7 @@
                         { "seatId": "H4", "position": 6 },
                         { "seatId": "H5", "position": 7 },
                         { "seatId": "null", "position": 8 },
-                        { "seatId": "null", "position": 9 },
+                        { "seatId": "null", "position": 9 }
                     ]
                 },
                 {
@@ -182,7 +182,7 @@
                         { "seatId": "I4", "position": 6 },
                         { "seatId": "I5", "position": 7 },
                         { "seatId": "null", "position": 8 },
-                        { "seatId": "null", "position": 9 },
+                        { "seatId": "null", "position": 9 }
                     ]
                 },
                 {
@@ -197,14 +197,14 @@
                         { "seatId": "null", "position": 6 },
                         { "seatId": "null", "position": 7 },
                         { "seatId": "null", "position": 8 },
-                        { "seatId": "null", "position": 9 },
+                        { "seatId": "null", "position": 9 }
                     ]
-                },
+                }
             ]
         },
         {
             "seatType": "Regular",
-            "seatingPosition" : 4,
+            "seatingPosition": 4,
             "price": 100,
             "rows": [
                 {
@@ -311,7 +311,7 @@
                         { "seatId": "P8", "position": 8 },
                         { "seatId": "P9", "position": 9 }
                     ]
-                },
+                }
             ]
         }
     ]
