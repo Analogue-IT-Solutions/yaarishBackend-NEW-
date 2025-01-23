@@ -73,9 +73,10 @@ router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesA
 
 
 
-router.get('/getCity', authToken, CityController.getCities);  
+router.get('/getCity', authToken, CityController.getCities);
 
-router.post('/addseats', authToken, SeatLayoutController.addSeating);
+router.get('/seats/:id', authToken, SeatLayoutController.screenBasedSeats);
+router.post('/addseats/:id', authToken, SeatLayoutController.addSeating);
 
 
 
