@@ -176,7 +176,7 @@
         <div class="modal-body">
           <label for="update-name">Name</label>
           <input type="text" class="form-control" name="name" id="update-name" placeholder="Name" required
-            maxlength="30" minlength="3" pattern="^[a-zA-Z\s]+$" oninput="validateName(this)">
+            maxlength="30" minlength="3" pattern="^[a-zA-Z\s]+$" oninput="validateName(this)" />
           <small id="nameError" class="text-danger" style="display: none;">
             Name should only contain letters and spaces (3-30 characters).
           </small>
@@ -185,42 +185,11 @@
         <div class="modal-body">
           <label for="update-email">Email</label>
           <input type="text" class="form-control" name="email" id="update-email" placeholder="Email" required
-            maxlength="50" oninput="validateEmail(this)" aria-invalid="false">
+            maxlength="50" oninput="validateEmail(this)" />
           <small id="emailError" class="text-danger" style="display: none;">
             Please enter a valid email address (e.g., example@domain.com).
           </small>
         </div>
-
-        <script>
-          // Email validation function
-          function validateEmail(input) {
-            const emailValue = input.value.trim().toLowerCase();
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i;
-            const errorElement = document.getElementById('emailError');
-
-            if (!emailRegex.test(emailValue)) {
-              errorElement.style.display = 'block';
-              input.style.border = '1px solid red';
-              input.setAttribute('aria-invalid', 'true');
-            } else {
-              errorElement.style.display = 'none';
-              input.style.border = '';
-              input.setAttribute('aria-invalid', 'false');
-            }
-
-            input.value = emailValue; 
-          }
-
-          // Form submission check
-          document.getElementById('updateForm').addEventListener('submit', function(event) {
-            const emailInput = document.getElementById('update-email');
-            const isEmailValid = emailInput.getAttribute('aria-invalid') === 'false'; // Check if email is valid
-            if (!isEmailValid) {
-              event.preventDefault(); // Prevent form submission if email is invalid
-              alert('Please enter a valid email address.');
-            }
-          });
-        </script>
 
         <div class="modal-body">
           <label for="phone">Mobile</label>
@@ -308,6 +277,7 @@
   });
 </script>
 
+
 <script>
   function validatePasswords() {
     var password = document.getElementById('password').value;
@@ -364,6 +334,58 @@
     } else {
       errorElement.style.display = 'none';
     }
+  }
+</script>
+
+
+<script>
+  // Validate Name
+  function validateName(input) {
+    const namePattern = /^[a-zA-Z\s]{3,30}$/;
+    const nameError = document.getElementById("nameError");
+    if (!namePattern.test(input.value)) {
+      nameError.style.display = "block"; // Show error message
+      input.style.borderColor = "red"; // Highlight input border
+      input.setCustomValidity("Invalid name");
+    } else {
+      nameError.style.display = "none"; // Hide error message
+      input.style.borderColor = ""; // Reset input border
+      input.setCustomValidity("");
+    }
+  }
+
+  // Validate Email
+  function validateEmail(input) {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailError = document.getElementById("emailError");
+    if (!emailPattern.test(input.value)) {
+      emailError.style.display = "block"; // Show error message
+      input.style.borderColor = "red"; // Highlight input border
+      input.setCustomValidity("Invalid email");
+    } else {
+      emailError.style.display = "none"; // Hide error message
+      input.style.borderColor = ""; // Reset input border
+      input.setCustomValidity("");
+    }
+  }
+
+
+  // Validate Form Before Submitting
+  function validateUpdateForm() {
+    const nameInput = document.getElementById("update-name");
+    const emailInput = document.getElementById("update-email");
+
+    validateUpdateName(nameInput);
+    validateUpdateEmail(emailInput);
+
+    if (
+      nameInput.checkValidity() &&
+      emailInput.checkValidity() &&
+    ) {
+      return true; // Allow form submission
+    }
+
+    return false; // Prevent form submission
   }
 </script>
 

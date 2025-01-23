@@ -186,17 +186,16 @@ module.exports = {
 
     movie_Details: async (req, res) => {
         try {
-            const token = req.headers.authorization?.split(" ")[1];
-            if (!token) {
-                return res.status(401).json({ message: "No token provided." });
-            }
-            const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
-            const movieTheaterId = decoded.id;
+            const movieTheaterId = req.movieTheaterId;
             const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
             if (!existingMovieTheater) {
                 return res.status(404).json({ message: "Movie Theater not found." });
             }
+            const { theaterName, location, Area, Address, latitude, longitude  } = req.body;
             const theaterLogo = req.files ? req.files.theaterLogo : null;
+            if (!theaterName || !location || !Area || !Address || !latitude || !longitude) {
+                return res.status(400).json({ message: "Missing required fields." });
+            }
             if (!theaterLogo) {
                 return res.status(400).json({ message: 'Invalid image' })
             }
@@ -204,30 +203,15 @@ module.exports = {
             if (!logo) {
                 return res.status(400).json({ meesage: "Invalid Logo" })
             }
-            const { theaterName, location, Area, Address, latitude, longitude  } = req.body;
-            if (!theaterName || !location || !Area || !Address || !latitude || !longitude) {
-                return res.status(400).json({ message: "Missing required fields." });
-            }
-            const movieDetails = new MovieDetails({
-                theaterName,
-                location,
-                Area,
-                Address,
-                latitude,
-                longitude,
-                theaterLogo: logo,
-                status: req.body.status || "Active",
-            });
-            await movieDetails.save();
-            existingMovieTheater.movie_details = movieDetails._id;
-            existingMovieTheater.movieTheaterName = movieDetails.theaterName;
-            existingMovieTheater.location = movieDetails.location;
-            existingMovieTheater.Area = movieDetails.Area;
-            existingMovieTheater.Address = movieDetails.Address;
-            existingMovieTheater.latitude = movieDetails.latitude;
-            existingMovieTheater.longitude = movieDetails.longitude;
+            // existingMovieTheater.movie_details = existingMovieTheater._id;
+            existingMovieTheater.movieTheaterName = theaterName;
+            existingMovieTheater.location = location;
+            existingMovieTheater.Area = Area;
+            existingMovieTheater.Address = Address;
+            existingMovieTheater.latitude = latitude;
+            existingMovieTheater.longitude = longitude;
+            existingMovieTheater.theaterLogo = logo;
             existingMovieTheater.screen_status = "BankDetails";
-    
             await existingMovieTheater.save();
             res.status(201).json({
                 message: "Movie details created successfully!",
@@ -244,13 +228,7 @@ module.exports = {
 
     bank_Details: async (req, res) => {
         try {
-            const token = req.headers.authorization?.split(' ')[1];
-            if (!token) {
-                return res.status(400).json({ message: "Authorization token missing" });
-            }
-
-            const decoded = jwt.verify(token, process.env.JWT_SECRET_KEY);
-            const movieTheaterId = decoded.id;
+            const movieTheaterId = req.movieTheaterId;
 
             const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
             if (!existingMovieTheater) {
@@ -261,24 +239,11 @@ module.exports = {
             if (!bankName || !accountNumber || !accountType || !Branch || !IFSC_code) {
                 return res.status(400).json({ message: 'Missing required bank details fields' });
             }
-
-            const bankDetails = new BankDetails({
-                bankName,
-                accountNumber,
-                accountType,
-                Branch,
-                IFSC_code,
-                status,
-                bank_Details: true
-            });
-
-            await bankDetails.save();
-            existingMovieTheater.bank_details = bankDetails._id;
-            existingMovieTheater.bankName = bankDetails.bankName;
-            existingMovieTheater.accountNumber = bankDetails.accountNumber;
-            existingMovieTheater.accountType = bankDetails.accountType;
-            existingMovieTheater.Branch = bankDetails.Branch;
-            existingMovieTheater.IFSC_code = bankDetails.IFSC_code;
+            existingMovieTheater.bankName = bankName;
+            existingMovieTheater.accountNumber = accountNumber;
+            existingMovieTheater.accountType = accountType;
+            existingMovieTheater.Branch = Branch;
+            existingMovieTheater.IFSC_code = IFSC_code;
             existingMovieTheater.screen_status = "VerificationCompleted";
             await existingMovieTheater.save();
 
@@ -333,10 +298,14 @@ module.exports = {
 
     Profile: async (req, res) => {
         try {
-            const profile = await MovieTheater.find();
+            const movieTheaterId = req.movieTheaterId;
+            const existingMovieTheater = await MovieTheater.findById(movieTheaterId);
+            if (!existingMovieTheater) {
+                return res.status(404).json({ message: 'Movie theater not found' });
+            }
             res.status(200).json({
                 message: 'Successfully fetched profile of movie theater',
-                Profile: profile,
+                Profile: existingMovieTheater,
             });
 
         } catch (error) {
