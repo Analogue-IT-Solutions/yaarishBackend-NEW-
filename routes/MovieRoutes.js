@@ -75,7 +75,7 @@ router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesA
 
 router.get('/getCity', authToken, CityController.getCities);  
 
-
+router.post('/addseats', authToken, SeatLayoutController.addSeating);
 
 
 
