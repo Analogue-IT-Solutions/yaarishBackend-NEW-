@@ -322,7 +322,7 @@ module.exports = {
 
 			const amount = subscription.price;
 
-			const paymentAmount = 100;
+			const paymentAmount = '';
 			const paymentSuccess = true;
 
 			if (paymentSuccess) {
@@ -485,7 +485,7 @@ module.exports = {
 
 
 	,
-	paymentfailure: async (req, res) => {
-		return res.status(400).send('Payment failed!');
-	},
+	// paymentfailure: async (req, res) => {
+	// 	return res.status(400).send('Payment failed!');
+	// },
 }

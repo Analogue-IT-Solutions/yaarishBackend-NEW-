@@ -152,7 +152,7 @@ router.get('/wallet',auth, SubscriptionController.viewWallet);
 // payu
 router.post('/payu/initiate', auth, SubscriptionController.initiatePayment);
 router.post('/payu/success', auth, SubscriptionController.paymentSuccess);
-router.post('/payu/failure', auth, SubscriptionController.paymentfailure);
+// router.post('/payu/failure', auth, SubscriptionController.paymentfailure);
 
 
 router.get('/settings', auth, UserControllers.getSettings);
