@@ -193,9 +193,9 @@ module.exports = {
             if (!existingMovieTheater) {
                 return res.status(404).json({ message: "Movie Theater not found." });
             }
-            const {  location, Area, Address, latitude, longitude } = req.body;
+            const { movieTheaterName, location, Area, Address, latitude, longitude } = req.body;
             const theaterLogo = req.files ? req.files.theaterLogo : null;
-            if ( !location || !Area || !Address || !latitude || !longitude) {
+            if ( !movieTheaterName ||!location || !Area || !Address || !latitude || !longitude) {
                 return res.status(400).json({ message: "Missing required fields." });
             }
             if (!theaterLogo) {
@@ -205,6 +205,7 @@ module.exports = {
             if (!logo) {
                 return res.status(400).json({ meesage: "Invalid Logo" })
             }
+            existingMovieTheater.movieTheaterName = movieTheaterName;
             existingMovieTheater.location = location;
             existingMovieTheater.Area = Area;
             existingMovieTheater.Address = Address;
