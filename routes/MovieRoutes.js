@@ -83,6 +83,7 @@ router.get('/getCity', authToken, CityController.getCities);
 router.get('/seats/:id', authToken, SeatLayoutController.screenBasedSeats);
 router.post('/addseats/:id', authToken, SeatLayoutController.addSeating);
 
+// router.get("/dates_shows/:date", )
 
 
 
