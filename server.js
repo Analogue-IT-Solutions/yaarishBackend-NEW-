@@ -60,7 +60,7 @@ const corsOptions = {
   preflightContinue: false,
   optionsSuccessStatus: 204,
 };
-app.use(cors(corsOptions)); // Use the cors middleware with your options
+app.use(cors(corsOptions));
 
 //TEMPLATE ENGINE
 app.set("views", path.join(__dirname, "views"));

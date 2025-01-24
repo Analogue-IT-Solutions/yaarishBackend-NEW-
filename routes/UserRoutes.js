@@ -18,9 +18,6 @@ const NotificationController = require("../Controllers/user/NotificationsControl
 const ProofVerificationController = require("../Controllers/user/ProofVerificationController");
 const PassportVerificationController = require('../Controllers/passportController');
 
-
-
-
 router.post("/register", UserControllers.register);
 router.get('/get-country', UserControllers.get_country);
 router.post('/login', UserControllers.login);
@@ -30,10 +27,6 @@ router.post('/verify-Aadhaar',auth, ProofVerificationController.aadhaarVerifying
 router.post('/aadhar-otp', auth, ProofVerificationController.aadhaarSendingOTP);
 router.post('/verify-driving-license', auth,ProofVerificationController. verifyDrivingLicense);
 router.post('/verify-passport',auth, PassportVerificationController.verifyPassport);
-
-
-
-
 
 router.post('/verify-login', UserControllers.verify_login_otp);
 // router.post('/create-password', UserControllers.create_password);
@@ -49,13 +42,10 @@ router.get('/profile', auth, UserControllers.profile);
 router.patch('/update-profile', auth, UserControllers.update_profile)
 router.post('/proof-varification', auth, UserControllers.proof_verification);
 
-
 // //switch profile
 // router.post("/switch-profile", auth, allowProfileSwitch, UserControllers.switchProfile);
 // router.get("/dashboard", auth, UserControllers.getUserDashboard);
 // router.get("/service-provider/dashboard", auth, verifyServiceProviderDocs, UserControllers.getServiceProviderDashboard);
-
-
 
 //Sub-service
 router.get('/get-allSubservices/:categoryId', auth, SubServiceController.get_Subservices);
@@ -68,16 +58,12 @@ router.get('/get-Services', auth, ServiceController.getServices);
 router.get('/get-Services/:id', ServiceController.getServicesbyId);
 router.post('/select-Services', auth, ServiceController.Select_Services)
 
-
-
 //booking
 router.post('/book-service', auth, BookingController.createBooking);
 router.post('/checkout-booking', auth, BookingController.checkoutBooking);
 router.post('/payment/initiate', auth, BookingController.initiatePayment);
 router.post('/payment/success/booking', BookingController.handlePaymentSuccess);
 // router.post('/payment/failure', BookingController.handlePaymentFailure);
-
-
 
 router.get('/get-service-booking', auth, BookingController.getBookings);
 router.get('/get-booking/:bookingId', auth, BookingController.getBookingById);
@@ -99,13 +85,10 @@ router.get('/getbooking-count', auth, BookingController.getBookingCounts);
 router.get('/getUpcoming', auth, BookingController.getUpcomingBookingsForServiceProvider);
 router.get('/get-booking-details/:bookingId', auth, BookingController.getBookingDetails);
 
-
 //Date&Time
-
 router.post('/add-time', TimeController.createTimeEntry);
 router.get('/time', TimeController.getTimeSlots);
 router.get('/time/:id', TimeController.getTimeById);
-
 
 // //serviceproviders
 // router.post('/create-request', ServiceRequestController.createServiceRequest);
@@ -135,7 +118,6 @@ router.get('/wishlist', auth, WishlistController.getWishlist);
 
 // router.post('/wishlist-payment' ,auth, WishlistController.makePayment);
 
-
 //currency
 router.post('/add-currency', CurrencyController.createCurrency);
 router.get('/get-currency', CurrencyController.getCurrencies);
@@ -154,14 +136,11 @@ router.post('/payu/initiate', auth, SubscriptionController.initiatePayment);
 router.post('/payu/success', auth, SubscriptionController.paymentSuccess);
 // router.post('/payu/failure', auth, SubscriptionController.paymentfailure);
 
-
 router.get('/settings', auth, UserControllers.getSettings);
-
 
 //notification
 router.get('/notifications',auth, NotificationController.getNotifications);
 // //referral
 // router.post("/use-referral", auth,RefferalController.useReferralCode);
-
 
 module.exports = router;
