@@ -65,6 +65,7 @@ router.post('/crew', authToken,crewController.addCrew);
 router.patch('/crew', authToken,crewController.updateCrew);
 router.delete('/crew/:id', authToken,crewController.deleteCrew);
 
+
 //date
 // router.post('/add-date-movie',authToken, DateController.addMovieToDate);
 // router.get('/available-show-timings/:date/:screenId', DateController.getAvailableShowTimings);
