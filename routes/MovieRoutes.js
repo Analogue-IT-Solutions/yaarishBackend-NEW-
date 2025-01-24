@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 
 const MovieTheaterController = require('../Controllers/beatTheBox/MovieTheaterController');
+const theaterPersonalDetailsController = require("../Controllers/beatTheBox/theaterPersonalDetailsController.js");
 const authToken = require('../middleware/movieTheaterMiddleware');
 const ScreenController = require('../Controllers/beatTheBox/ScreenControllers');
 const SeatLayoutController = require('../Controllers/beatTheBox/seatLayoutController');
@@ -74,7 +75,8 @@ router.get('/timeslots/:id', authToken,datesAndShowsController.getDatesAndShows)
 router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
 router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesAndShows);
 
-
+router.post('/updatemoviedetails', authToken, theaterPersonalDetailsController.update_movie_Details);
+router.post('/updatebankdetails', authToken, theaterPersonalDetailsController.update_movie_Details);
 
 router.get('/getCity', authToken, CityController.getCities);
 

@@ -233,7 +233,7 @@ module.exports = {
                 return res.status(404).json({ message: "Movie Theater not found" });
             }
 
-            const { bankName, accountNumber, accountType, Branch, IFSC_code, status = 'Active' } = req.body;
+            const { bankName, accountNumber, accountType, Branch, IFSC_code } = req.body;
             if (!bankName || !accountNumber || !accountType || !Branch || !IFSC_code) {
                 return res.status(400).json({ message: 'Missing required bank details fields' });
             }
