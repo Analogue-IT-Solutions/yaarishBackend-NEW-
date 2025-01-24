@@ -91,9 +91,20 @@ module.exports = {
   getMovieById: async (req, res) => {
     try {
       const movieId = req.params.id;
-      const movie = await Movie.findById(movieId);
-      if (!movie) {
+      const movieDetails = await Movie.findById(movieId);
+      if (!movieDetails) {
         return res.status(404).json({ message: 'Movie not found' });
+      }
+      movie = {
+        _id: movieDetails._id,
+        movieName: movieDetails.movieName,
+        moviePoster: movieDetails.moviePoster,
+        movieGenre: movieDetails.movieGenre,
+        duration: movieDetails.duration,
+        censorship: movieDetails.censorship,
+        language: movieDetails.language,
+        status: movieDetails.status,
+        location: movieDetails.location,
       }
       return res.status(200).json({ movie });
     } catch (error) {
