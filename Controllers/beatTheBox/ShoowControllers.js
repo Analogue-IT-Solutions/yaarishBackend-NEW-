@@ -24,7 +24,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   updateShow: async (req, res) => {
@@ -55,7 +55,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   getAllShows: async (req, res) => {
@@ -66,7 +66,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   checkShowTiming: async (req, res) => {
@@ -79,7 +79,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   }
 
   // getShows: async (req, res) => {
