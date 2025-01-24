@@ -26,11 +26,9 @@ module.exports = {
 				serviceProviders: providersWithUserDetails,
 			});
 		} catch (error) {
-			return	res.status(500).json({
-				message: 'Error fetching service providers',
-				error: error.message,
-			});
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
     getServiceProviders: async (req, res) => {
@@ -44,8 +42,9 @@ module.exports = {
 				users
 			});
 		} catch (error) {
-			return	res.status(500).json({ error: 'An error occurred while fetching service providers.' });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
     get_Subservices: async (req, res) => {
@@ -76,9 +75,9 @@ module.exports = {
 			return res.status(200).json({services : response});
 	
 		} catch (error) {
-			console.error("Error fetching services:", error);
-			return res.status(500).json({ message: 'Server error', error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -99,8 +98,9 @@ module.exports = {
 
 			return res.status(200).json({services: processedServices} );
 		} catch (error) {
-			return res.status(500).json({ message: 'Server error', error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -122,13 +122,9 @@ module.exports = {
 			});
 	
 		} catch (error) {
-			console.error('Error fetching services:', error);
-			return res.status(500).json({ 
-				success: false, 
-				message: 'Internal server error', 
-				error: error.message 
-			});
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 
 }

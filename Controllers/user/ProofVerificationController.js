@@ -91,8 +91,8 @@ module.exports = {
                 return res.status(400).json({ status: false, message: "An error occurred while processing the request" });
             }
         } catch (error) {
-            // console.log(error);
-            return res.status(500).json({ status: false, message: "Server error" });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -273,7 +273,8 @@ module.exports = {
                 return res.status(400).json({ message: 'Error while encrypting the Driving license' });
             }
         } catch (error) {
-            return res.status(400).json({ message: 'An error occurred', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
 

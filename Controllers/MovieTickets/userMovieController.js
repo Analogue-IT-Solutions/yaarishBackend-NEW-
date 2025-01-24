@@ -10,8 +10,9 @@ module.exports = {
                 return res.status(404).json({message: 'No city found'});
             }   
             return res.status(200).json({allCities});
-        } catch (error) {
-            res.status(500).json({ message: 'Failed to get cities', error: error.message });
+          } catch (error) {
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -24,8 +25,9 @@ module.exports = {
           const movies = await Movie.find({ location: cityId, status: 'Active' }).sort({ createdAt: -1 });
           return res.status(200).json({ movies });
         } catch (error) {
-          res.status(500).json({ message: 'Failed to retrieve movies', error: error.message });
-        }
+          console.log(error);
+          return res.status(500).json({ message: 'Internal Server Error' });
+      }
       },
 
       

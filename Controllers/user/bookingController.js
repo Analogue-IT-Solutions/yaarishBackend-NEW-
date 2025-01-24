@@ -120,8 +120,8 @@ module.exports = {
                 booking
             });
         } catch (error) {
-            console.error('Error creating booking:', error);
-            return res.status(500).json({ message: 'Error creating booking', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -176,8 +176,8 @@ module.exports = {
                 bookingId: booking._id
             });
         } catch (error) {
-            console.error('Error processing checkout:', error);
-            return res.status(500).json({ message: 'Error processing checkout', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -245,8 +245,8 @@ module.exports = {
                 payUData
             });
         } catch (error) {
-            console.error('Error initiating payment:', error);
-            return res.status(500).json({ message: 'Error initiating payment', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     ,
@@ -285,46 +285,46 @@ module.exports = {
                 return res.status(400).json({ message: 'Invalid payment status' });
             }
         } catch (error) {
-            console.error('Error in handlePaymentSuccess:', error);
-            return res.status(500).json({ message: 'Internal server error', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
-    handlePaymentFailure: async (req, res) => {
-        try {
-            const { status, txnid, amount, hash } = req.body;
+    // handlePaymentFailure: async (req, res) => {
+    //     try {
+    //         const { status, txnid, amount, hash } = req.body;
 
 
-            const booking = await Booking.findById(txnid);
-            if (!booking) {
-                return res.status(404).json({ message: 'Booking not found' });
-            }
+    //         const booking = await Booking.findById(txnid);
+    //         if (!booking) {
+    //             return res.status(404).json({ message: 'Booking not found' });
+    //         }
 
 
-            const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payuConfig.salt}`;
-            const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
-            if (generatedHash !== hash) {
-                return res.status(400).json({ message: 'Hash mismatch' });
-            }
+    //         const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payuConfig.salt}`;
+    //         const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
+    //         if (generatedHash !== hash) {
+    //             return res.status(400).json({ message: 'Hash mismatch' });
+    //         }
 
 
-            if (status === 'failure') {
-                booking.paymentStatus = 'failed';
-                booking.status = 'declined';
-                await booking.save();
+    //         if (status === 'failure') {
+    //             booking.paymentStatus = 'failed';
+    //             booking.status = 'declined';
+    //             await booking.save();
 
-                return res.status(200).json({
-                    message: 'Payment failed',
-                    booking,
-                });
-            } else {
-                return res.status(400).json({ message: 'Invalid payment status' });
-            }
-        } catch (error) {
-            console.error('Error in handlePaymentFailure:', error);
-            return res.status(500).json({ message: 'Internal server error', error });
-        }
-    },
+    //             return res.status(200).json({
+    //                 message: 'Payment failed',
+    //                 booking,
+    //             });
+    //         } else {
+    //             return res.status(400).json({ message: 'Invalid payment status' });
+    //         }
+    //     } catch (error) {
+    //         console.error('Error in handlePaymentFailure:', error);
+    //         return res.status(500).json({ message: 'Internal server error', error });
+    //     }
+    // },
 
 
 
@@ -424,8 +424,8 @@ module.exports = {
                 booking,
             });
         } catch (error) {
-            console.error('Error canceling booking:', error);
-            return res.status(500).json({ message: 'Error canceling booking', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     ,
@@ -499,12 +499,8 @@ module.exports = {
 
             return res.status(200).json(response);
         } catch (error) {
-            console.error('Error fetching declined bookings:', error);
-            return res.status(500).json({
-                success: false,
-                message: 'Error fetching declined bookings',
-                error: error.message,
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
 
@@ -587,8 +583,8 @@ module.exports = {
 
             return res.status(200).json(response);
         } catch (error) {
-            console.error("Error fetching today's bookings:", error);
-            return res.status(500).json({ success: false, message: 'Internal Server Error' });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -681,8 +677,8 @@ module.exports = {
             return res.status(200).json(response);
 
         } catch (error) {
-            console.error("Error fetching upcoming bookings:", error);
-            return res.status(500).json({ success: false, message: 'Internal Server Error' });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -750,8 +746,8 @@ module.exports = {
                 booking
             });
         } catch (error) {
-            console.error('Error in acceptBooking:', error);
-            return res.status(500).json({ message: 'Server error', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -794,11 +790,8 @@ module.exports = {
                 data: response
             });
         } catch (error) {
-            console.error('Error in getAcceptedBookings:', error);
-            return res.status(500).json({
-                message: 'Server error',
-                error: error.message
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -893,8 +886,8 @@ module.exports = {
                 booking
             });
         } catch (error) {
-            console.error('Error declining booking:', error);
-            return res.status(500).json({ success: false, message: 'Error declining booking.' });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -930,8 +923,8 @@ module.exports = {
             return res.status(200).json({ booking: filteredBookings });
 
         } catch (error) {
-            console.error('Error fetching bookings for service provider:', error);
-            return res.status(500).json({ message: 'Error fetching bookings', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
     getBookingHistory: async (req, res) => {
@@ -972,8 +965,8 @@ module.exports = {
 
             return res.status(200).json(bookingHistory);
         } catch (error) {
-            console.error('Error fetching booking history:', error);
-            return res.status(500).json({ message: 'Error fetching booking history', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     ,
@@ -1044,8 +1037,8 @@ module.exports = {
             });
 
         } catch (error) {
-            console.error('Error retrieving booking:', error);
-            return res.status(500).json({ message: 'Error retrieving booking', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -1105,8 +1098,8 @@ module.exports = {
                 }
             });
         } catch (error) {
-            console.error('Error retrieving booking:', error);
-            return res.status(500).json({ message: 'Error retrieving booking', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -1132,11 +1125,8 @@ module.exports = {
                 bookings
             });
         } catch (error) {
-            console.error('Error fetching all bookings:', error);
-            return res.status(500).json({
-                message: 'Error fetching bookings',
-                error: error.message
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -1205,8 +1195,8 @@ module.exports = {
                 booking
             });
         } catch (error) {
-            console.error('Error in completeBooking:', error);
-            return res.status(500).json({ message: 'Server error', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -1270,12 +1260,8 @@ module.exports = {
             });
 
         } catch (error) {
-            console.error('Error in getAllCompletedBookings:', error);
-            return res.status(500).json({
-                success: false,
-                message: 'Server error',
-                error: error.message,
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
 
@@ -1343,8 +1329,8 @@ module.exports = {
 
             return res.status(200).json(response);
         } catch (error) {
-            console.error("Error fetching booking counts:", error);
-            return res.status(500).json({ success: false, message: 'Internal Server Error', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     ,
@@ -1472,8 +1458,8 @@ module.exports = {
             return res.status(200).json(response);
 
         } catch (error) {
-            console.error("Error fetching upcoming bookings for service provider:", error);
-            return res.status(500).json({ success: false, message: 'Internal Server Error' });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -1545,7 +1531,7 @@ module.exports = {
 
 
             const userData = await User.findById(bookingDetails.userId);
-console.log(bookingDetails )
+// console.log(bookingDetails )
             const formattedBooking = {
                 bookingId: bookingDetails._id,
                 categoryName: bookingDetails.categoryId.name,
@@ -1572,12 +1558,8 @@ console.log(bookingDetails )
                 bookings: formattedBooking,
             });
         } catch (error) {
-            console.error('Error in getBookingDetails:', error);
-            return res.status(500).json({
-                success: false,
-                message: 'Server error',
-                error: error.message,
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
 

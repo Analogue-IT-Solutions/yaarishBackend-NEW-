@@ -17,7 +17,8 @@ module.exports = {
     
             return res.status(201).json(currency);
         } catch (error) {
-            return res.status(500).json({ message: 'Error creating currency', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -26,7 +27,8 @@ module.exports = {
             const currencies = await Currency.find().populate('country');
             return res.status(200).json(currencies);
         } catch (error) {
-            return res.status(500).json({ message: 'Error retrieving currencies', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -43,7 +45,8 @@ module.exports = {
                 return res.status(404).json({ message: 'currency not found' });
             }
         } catch (error) {
-            return res.status(500).json({ message: 'Error updating currency', error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
 

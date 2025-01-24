@@ -25,7 +25,8 @@ module.exports = {
                 }
             });
         } catch (error) {
-            return res.status(400).json({ message: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -44,8 +45,8 @@ getDates: async (req, res) => {
             dateSlots
         });
     } catch (error) {
-        console.error('Error fetching date slots:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        return res.status(500).json({ message: 'Error fetching date slots', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+        console.log(error);
+        return res.status(500).json({ message: 'Internal Server Error' });
     }
 },
 
@@ -64,11 +65,8 @@ getTimeSlots: async (req, res) => {
             timeSlots
         });
     } catch (error) {
-        console.error('Error fetching time slots:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        return res.status(500).json({
-            message: 'Error fetching time slots',
-            error: JSON.stringify(error, Object.getOwnPropertyNames(error))
-        });
+        console.log(error);
+        return res.status(500).json({ message: 'Internal Server Error' });
     }
 },
 
@@ -94,8 +92,8 @@ getTimeById: async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Error fetching time slot:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        return res.status(500).json({ message: 'Error fetching time slot', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+        console.log(error);
+        return res.status(500).json({ message: 'Internal Server Error' });
     }
 },
 
@@ -117,8 +115,8 @@ getDateById: async (req, res) => {
             }
         });
     } catch (error) {
-        console.error('Error fetching date:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-        return res.status(500).json({ message: 'Error fetching date', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
+        console.log(error);
+        return res.status(500).json({ message: 'Internal Server Error' });
     }
 }
 };

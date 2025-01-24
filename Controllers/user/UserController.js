@@ -185,8 +185,9 @@ module.exports = {
 				});
 			}
 		} catch (error) {
-			return res.status(500).json({ message: "Internal Server Error", error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -230,8 +231,9 @@ module.exports = {
 				}
 			});
 		} catch (error) {
-			return res.status(500).json({ message: "Server error", error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 	,
 
@@ -260,9 +262,9 @@ module.exports = {
 			console.log(status);
 			return res.status(200).json({ status });
 		} catch (error) {
-			console.error(error.message);
-			return res.status(500).json({ success: false, message: 'Server error' });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -354,9 +356,9 @@ module.exports = {
 				});
 			}
 		} catch (error) {
-			console.error('Error during login:', error.message);
-			return res.status(500).json({ message: "Server error", error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 
 	,
@@ -407,9 +409,9 @@ module.exports = {
 				sp_authenticated: user.sp_authenticated, // Send updated sp_authenticated status
 			});
 		} catch (error) {
-			console.error("Error during login:", error.message);
-			return res.status(500).json({ message: "Server error", error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 	,
 
@@ -454,86 +456,86 @@ module.exports = {
 			//console.log("user.password", user.password);
 			return res.status(200).json({ message: 'Password created successfully', token, userName })
 		} catch (error) {
-			console.error('Error in create_password:', error);
-			return res.status(500).json({ message: 'Server error' });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
-	forget_password: async (req, res) => {
+	// forget_password: async (req, res) => {
 
-		await body('email')
-			.notEmpty().withMessage('Email is required')
-			.isEmail().withMessage('Invalid email format')
-			.run(req);
-
-
-		const errors = validationResult(req);
-		if (!errors.isEmpty()) {
-			return res.status(400).json({ errors: errors.array() });
-		}
-
-		const user = await User.findOne({ email: req.body.email });
-		if (user) {
-			// Generate a random 4-digit OTP
-			///user.otp = Math.floor(1000 + Math.random() * 9000); 
-			user.otp = 1234;
-			user.otp_status = 'Sent';
-			await user.save();
-
-			const mailSent = await sendMail(user.email, user.otp);
-			if (!mailSent) {
-				req.flash("error", "Error while sending mail, please try again later.");
-				return res.status(500).json({ msg: 'Error while sending OTP email' });
-			}
-
-			return res.status(200).json({ msg: 'OTP sent to your email address, please check' });
-		} else {
-			return res.status(400).json({ msg: 'User not found' });
-		}
-	},
-
-	reset_password: async (req, res) => {
-		await body('email')
-			.optional()
-			.isEmail().withMessage('Valid email is required')
-			.run(req);
-
-		await body('phone')
-			.optional()
-			.matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
-			.run(req);
-
-		await body('password')
-			.notEmpty().withMessage('Password is required')
-			.isLength({ min: 6 }).withMessage('Password must be at least 6 characters long')
-			.run(req);
-		await body().custom((value, { req }) => {
-			if (!req.body.email && !req.body.phone) {
-				throw new Error('At least one of email or phone is required');
-			}
-			return true;
-		}).run(req)
+	// 	await body('email')
+	// 		.notEmpty().withMessage('Email is required')
+	// 		.isEmail().withMessage('Invalid email format')
+	// 		.run(req);
 
 
-		const errors = validationResult(req);
+	// 	const errors = validationResult(req);
+	// 	if (!errors.isEmpty()) {
+	// 		return res.status(400).json({ errors: errors.array() });
+	// 	}
 
-		if (!errors.isEmpty()) {
-			return res.status(400).json({ errors: errors.array() });
-		}
-		const user = await User.findOne({ $or: [{ email: req.body.email }, { phone: req.body.phone }] });
-		if (!user) {
-			return res.status(400).json({ msg: 'User not found' });
-		}
-		if (req.body.otp == user.otp) {
-			user.password = req.body.password;
-			user.otp = '';
-			await user.save();
-			return res.status(200).json({ msg: 'Password updated' });
-		} else {
-			return res.status(400).json({ msg: 'Invalid Otp' });
-		}
-	},
+	// 	const user = await User.findOne({ email: req.body.email });
+	// 	if (user) {
+	// 		// Generate a random 4-digit OTP
+	// 		///user.otp = Math.floor(1000 + Math.random() * 9000); 
+	// 		user.otp = 1234;
+	// 		user.otp_status = 'Sent';
+	// 		await user.save();
+
+	// 		const mailSent = await sendMail(user.email, user.otp);
+	// 		if (!mailSent) {
+	// 			req.flash("error", "Error while sending mail, please try again later.");
+	// 			return res.status(500).json({ msg: 'Error while sending OTP email' });
+	// 		}
+
+	// 		return res.status(200).json({ msg: 'OTP sent to your email address, please check' });
+	// 	} else {
+	// 		return res.status(400).json({ msg: 'User not found' });
+	// 	}
+	// },
+
+	// reset_password: async (req, res) => {
+	// 	await body('email')
+	// 		.optional()
+	// 		.isEmail().withMessage('Valid email is required')
+	// 		.run(req);
+
+	// 	await body('phone')
+	// 		.optional()
+	// 		.matches(/^[6-9]\d{9}$/).withMessage('Phone Number must be a valid 10-digit Indian number starting with 6-9')
+	// 		.run(req);
+
+	// 	await body('password')
+	// 		.notEmpty().withMessage('Password is required')
+	// 		.isLength({ min: 6 }).withMessage('Password must be at least 6 characters long')
+	// 		.run(req);
+	// 	await body().custom((value, { req }) => {
+	// 		if (!req.body.email && !req.body.phone) {
+	// 			throw new Error('At least one of email or phone is required');
+	// 		}
+	// 		return true;
+	// 	}).run(req)
+
+
+	// 	const errors = validationResult(req);
+
+	// 	if (!errors.isEmpty()) {
+	// 		return res.status(400).json({ errors: errors.array() });
+	// 	}
+	// 	const user = await User.findOne({ $or: [{ email: req.body.email }, { phone: req.body.phone }] });
+	// 	if (!user) {
+	// 		return res.status(400).json({ msg: 'User not found' });
+	// 	}
+	// 	if (req.body.otp == user.otp) {
+	// 		user.password = req.body.password;
+	// 		user.otp = '';
+	// 		await user.save();
+	// 		return res.status(200).json({ msg: 'Password updated' });
+	// 	} else {
+	// 		return res.status(400).json({ msg: 'Invalid Otp' });
+	// 	}
+	// },
 
 	verify_otp: async (req, res) => {
 		try {
@@ -601,8 +603,9 @@ module.exports = {
 			});
 
 		} catch (error) {
-			return res.status(500).json({ error: 'Server error', message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 	,
 
@@ -620,9 +623,9 @@ module.exports = {
 			return res.status(200).json({ message: "OTP Sent" });
 
 		} catch (error) {
-			console.error('Error resending OTP:', error.message);
-			return res.status(500).json({ error: 'Server error', message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	profile: async (req, res) => {
@@ -656,9 +659,9 @@ module.exports = {
 			});
 
 		} catch (error) {
-			console.error('Error fetching profile:', error);
-			return res.status(500).json({ message: 'Internal server error' });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	update_profile: async (req, res) => {
@@ -693,13 +696,9 @@ module.exports = {
 				// user,
 			});
 		} catch (error) {
-			console.error('Error updating profile:', error);
-			return res.status(500).json({
-				status: 'error',
-				message: 'Internal server error',
-				error: error.message,
-			});
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -736,29 +735,30 @@ module.exports = {
 				activeRole: user.activeRole
 			});
 		} catch (error) {
-			return res.status(500).json({ message: "An error occurred while switching profiles", error });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
-	getUserDashboard: async (req, res) => {
-		try {
+	// getUserDashboard: async (req, res) => {
+	// 	try {
 
-			return res.status(200).json({ message: "User Dashboard Data" });
-		} catch (error) {
-			return res.status(500).json({ message: "An error occurred while fetching user dashboard data", error });
-		}
-	},
+	// 		return res.status(200).json({ message: "User Dashboard Data" });
+	// 	} catch (error) {
+	// 		return res.status(500).json({ message: "An error occurred while fetching user dashboard data", error });
+	// 	}
+	// },
 
 
-	getServiceProviderDashboard: async (req, res) => {
-		try {
+	// getServiceProviderDashboard: async (req, res) => {
+	// 	try {
 
-			return res.status(200).json({ message: "Service Provider Dashboard Data" });
-		} catch (error) {
-			return res.status(500).json({ message: "An error occurred while fetching service provider dashboard data", error });
-		}
-	},
+	// 		return res.status(200).json({ message: "Service Provider Dashboard Data" });
+	// 	} catch (error) {
+	// 		return res.status(500).json({ message: "An error occurred while fetching service provider dashboard data", error });
+	// 	}
+	// },
 
 	logout: async (req, res) => {
 		try {
@@ -780,9 +780,9 @@ module.exports = {
 				res.status(200).json({ message: "Logged out successfully" });
 			});
 		} catch (error) {
-			console.error("Logout Error:", error);
-			res.status(500).json({ message: "Internal server error" });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 	,
 
@@ -799,8 +799,9 @@ module.exports = {
 			return res.render('privacyPolicy', { result });
 
 		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -816,8 +817,9 @@ module.exports = {
 			};
 			return res.render('RefundPolicy', { result });
 		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -833,8 +835,9 @@ module.exports = {
 			};
 			return res.render('TermsandConditions', { result });
 		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -850,8 +853,9 @@ module.exports = {
 			};
 			return res.render('AboutApp', { result });
 		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	HelpAndSupport: async (req, res) => {
@@ -866,8 +870,9 @@ module.exports = {
 			// };
 			return res.render('helpandsupport');
 		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	DeleteAccountPolicy: async (req, res) => {
@@ -882,8 +887,9 @@ module.exports = {
 			// };
 			return res.render('DeleteAccountPolicy');
 		} catch (error) {
-			res.status(500).json({ message: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	Profiletoggle: async (req, res) => {
@@ -930,8 +936,9 @@ module.exports = {
 				role: updatedRole,
 			});
 		} catch (error) {
-			res.status(500).json({ message: "Internal server error", error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 	,
 
@@ -947,9 +954,9 @@ module.exports = {
 
 			res.status(200).json(settings);
 		} catch (error) {
-			console.error('Error fetching settings:', error);
-			res.status(500).json({ message: 'Internal Server Error', error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 
@@ -964,8 +971,9 @@ module.exports = {
 			}
 			res.status(200).json({ wallet: user.wallet });
 		} catch (error) {
-			res.status(500).json({ message: "Failed to fetch wallet balance", error });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 
 

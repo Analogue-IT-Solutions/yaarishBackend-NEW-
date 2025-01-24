@@ -44,11 +44,9 @@ module.exports = {
       });
 
     } catch (error) {
-      return res.status(500).json({
-        message: 'Error adding address',
-        error: error.message
-      });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   defaultAddress: async (req, res) => {
@@ -75,9 +73,9 @@ module.exports = {
         // status: true,
       });
     } catch (error) {
-      console.error('Error:', error);
-      return res.status(500).json({ status: false });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   }
   ,
 
@@ -136,9 +134,9 @@ module.exports = {
         screen_status: updatedUser.screen_status,
       });
     } catch (error) {
-      console.error(error);
+      console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-    }
+  }
   }
   ,
   
@@ -164,11 +162,9 @@ module.exports = {
         locations: locations,
       });
     } catch (error) {
-      return res.status(500).json({
-        message: 'Error fetching locations',
-        error: error.message,
-      });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   getAddress: async (req, res) => {
@@ -195,8 +191,9 @@ module.exports = {
       return res.status(200).json(address);
 
     } catch (error) {
-      return res.status(500).json({ message: 'Error fetching address', error: error.message });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
   //     updateAddress: async (req, res) => {
   //       const { addressId } = req.params;
@@ -229,8 +226,9 @@ module.exports = {
         data: addresses
       });
     } catch (error) {
-      return res.status(500).json({ message: 'Error fetching addresses', error: error.message });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   deleteAddress: async (req, res) => {
@@ -244,8 +242,9 @@ module.exports = {
         return res.status(404).json({ message: 'Address not found' });
       }
     } catch (error) {
-      return res.status(500).json({ message: 'Error deleting address', error: error.message });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   }
 
 

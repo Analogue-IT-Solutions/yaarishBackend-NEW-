@@ -13,8 +13,9 @@ module.exports = {
 
 			return res.status(200).json({ services });
 		} catch (error) {
-			return res.status(500).json({ message: 'Error fetching services', error });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	getServicesbyId: async (req, res) => {
@@ -41,9 +42,9 @@ module.exports = {
 			});
 
 		} catch (error) {
-			console.error('Error fetching category and services:', JSON.stringify(error, Object.getOwnPropertyNames(error)));
-			return res.status(500).json({ message: 'Error fetching category and services', error: JSON.stringify(error, Object.getOwnPropertyNames(error)) });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	Select_Services: async (req, res) => {
@@ -121,9 +122,9 @@ module.exports = {
 				passport
 			});
 		} catch (error) {
-			console.error("Error in Select_Services:", error.message);
-			return res.status(500).json({ message: "Server error", error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 
 

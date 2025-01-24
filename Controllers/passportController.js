@@ -138,8 +138,8 @@ module.exports = {
                 return res.status(500).json({ error: "Failed to generate token" });
             }
         } catch (error) {
-            console.error("Unexpected error:", error);
-            return res.status(error.status).json({ Error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
 };

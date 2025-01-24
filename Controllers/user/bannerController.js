@@ -10,12 +10,8 @@ module.exports = {
                 data: allBanners
             });
         } catch (error) {
-            console.error('Error retrieving banners:', error);
-            return res.status(500).json({
-                success: false,
-                message: 'Internal server error.',
-                error: error.message
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 

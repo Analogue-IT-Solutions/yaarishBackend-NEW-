@@ -147,13 +147,8 @@ module.exports = {
             });
     
         } catch (error) {
-            console.error('Error creating wishlist:', error);
-    
-            if (error instanceof mongoose.Error.ValidationError) {
-                return res.status(400).json({ message: 'Validation error', error });
-            }
-    
-            return res.status(500).json({ message: 'Error creating wishlist', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -186,8 +181,8 @@ module.exports = {
                 return res.status(404).json({ message: 'Wishlist not found' });
             }
         } catch (error) {
-            console.error('Error deleting wishlist:', error);
-            return res.status(500).json({ message: 'Error deleting wishlist' });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     ,
@@ -250,10 +245,8 @@ module.exports = {
             });
 
         } catch (error) {
-            return res.status(500).json({
-                success: false,
-                message: error.message
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
     initiatePayment: async (req, res) => {
@@ -338,8 +331,8 @@ module.exports = {
                 paymentGatewayData: paymentGatewayData
             });
         } catch (error) {
-            console.error('Error initiating payment:', error);
-            return res.status(500).json({ success: false, message: 'Error initiating payment', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     
@@ -376,8 +369,8 @@ module.exports = {
                 return res.status(400).json({ message: 'Invalid payment status' });
             }
         } catch (error) {
-            console.error('Error in handlePaymentSuccess:', error);
-            return res.status(500).json({ message: 'Internal server error', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -410,8 +403,8 @@ module.exports = {
                 return res.status(400).json({ message: 'Invalid payment status' });
             }
         } catch (error) {
-            console.error('Error in handlePaymentFailure:', error);
-            return res.status(500).json({ message: 'Internal server error', error });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -462,12 +455,8 @@ module.exports = {
                 data: formattedWishlists
             });
         } catch (error) {
-            console.error("Error fetching wishlist:", error);
-            return res.status(500).json({
-                success: false,
-                message: "An error occurred while fetching the wishlist.",
-                error: error.message
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     

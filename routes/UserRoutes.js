@@ -36,9 +36,9 @@ router.post('/verify-passport',auth, PassportVerificationController.verifyPasspo
 
 
 router.post('/verify-login', UserControllers.verify_login_otp);
-router.post('/create-password', UserControllers.create_password);
-router.post('/forget-password', UserControllers.forget_password);
-router.post('/reset-password', UserControllers.reset_password);
+// router.post('/create-password', UserControllers.create_password);
+// router.post('/forget-password', UserControllers.forget_password);
+// router.post('/reset-password', UserControllers.reset_password);
 router.patch('/toggle-role', UserControllers.Profiletoggle);
 router.post('/logout', UserControllers.logout);
 
@@ -75,7 +75,7 @@ router.post('/book-service', auth, BookingController.createBooking);
 router.post('/checkout-booking', auth, BookingController.checkoutBooking);
 router.post('/payment/initiate', auth, BookingController.initiatePayment);
 router.post('/payment/success/booking', BookingController.handlePaymentSuccess);
-router.post('/payment/failure', BookingController.handlePaymentFailure);
+// router.post('/payment/failure', BookingController.handlePaymentFailure);
 
 
 

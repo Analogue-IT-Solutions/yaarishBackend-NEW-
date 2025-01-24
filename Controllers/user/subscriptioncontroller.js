@@ -128,8 +128,9 @@ module.exports = {
 
 
 		} catch (error) {
-			return res.status(500).json({ message: 'Server error', error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	getSubscriptionById: async (req, res) => {
@@ -157,8 +158,9 @@ module.exports = {
 				subscriptionDetails: subscription,
 			});
 		} catch (error) {
-			return res.status(500).json({ message: 'Error processing subscription', error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	viewWallet: async (req, res) => {
@@ -179,9 +181,9 @@ module.exports = {
 				transactions: userdata.walletTransactions,
 			});
 		} catch (error) {
-			console.error(error);
-			res.status(500).json({ message: "Internal server error" });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	initiatePayment: async (req, res) => {
@@ -389,9 +391,9 @@ module.exports = {
 				paymentGatewayData: paymentData,
 			});
 		} catch (error) {
-			console.error("Error initiating payment:", error);
-			return res.status(500).json({ message: "Failed to initiate payment", error: error.message });
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	},
 
 	paymentSuccess: async (req, res) => {
@@ -467,7 +469,8 @@ module.exports = {
 					expiryDate: subscriptionEnd,
 					status: 'Active',
 					suvscription_status: true,
-					paymentId
+					paymentId,
+					// user: screen_status = 'Proof_verification',
 				});
 				await subscriber.save();
 
@@ -476,9 +479,9 @@ module.exports = {
 
 			return res.status(400).send('Payment not successful, status: ' + status);
 		} catch (error) {
-			console.error(error);
-			return res.status(500).send('An error occurred while processing the payment.');
-		}
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
 	}
 
 
