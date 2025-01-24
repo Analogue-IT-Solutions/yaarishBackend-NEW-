@@ -118,7 +118,8 @@ module.exports = {
                                 user.screen_status = "dashboard";
                                 return res.status(200).json({
                                     message: "Passport verified successfully",
-                                    details: userPassportDetails,
+                                    // details: userPassportDetails,
+                                    screen_status: "dashboard"
                                 });
                             }
                         } else {

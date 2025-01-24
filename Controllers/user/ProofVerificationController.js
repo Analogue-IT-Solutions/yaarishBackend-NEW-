@@ -167,7 +167,7 @@ module.exports = {
 
                                     return res.status(200).json({
                                         message: 'Aadhaar data successfully fetched and saved',
-                                        // aadhaarData: decryptedAadhaarData,
+                                        screen_status: "dashboard"
                                     });
                                 } else {
                                     return res.status(400).json({ message: 'Failed to decrypt Aadhaar data' });
@@ -257,8 +257,8 @@ module.exports = {
                             user.drivers_license_no = drivingLicense;
                             user.screen_status = "dashboard";
                             await user.save();
-                            return res.status(200).json({ message: 'Driving license data verified and saved'
-                                // , data: decryptedData
+                            return res.status(200).json({ message: 'Driving license data verified and saved',
+                                screen_status: "dashboard"
                              });
                         } else {
                             return res.status(400).json({ message: 'User not found' });
