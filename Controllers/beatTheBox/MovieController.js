@@ -34,7 +34,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   updateMovie: async (req, res) => {
@@ -61,7 +61,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   getMovies: async (req, res) => {
@@ -70,12 +70,24 @@ module.exports = {
       if (!screenId) {
         return res.status(400).json({ meesage: "Invalid screen Id" });
       }
-      const movies = await Movie.find({ screen: screenId, status: 'Active' }).sort({ createdAt: -1 });
+      const allMovies = await Movie.find({ screen: screenId }).populate("location").sort({ createdAt: -1 });
+      const movies = allMovies.map((movie) => {
+        return {
+          movieName: movie.movieName,
+          moviePoster: movie.moviePoster,
+          movieGenre: movie.movieGenre,
+          duration: movie.duration,
+          censorship: movie.censorship,
+          language: movie.language,
+          status: movie.status,
+          location: movie.location,
+        }
+      })
       return res.status(200).json({ movies });
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
 
@@ -92,6 +104,6 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 }
