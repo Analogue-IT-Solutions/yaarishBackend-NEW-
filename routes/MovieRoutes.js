@@ -50,7 +50,7 @@ router.post("/check_show_timing", authToken, ShowController.checkShowTiming);
 router.post('/movies',authToken, MovieController.createMovie);
 router.put('/update-movies',authToken, MovieController.updateMovie);
 router.get('/get-movies/:id',authToken, MovieController.getMovies);
-// router.get('/movie/:id',authToken, MovieController.getMovieById);
+router.get('/singlemovie/:id',authToken, MovieController.getMovieById);
 
 // cast
 router.get('/cast/:id', authToken,CastController.getMovieCastMembers);

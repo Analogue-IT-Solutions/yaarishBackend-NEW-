@@ -36,7 +36,6 @@ module.exports = {
       return res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
   updateMovie: async (req, res) => {
     try {
       const { movieName, movieGenre, duration, censorship, language, status, movieId } = req.body;
@@ -63,7 +62,6 @@ module.exports = {
       return res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
   getMovies: async (req, res) => {
     try {
       const screenId = req.params.id;
@@ -90,16 +88,23 @@ module.exports = {
       return res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
-
-
-
   getMovieById: async (req, res) => {
     try {
       const movieId = req.params.id;
-      const movie = await Movie.findById(movieId);
-      if (!movie) {
+      const movieDetails = await Movie.findById(movieId);
+      if (!movieDetails) {
         return res.status(404).json({ message: 'Movie not found' });
+      }
+      const movie = {
+        _id: movieDetails._id,
+        movieName: movieDetails.movieName,
+        moviePoster: movieDetails.moviePoster,
+        movieGenre: movieDetails.movieGenre,
+        duration: movieDetails.duration,
+        censorship: movieDetails.censorship,
+        language: movieDetails.language,
+        status: movieDetails.status,
+        location: movieDetails.location,
       }
       return res.status(200).json({ movie });
     } catch (error) {
