@@ -31,9 +31,7 @@ module.exports = {
 
     createBooking: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+           const userId = req.userId
 
             const {
                 serviceId,
@@ -433,9 +431,7 @@ module.exports = {
 
     getdeclinedBookings: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const serviceProviderId = decoded.id;
+            const serviceProviderId = req.userId
 
             const declinedBookings = await Booking.find({ serviceProviderId: serviceProviderId, status: 'declined' })
                 .populate({
@@ -511,9 +507,7 @@ module.exports = {
 
     getTodaysBookings: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const serviceProviderId = decoded.id;
+            const serviceProviderId = req.userId
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
 
@@ -596,9 +590,7 @@ module.exports = {
                 return res.status(401).json({ success: false, message: 'Authorization token is required' });
             }
 
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+            const userId = req.userId
             const now = moment();
 
 
@@ -688,9 +680,7 @@ module.exports = {
 
     acceptBooking: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const loggedInUserId = decoded.id;
+            const loggedInUserId = req.userId
 
             const { bookingId } = req.params;
             const { status } = req.body;
@@ -753,9 +743,7 @@ module.exports = {
 
     getAcceptedBookings: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const loggedInUserId = decoded.id;
+            const loggedInUserId = req.userId
 
 
             const acceptedBookings = await Booking.find({
@@ -893,9 +881,7 @@ module.exports = {
 
     getServiceProviderBookings: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const serviceProviderId = decoded.id;
+            const serviceProviderId = req.userId
 
             const bookings = await Booking.find({ serviceProviderId })
                 .populate({ path: 'serviceId', select: 'name description price' })
@@ -929,9 +915,7 @@ module.exports = {
     },
     getBookingHistory: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+            const userId = req.userId
 
             const bookings = await Booking.find({ userId })
                 .populate({
@@ -1046,9 +1030,7 @@ module.exports = {
     getBookingofServiceProviderById: async (req, res) => {
         try {
 
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+            const userId = req.userId
             const { bookingId } = req.params;
 
 
@@ -1132,9 +1114,7 @@ module.exports = {
 
     completeBooking: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+            const userId = req.userId
 
             const { bookingId } = req.params;
             const { status } = req.body;
@@ -1202,9 +1182,7 @@ module.exports = {
 
     getAllCompletedBookings: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const serviceProviderId = decoded.id;
+            const serviceProviderId = req.userId
             const completedBookings = await Booking.find({ serviceProviderId: serviceProviderId, status: 'completed' })
                 .populate('serviceProviderId', 'name email status')
                 .populate('userId')
@@ -1270,9 +1248,7 @@ module.exports = {
 
     getBookingCounts: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const serviceProviderId = decoded.id;
+            const serviceProviderId = req.userId
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
             const now = moment().toDate();
@@ -1338,9 +1314,7 @@ module.exports = {
     //upcoming
     getUpcomingBookingsForServiceProvider: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const serviceProviderId = decoded.id;
+            const serviceProviderId = req.userId
             const now = moment();
 
 

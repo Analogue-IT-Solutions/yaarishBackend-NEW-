@@ -10,9 +10,7 @@ module.exports = {
     try {
 
       const { address = "", latitude = "", longitude = "" } = req.body;
-      const token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const userId = decoded.id;
+      const userId = req.userId
 
       const createdAddress = await Address.create({
         userId,
@@ -52,11 +50,7 @@ module.exports = {
   defaultAddress: async (req, res) => {
     try {
       const { addressId } = req.params;
-      const token = req.headers.authorization?.split(' ')[1];
-      if (!token) return res.status(401).json({ status: false });
-  
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const userId = decoded.id;
+      const userId = req.userId
   
       await Address.updateMany({ userId }, { $set: { status: false } });
   
@@ -81,14 +75,7 @@ module.exports = {
 
   select_location: async (req, res) => {
     try {
-      const authHeader = req.headers.authorization;
-      if (!authHeader) {
-        return res.status(401).json({ message: 'Authorization token missing' });
-      }
-  
-      const token = authHeader.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const serviceProviderId = decoded.id;
+      const serviceProviderId = req.userId
   
       const addresses = req.body;
       if (!Array.isArray(addresses) || addresses.length === 0) {
@@ -143,13 +130,7 @@ module.exports = {
 
   get_all_locations: async (req, res) => {
     try {
-      const token = req.headers.authorization.split(' ')[1];
-      if (!token) {
-        return res.status(401).json({ message: 'Authorization token missing' });
-      }
-
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const serviceProviderId = decoded.id;
+      const serviceProviderId = req.userId
 
       const locations = await Address.find({ serviceProviderId }).sort({ createdAt: -1 });
 
@@ -168,19 +149,10 @@ module.exports = {
   },
 
   getAddress: async (req, res) => {
-    const { addressId } = req.params;
-
+    
     try {
-      const authHeader = req.headers.authorization;
-      if (!authHeader) {
-        return res.status(401).json({ message: 'Authorization token is missing' });
-      }
-      const token = authHeader.split(' ')[1];
-      if (!token) {
-        return res.status(401).json({ message: 'Token is missing' });
-      }
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const userId = decoded.id;
+      const { addressId } = req.params;
+      const userId = req.userId
       const address = await Address.findById(addressId).populate('user').exec();
       if (!address) {
         return res.status(404).json({ message: 'Address not found' });
@@ -216,9 +188,7 @@ module.exports = {
   getAllAddresses: async (req, res) => {
     try {
 
-      const token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      const userId = decoded.id;
+      const userId = req.userId
       const addresses = await Address.find({ userId }).sort({ createdAt: -1 });
       console.log(addresses);
       return res.status(200).json({

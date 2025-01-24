@@ -240,16 +240,7 @@ module.exports = {
 
 	getVerificationStatus: async (req, res) => {
 		try {
-			const authHeader = req.headers.authorization;
-			if (!authHeader) {
-				return res.status(401).json({ message: 'Authorization header missing' });
-			}
-			const token = authHeader.split(' ')[1];
-			if (!token) {
-				return res.status(401).json({ message: 'Token missing' });
-			}
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const serviceProviderId = decoded.id;
+			const serviceProviderId = req.userId
 			const user = await User.findById(serviceProviderId);
 			if (!user) {
 				return res.status(404).json({ message: 'User not found' });
@@ -631,9 +622,7 @@ module.exports = {
 	profile: async (req, res) => {
 		try {
 
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+			const userId = req.userId
 
 
 			const user = await User.findById(userId)
@@ -666,9 +655,7 @@ module.exports = {
 
 	update_profile: async (req, res) => {
 		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+			const userId = req.userId
 			const { name } = req.body;
 			const photo = req.files ? req.files.photo : null;
 			if (!userId) {
@@ -762,13 +749,7 @@ module.exports = {
 
 	logout: async (req, res) => {
 		try {
-			const token = req.headers.authorization?.split(' ')[1];
-			if (!token) {
-				return res.status(400).json({ message: "Token is missing" });
-			}
-
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+			const userId = req.userId
 
 			await User.findByIdAndUpdate(userId, { authToken: null });
 
@@ -894,14 +875,7 @@ module.exports = {
 
 	Profiletoggle: async (req, res) => {
 		try {
-			const token = req.headers.authorization?.split(' ')[1];
-			if (!token) {
-				return res.status(401).json({ message: "Authorization token is required" });
-			}
-
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-
+			const userId = req.userId
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
@@ -962,9 +936,7 @@ module.exports = {
 
 	getWalletBalance: async (req, res) => {
 		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+			const userId = req.userId
 			const user = await User.findById(userId).select("wallet").exec();
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });

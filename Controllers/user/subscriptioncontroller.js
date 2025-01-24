@@ -135,9 +135,7 @@ module.exports = {
 
 	getSubscriptionById: async (req, res) => {
 		try {
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const serviceProviderId = decoded.id;
+			const serviceProviderId = req.userId
 			const { id } = req.params;
 
 			const subscription = await Subscription.findById(id);
@@ -165,12 +163,7 @@ module.exports = {
 
 	viewWallet: async (req, res) => {
 		try {
-			const token = req.headers.authorization?.split(' ')[1];
-			if (!token) {
-				return res.status(401).json({ message: "Authorization token is missing" });
-			}
-			const user = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = user.id;
+			const userId = req.userId
 			const userdata = await User.findById(userId);
 			if (!userdata) {
 				return res.status(404).json({ message: "User not found" });
