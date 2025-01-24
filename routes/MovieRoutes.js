@@ -65,6 +65,7 @@ router.post('/crew', authToken,crewController.addCrew);
 router.patch('/crew', authToken,crewController.updateCrew);
 router.delete('/crew/:id', authToken,crewController.deleteCrew);
 
+
 //date
 // router.post('/add-date-movie',authToken, DateController.addMovieToDate);
 // router.get('/available-show-timings/:date/:screenId', DateController.getAvailableShowTimings);
@@ -75,6 +76,7 @@ router.get('/timeslots/:id', authToken,datesAndShowsController.getDatesAndShows)
 router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
 router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesAndShows);
 router.get('/dates_movies/:date',authToken,datesAndShowsController.dateBasedMovies);
+router.get('/available_slots/:id',authToken,datesAndShowsController.availableSlots);
 
 router.post('/updatemoviedetails', authToken, theaterPersonalDetailsController.update_movie_Details);
 router.post('/updatebankdetails', authToken, theaterPersonalDetailsController.update_bank_Details);
