@@ -87,6 +87,26 @@ module.exports = {
             return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
+    dateBasedMovies: async (req, res) => {
+        try {
+            const date = req.params.date;
+            if (!date) {
+                return res.status(400).json({ message: "Date is required" });
+            }
+            const parsedDate = new Date(date);
+            if (isNaN(parsedDate)) {
+                return res.status(400).json({ message: "Invalid date format" });
+            }
+            const showsByDate = await datesAndShows.find({ date: parsedDate }).populate('screen').populate('movie').populate('show');
+            if (showsByDate.length === 0) {
+                return res.status(404).json({ message: "No shows found for the given date" });
+            }
+            return res.status(200).json({ showsByDate });
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({ message: "Internal server error" });
+        }
+    }
 }
 // if (isNaN(formattedDate.getTime())) {
 //     return res.status(400).json({ message: "Invalid date format. Please provide a valid date." });

@@ -74,6 +74,7 @@ router.delete('/crew/:id', authToken,crewController.deleteCrew);
 router.get('/timeslots/:id', authToken,datesAndShowsController.getDatesAndShows);
 router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
 router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesAndShows);
+router.get('/dates_movies/:date',authToken,datesAndShowsController.dateBasedMovies);
 
 router.post('/updatemoviedetails', authToken, theaterPersonalDetailsController.update_movie_Details);
 router.post('/updatebankdetails', authToken, theaterPersonalDetailsController.update_bank_Details);
@@ -82,9 +83,6 @@ router.get('/getCity', authToken, CityController.getCities);
 
 router.get('/seats/:id', authToken, SeatLayoutController.screenBasedSeats);
 router.post('/addseats/:id', authToken, SeatLayoutController.addSeating);
-
-// router.get("/dates_shows/:date", )
-
 
 
 module.exports = router;
