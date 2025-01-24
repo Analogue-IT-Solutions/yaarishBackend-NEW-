@@ -31,6 +31,7 @@ router.put('/update-profile', authToken, MovieTheaterController.updateProfile);
 router.post('/create-screen',authToken, ScreenController.AddScreen); //validation for screen name pending
 router.patch('/update-screen', authToken,ScreenController.updateScreen);//validation for screen name pending
 router.get('/get-screens',authToken, ScreenController.getScreens );
+router.post("/check_screen_name", authToken, ScreenController.checkScreenName);
 
 //Seat Layout
 // router.post("/seat-layout",authToken, SeatLayoutController.createSeatLayout);

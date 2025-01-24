@@ -31,7 +31,6 @@ module.exports = {
             });
         }
     },
-
     updateScreen: async (req, res) => {
         try {
             const movieTheaterId = req.movieTheaterId;
@@ -57,11 +56,10 @@ module.exports = {
             res.status(500).json({ message: 'Failed to update screen', error: error.message });
         }
     },
-
     getScreens: async (req, res) => {
         try {
             const movieTheaterId = req.movieTheaterId;
-            const allScreens = await Screen.find({ movieTheater: movieTheaterId, status: 'Active' }).sort({ createdAt:-1 });
+            const allScreens = await Screen.find({ movieTheater: movieTheaterId, status: 'Active' }).sort({ createdAt: -1 });
             if (!allScreens) {
                 return res.status(404).json({ message: "User not found" });
             }
@@ -73,6 +71,26 @@ module.exports = {
                 message: 'Internal server error.',
                 error: error.message
             });
+        }
+    },
+    checkScreenName: async (req, res) => {
+        try {
+            const { screenName } = req.body;
+            if (!screenName) {
+                return res.status(400).json({ message: "Screen Name is required" });
+            }
+            const lowerCaseScreenName = screenName.toLowerCase();
+            const screens = await Screen.find();
+            const matchingScreen = screens.find(
+                (screen) => screen.screenName.toLowerCase() === lowerCaseScreenName
+            );
+            if (!matchingScreen) {
+                return res.status(200).json({ exists: false });
+            } else {
+                return res.status(200).json({ exists: true });
+            }
+        } catch (error) {
+            res.status(500).json({ message: 'Failed to update screen', error: error.message });
         }
     }
 };
