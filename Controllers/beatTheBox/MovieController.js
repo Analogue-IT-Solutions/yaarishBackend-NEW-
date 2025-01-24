@@ -73,6 +73,7 @@ module.exports = {
       const allMovies = await Movie.find({ screen: screenId }).populate("location").sort({ createdAt: -1 });
       const movies = allMovies.map((movie) => {
         return {
+          _id: movie._id,
           movieName: movie.movieName,
           moviePoster: movie.moviePoster,
           movieGenre: movie.movieGenre,
@@ -82,7 +83,7 @@ module.exports = {
           status: movie.status,
           location: movie.location,
         }
-      })
+      });
       return res.status(200).json({ movies });
     } catch (error) {
       console.log(error);
