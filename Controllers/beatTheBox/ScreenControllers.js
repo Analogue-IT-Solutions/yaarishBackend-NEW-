@@ -57,10 +57,18 @@ module.exports = {
     getScreens: async (req, res) => {
         try {
             const movieTheaterId = req.movieTheaterId;
-            const allScreens = await Screen.find({ movieTheater: movieTheaterId, status: 'Active' }).sort({ createdAt: -1 });
-            if (!allScreens) {
+            const allScreenDetails = await Screen.find({ movieTheater: movieTheaterId, status: 'Active' }).sort({ createdAt: -1 }).sort({ createdAt: -1 });
+            if (!allScreenDetails) {
                 return res.status(404).json({ message: "User not found" });
             }
+            const allScreens = allScreenDetails.map((screen) => {
+                return {
+                    _id: screen._id,
+                    screenName: screen.screenName,
+                    status: screen.status,
+                    seatLayoutStatus: screen.seatLayoutStatus
+                }
+            })
             return res.status(200).json({ allScreens });
         } catch (error) {
             console.log(error);
