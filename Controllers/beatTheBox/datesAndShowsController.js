@@ -106,8 +106,5 @@ module.exports = {
             console.log(error);
             return res.status(500).json({ message: "Internal server error" });
         }
-    }
+    },
 }
-// if (isNaN(formattedDate.getTime())) {
-//     return res.status(400).json({ message: "Invalid date format. Please provide a valid date." });
-// }
