@@ -71,11 +71,14 @@ module.exports = {
 
   checkShowTiming: async (req, res) => {
     try {
-      const { showTime } = req.body;
+      const { screenId, showTime } = req.body;
       if (!showTime) {
-        return res.status(404).json({ error: "Show Time is required" });
+        return res.status(404).json({ error: "Missing fields required" });
       }
-      const showExists = await Show.findOne()
+      const showExists = await Show.find({ screenId: screenId, showTime: showTime });
+      if(showExists) {
+        return res.status(200).json({  })
+      }
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
