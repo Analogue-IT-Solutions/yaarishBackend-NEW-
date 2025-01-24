@@ -130,9 +130,18 @@ bookTicket: async (req, res) => {
     console.log(error);
     return res.status(500).json({ message: 'Internal Server Error' });
 }
+},
+
+getBookedTickets: async (req, res) => {
+  try {
+    const tickets = await Ticket.find();
+    return res.status(200).json({ tickets });
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: 'Internal Server Error' });
 }
 
 
-      
+}     
 
 }

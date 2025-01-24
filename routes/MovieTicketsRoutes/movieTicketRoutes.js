@@ -10,6 +10,7 @@ router.get('/comingsoon',auth, userMovieController.comingSoonMovies);
 router.get('/datesAndShows/:id',auth, userMovieController.getDatesAndShows);
 router.get('/seatsByScreen/:id', auth, userMovieController.screenBasedSeats);
 router.post('/bookTicket',auth, userMovieController.bookTicket);
+router.get('/getBookedTickets',auth, userMovieController.getBookedTickets);
 
 
 
