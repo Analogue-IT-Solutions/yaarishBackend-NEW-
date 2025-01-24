@@ -76,7 +76,7 @@ router.post('/timeslots', authToken,datesAndShowsController.addDatesAndShows);
 router.get('/updateTimeslots/:id',authToken,datesAndShowsController.updateDatesAndShows);
 
 router.post('/updatemoviedetails', authToken, theaterPersonalDetailsController.update_movie_Details);
-router.post('/updatebankdetails', authToken, theaterPersonalDetailsController.update_movie_Details);
+router.post('/updatebankdetails', authToken, theaterPersonalDetailsController.update_bank_Details);
 
 router.get('/getCity', authToken, CityController.getCities);
 
