@@ -4,9 +4,7 @@ const jwt = require("jsonwebtoken");
 module.exports = {
     getNotifications: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+            const userId = req.userId
             if (!userId) {
 				return res.status(400).json({ status: 'fail', message: 'User ID is missing in the request parameters!' });
 			}

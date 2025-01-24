@@ -19,9 +19,7 @@ module.exports = {
 
     addServiceToWishlist: async (req, res) => {
         try {
-            const token = req.headers.authorization.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+            const userId = req.userId
     
             const {
                 serviceId, // Now expected to be an array
@@ -157,15 +155,7 @@ module.exports = {
     deleteWishList: async (req, res) => {
         try {
             // Check for authorization header
-            const authHeader = req.headers.authorization;
-            if (!authHeader) {
-                return res.status(401).json({ message: 'Authorization token is missing' });
-            }
-    
-            const token = authHeader.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    
-            const userId = decoded.id;
+            const userId = req.userId
             const { wishlistId } = req.params;
     
             // Validate wishlistId
@@ -267,7 +257,7 @@ module.exports = {
             const txnId = `Txn${new Date().getTime()}`;  
             const orderId = `Order${new Date().getTime()}`; // Generate a single orderId once
             let totalAmount = 0;
-            let combinedServiceNames = []; // Array to hold all service names
+            let combinedServiceNames = [];
             let paymentGatewayData = null;
             let userDetails = null;
     
@@ -414,16 +404,7 @@ module.exports = {
 
     getWishlist: async (req, res) => {
         try {
-            const authHeader = req.headers.authorization;
-            if (!authHeader || !authHeader.startsWith('Bearer ')) {
-                return res.status(401).json({
-                    success: false,
-                    message: "Authorization header missing or malformed."
-                });
-            }
-            const token = authHeader.split(' ')[1];
-            const decoded = jwt.verify(token, process.env.JWT_SECRET);
-            const userId = decoded.id;
+            const userId = req.userId
             const wishlists = await Wishlist.find({ userId })
                 .populate('serviceId', 'name icon_path')
                 .populate('categoryId', 'name icon')
