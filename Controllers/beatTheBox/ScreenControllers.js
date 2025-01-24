@@ -47,8 +47,8 @@ module.exports = {
                 if (existingScreen) {
                     return res.status(400).json({ message: 'Screen Name already exists' });
                 }
-                screenExists.screenName = screenName || screenExists.screenName;
             }
+            screenExists.screenName = screenName || screenExists.screenName;
             screenExists.status = status || screenExists.status;
             await screenExists.save();
             return res.status(200).json({ message: "Updated successfully" });
@@ -87,7 +87,7 @@ module.exports = {
             if (!matchingScreen) {
                 return res.status(200).json({ exists: false });
             } else {
-                return res.status(200).json({ exists: true });
+                return res.status(400).json({ exists: true });
             }
         } catch (error) {
             res.status(500).json({ message: 'Failed to update screen', error: error.message });
