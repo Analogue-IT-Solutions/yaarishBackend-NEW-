@@ -92,8 +92,8 @@ bookTicket: async (req, res) => {
     if (!movie) {
       return res.status(404).json({ message: 'Movie not found' });
     }
-    const movieTheater = await movieTheater.findById(movieTheaterId);
-    if (!movieTheater) {
+    const movieTheaters = await MovieTheater.findById(movieTheaterId);
+    if (!movieTheaters) {
       return res.status(404).json({ message: 'Movie Theater not found' });
     }
     const show = await Show.findById(showId).populate('screenId');
@@ -111,8 +111,6 @@ bookTicket: async (req, res) => {
       movie: movieId,
       movieName: movie.movieName,
       movieGenre: movie.movieGenre,
-      movieLanguage: movie.language,
-      moviePoster: movie.moviePoster,
       show: showId,
       showName: show.showName,
       showTime: show.showTime,
@@ -121,8 +119,8 @@ bookTicket: async (req, res) => {
       screen: show.screenId,
       screenName: screen.screenName,
       movieTheater: movieTheaterId,
-      movieTheaterName: movieTheater.movieTheaterName,
-      location: movieTheater.Area,
+      movieTheaterName: movieTheaters.movieTheaterName,
+      location: movieTheaters.location,
     }));
     const savedTickets = await Ticket.insertMany(tickets);
     return res.status(201).json({

@@ -3,6 +3,7 @@ const movieTheater = require('./movieTheater');
 
 const ticketSchema = new mongoose.Schema({
     TicketId: {type: String, required: false},
+    date: {type: Date, required: false},
     Price: {type: String, required: false},
     SeatNo : {type: String, required: false},
     TicketStatus: {type: String, required: false, default: 'pending'},
