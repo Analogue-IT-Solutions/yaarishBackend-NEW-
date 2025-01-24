@@ -78,8 +78,8 @@ module.exports = {
             await sendMailCredentials(email_id, Movie_theater_name, generatedPassword);
             res.status(201).json({ message: 'Movie theater registered successfully.' });
         } catch (error) {
-            console.error('Error in register_movie:', error);
-            res.status(500).json({ message: 'An error occurred while registering the movie theater.' });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -108,8 +108,8 @@ module.exports = {
 
             return res.status(200).json({ message: "OTP sent successfully." });
         } catch (error) {
-            console.error("Error during sending OTP:", error.message);
-            return res.status(500).json({ message: "Server error", error: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     ,
@@ -159,7 +159,8 @@ module.exports = {
                 userName: Movie.name,
             });
         } catch (error) {
-            return res.status(500).json({ error: 'Server error', message: error.message });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -178,7 +179,8 @@ module.exports = {
             await MovieTheater.updateOne({ _id: movieTheaterId }, { password: hashedPassword });
             return res.status(200).json({ message: "Password updated successfully." });
         } catch (error) {
-            return res.status(500).json({ message: "An error occurred. Please try again later." });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -216,11 +218,8 @@ module.exports = {
                 screen_status: existingMovieTheater.screen_status,
             });
         } catch (error) {
-            console.error("Error in movie_Details:", error);
-            res.status(500).json({
-                message: "Failed to create movie details.",
-                error: error.message,
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -248,16 +247,10 @@ module.exports = {
             res.status(201).json({
                 message: 'Bank details created successfully!',
                 screen_status: existingMovieTheater.screen_status,
-
-
-
             });
         } catch (error) {
-            console.error(error);
-            res.status(500).json({
-                message: 'Failed to create bank details.',
-                error: error.message
-            });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -272,9 +265,9 @@ module.exports = {
                 message: 'Successfully fetched profile of movie theater',
                 Profile: existingMovieTheater,
             });
-
         } catch (error) {
-            res.status(500).json({ message: 'Failed to retrive Profile' })
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 
@@ -299,7 +292,8 @@ module.exports = {
                 message: 'Profile updated successfully',
             });
         } catch (error) {
-            return res.status(500).json({ message: 'An error occurred while updating the profile' });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
     

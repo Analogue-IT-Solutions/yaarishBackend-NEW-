@@ -19,7 +19,7 @@ module.exports = {
             return res.status(200).json({ datesAndTimes });
         } catch (error) {
             console.log(error);
-            return res.status(500).json({ message: "Internal server error" });
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
     addDatesAndShows: async (req, res) => {
@@ -63,7 +63,7 @@ module.exports = {
             return res.status(200).json({ message: "Date and Time added successfully" });
         } catch (error) {
             console.log(error);
-            return res.status(500).json({ message: "Internal server error" });
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
     updateDatesAndShows: async (req, res) => {
@@ -83,8 +83,8 @@ module.exports = {
                 return res.status(200).json({ message: "Status is Active." });
             }
         } catch (error) {
-            console.error(error);
-            return res.status(500).json({ message: "Internal server error." });
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
 }

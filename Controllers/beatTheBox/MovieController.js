@@ -32,8 +32,9 @@ module.exports = {
       await Movie.create({ movieName, movieGenre, duration, censorship, language, moviePoster: poster, screen: screenId, location: existingMovieTheater.location });
       res.status(201).json({ message: 'Movie created successfully' });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to create movie', error: error.message });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   updateMovie: async (req, res) => {
@@ -58,8 +59,9 @@ module.exports = {
       await movieExists.save();
       return res.status(200).json({ message: 'Movie updated successfully' });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to update movie', error: error.message });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   getMovies: async (req, res) => {
@@ -71,8 +73,9 @@ module.exports = {
       const movies = await Movie.find({ screen: screenId, status: 'Active' }).sort({ createdAt: -1 });
       return res.status(200).json({ movies });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to retrieve movies', error: error.message });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
 
@@ -87,7 +90,8 @@ module.exports = {
       }
       return res.status(200).json({ movie });
     } catch (error) {
-      res.status(500).json({ message: 'Failed to retrieve movie', error: error.message });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 }

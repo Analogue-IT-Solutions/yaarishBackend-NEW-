@@ -22,8 +22,9 @@ module.exports = {
       await Show.create({ showName: showNameInLowerCase, showTime, screenId });
       return res.status(201).json({ message: "Show created successfully" });
     } catch (error) {
-      return res.status(500).json({ error: "Failed to create show" });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   updateShow: async (req, res) => {
@@ -52,8 +53,9 @@ module.exports = {
       await show.save();
       return res.status(200).json({ message: "Show updated successfully" });
     } catch (error) {
-      return res.status(500).json({ error: "Failed to update show" });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   getAllShows: async (req, res) => {
@@ -62,8 +64,9 @@ module.exports = {
       const shows = await Show.find({ screenId: screenId, status: 'Active' }).sort({ createdAt: -1 });
       return res.status(200).json({ shows });
     } catch (error) {
-      return res.status(500).json({ error: "Failed to fetch shows" });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   },
 
   checkShowTiming: async (req, res) => {
@@ -74,8 +77,9 @@ module.exports = {
       }
       const showExists = await Show.findOne()
     } catch (error) {
-      return res.status(500).json({ error: "Failed to update show" });
-    }
+      console.log(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
+  }
   }
 
   // getShows: async (req, res) => {

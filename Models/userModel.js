@@ -45,8 +45,6 @@ const UserSchema = new mongoose.Schema({
             date: { type: Date, default: Date.now },
         },
     ],
-
-
     //refferal
     referralCode: { type: String, unique: true, required: false },
     referredBy: { type: String },

@@ -21,7 +21,7 @@ module.exports = {
             return res.status(200).json({ message: "Seats added successfully" });
         } catch (error) {
             console.log(error);
-            return res.status(500).json({ message: "Internal server error" });
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
     screenBasedSeats: async (req, res) => {
@@ -37,7 +37,7 @@ module.exports = {
             return res.status(200).json({ seatsLayout: screenExists.seatTypes })
         } catch (error) {
             console.log(error);
-            return res.status(500).json({ message: "Internal server error" });
+            return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
 }
