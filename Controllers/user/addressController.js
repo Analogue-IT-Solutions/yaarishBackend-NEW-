@@ -103,15 +103,11 @@ module.exports = {
         longitude: addr.longitude,
         serviceProviderId,
         userId: serviceProviderId,
-      }));
-  
-    
+      }));  
       const subscriber = await User.findOne({ user: serviceProviderId });
-  
       if (!subscriber) {
         return res.status(404).json({ message: 'Subscriber not found', suvscription_status: false });
       }
-  
       if (subscriber.suvscription_status !== true) {
         return res.status(422).json({
           message: 'Access denied. Subscription is not active',
