@@ -1,4 +1,5 @@
-const hbs = require("hbs");
+const path = require('path');
+const hbs = require('hbs');
 
 function registerHelpers() {
     hbs.registerHelper("DateTime", function (value) {
@@ -46,31 +47,6 @@ function registerHelpers() {
 
     hbs.registerHelper("diffForHumans", function (value) {
         return value.toLocaleString();
-    });
-
-    hbs.registerHelper("convertPrice", function (value) {
-        if (value.length < 4) {
-            return value;
-        }
-
-        if (value.length == 4) {
-            return parseInt(value) / 1000 + ' K';
-        }
-        if (value.length == 5) {
-            return parseInt(value) / 1000 + ' K';
-        }
-        if (value.length == 6) {
-            return parseInt(value) / 100000 + ' Lacs';
-        }
-        if (value.length == 7) {
-            return parseInt(value) / 100000 + ' Lacs';
-        }
-        if (value.length == 8) {
-            return parseInt(value) / 10000000 + ' Cr';
-        }
-        if (value.length == 9) {
-            return parseInt(value) / 10000000 + ' Cr';
-        }
     });
 
     hbs.registerHelper('formatDate', function (date, format) {
