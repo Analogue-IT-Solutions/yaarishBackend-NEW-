@@ -1,3 +1,4 @@
+const { uploadFile } = require("../../middleware/awsMiddleware");
 const movieTheater = require("../../Models/beatTheBox/movieTheater");
 
 module.exports = {
