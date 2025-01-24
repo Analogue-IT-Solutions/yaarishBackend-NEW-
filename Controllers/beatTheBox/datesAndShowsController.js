@@ -107,4 +107,58 @@ module.exports = {
             return res.status(500).json({ message: "Internal server error" });
         }
     },
+    availableSlots: async (req, res) => {
+        try {
+            const movieId = req.params.id;
+            const movieExists = await Movie.findById(movieId);
+            if (!movieExists) {
+                return res.status(400).json({ message: "Invalid movie details" });
+            }
+            const slots = await datesAndShows.aggregate([
+                {
+                    $match: {
+                        movie: new mongoose.Types.ObjectId(movieId)
+                    }
+                },
+                {
+                    $lookup: {
+                        from: "shows",
+                        localField: "show",
+                        foreignField: "_id",
+                        as: "showDetails"
+                    }
+                },
+                {
+                    $unwind: "$showDetails"
+                },
+                {
+                    $match: {
+                        "showDetails.status": "Active"
+                    }
+                },
+                {
+                    $group: {
+                        _id: "$date",
+                        totalShows: { $sum: 1 },
+                        availableSlots: { $sum: { $cond: [{ $eq: ["$showDetails.status", "Active"] }, 1, 0] } }
+                    }
+                },
+                {
+                    $project: {
+                        _id: 0,
+                        date: "$_id",
+                        totalShows: 1,
+                        availableSlots: 1
+                    }
+                },
+                {
+                    $sort: { date: 1 }
+                }
+            ]);
+            return res.status(200).json({ data: slots });
+        } catch (error) {
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
+    }
 }
