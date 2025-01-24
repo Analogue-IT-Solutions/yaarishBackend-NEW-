@@ -4,7 +4,7 @@ const datesAndShowsSchema = new mongoose.Schema({
     screen: { type: mongoose.Schema.Types.ObjectId, ref: "Screen", required: true },
     movie: { type: mongoose.Schema.Types.ObjectId, ref: "Movie", required: true},
     date: { type: Date, required: true },
-    show: [{ type: mongoose.Schema.Types.ObjectId, ref: "Shows", required: true }],
+    show: [{ type: mongoose.Schema.Types.ObjectId, ref: "Show", required: true }],
     status: {type: String, required: false, default: 'Active'},
 }, {
     timestamps: true

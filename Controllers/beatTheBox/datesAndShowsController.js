@@ -15,7 +15,7 @@ module.exports = {
             if (!movieExists) {
                 return res.status(400).json({ message: "Invalid movie details" });
             }
-            const datesAndTimes = await datesAndShows.find({ movie: movieId });
+            const datesAndTimes = await datesAndShows.find({ movie: movieId }).populate("show");
             return res.status(200).json({ datesAndTimes });
         } catch (error) {
             console.log(error);
