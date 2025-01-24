@@ -183,12 +183,7 @@ module.exports = {
 		try {
 			const baseUrl = `${req.protocol}://${req.get('host')}`;
 			const { subscriptionId, referralCode } = req.body;
-			const token = req.headers.authorization?.split(' ')[1];
-			if (!token) {
-				return res.status(401).json({ message: "Authorization token is missing" });
-			}
-			const user = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = user.id;
+			const userId = req.userId
 
 
 			// Fetch user data and map currency
@@ -304,11 +299,6 @@ module.exports = {
 			if (!subscription) {
 				return res.status(404).json({ message: "Subscription not found" });
 			}
-
-
-
-
-
 			const payuConfig = {
 				merchantKey: '8606337',
 				salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',

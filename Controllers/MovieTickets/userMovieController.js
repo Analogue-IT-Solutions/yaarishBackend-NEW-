@@ -5,6 +5,7 @@ const City = require('../../Models/beatTheBox/city');
 const Screen = require('../../Models/beatTheBox/screenModel');
 const Show = require('../../Models/beatTheBox/showTiming');
 const Ticket = require('../../Models/beatTheBox/Ticket');
+const TicketOrder = require('../../Models/beatTheBox/ticketOrder');
 
 module.exports = {
     getCities: async (req, res) => {
@@ -140,8 +141,54 @@ getBookedTickets: async (req, res) => {
     console.log(error);
     return res.status(500).json({ message: 'Internal Server Error' });
 }
+},
 
+createOrder: async (req, res) => {
+  try{
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const {TicketId} = req.body;
+    if(!TicketId){
+      return res.status(400).json({message: 'Ticket Id is required'});
+    }
+    const ticket = await Ticket.findById(TicketId);
+    if(!ticket){
+      return res.status(404).json({message: 'Ticket not found'});
+    }
 
-}     
+    const payuConfig = {
+      merchantKey: '8606337',
+      salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
+      authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
+    };
+
+    const Price = ticket.Price;
+    const txnId = `Txn${new Date().getTime()}`;
+    const hashString = `${payuConfig.merchantKey}|${txnId}|${Price}|${ticket.movieName}|${ticket.movieTheaterName}|${ticket.showName}|${ticket.showTime}|${ticket.SeatNo}|${ticket.TicketStatus}|${ticket._id}|${ticket.movie}|${ticket.show}|${ticket.screen}|${ticket.movieTheater}|${ticket.location}|${payuConfig.salt}`;
+    const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+
+    const order = new TicketOrder({
+      key: payuConfig.merchantKey,
+      txnId: txnId,
+      amount: Price,
+      productInfo: ticket.movieName,
+      screenName: ticket.screenName,
+      showName: ticket.showName,
+      showTime: ticket.showTime,
+      seatNo: ticket.SeatNo,
+      status: 'pending',
+      ticket: ticket._id,
+      surl: `${baseUrl}/payu/success`,
+      furl: `${baseUrl}/payu/failure`,
+      hash: hash,
+    });
+    const savedOrder = await order.save();
+
+    return res.status(201).json({success: true, message: 'Order created successfully'});
+  } catch (error) {
+    console.log(error);
+    return res.status(500).json({ message: 'Internal Server Error' });
+}
+
+},
 
 }
