@@ -42,7 +42,7 @@ module.exports = {
       const moviePoster = req.files ? req.files.moviePoster : null;
       const movieExists = await Movie.findById(movieId);
       if (!movieExists) {
-        return res.status(400).json({ meesage: "Invalid screen details" });
+        return res.status(400).json({ meesage: "Invalid movie details" });
       }
       movieExists.movieName = movieName || movieExists.movieName;
       movieExists.movieGenre = movieGenre || movieExists.movieGenre;
@@ -112,6 +112,4 @@ module.exports = {
       return res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
-  
 }
