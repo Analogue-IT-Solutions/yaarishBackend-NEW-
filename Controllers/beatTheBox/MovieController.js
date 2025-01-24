@@ -95,7 +95,7 @@ module.exports = {
       if (!movieDetails) {
         return res.status(404).json({ message: 'Movie not found' });
       }
-      movie = {
+      const movie = {
         _id: movieDetails._id,
         movieName: movieDetails.movieName,
         moviePoster: movieDetails.moviePoster,
