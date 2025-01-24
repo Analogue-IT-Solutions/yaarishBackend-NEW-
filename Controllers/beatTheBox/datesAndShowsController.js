@@ -97,7 +97,7 @@ module.exports = {
             if (isNaN(parsedDate)) {
                 return res.status(400).json({ message: "Invalid date format" });
             }
-            const showsByDate = await datesAndShows.find({ date: parsedDate }).populate('screen', '_id screenName seatLayoutStatus status').populate('movie').populate('show', '').sort({ createdAt: -1 });
+            const showsByDate = await datesAndShows.find({ date: parsedDate }).populate('screen', '_id screenName seatLayoutStatus status').populate('movie').populate('show', 'showName showTime status').sort({ createdAt: -1 });
             if (showsByDate.length === 0) {
                 return res.status(404).json({ message: "No shows found for the given date" });
             }
