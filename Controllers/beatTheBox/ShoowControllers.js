@@ -66,6 +66,18 @@ module.exports = {
     }
   },
 
+  checkShowTiming: async (req, res) => {
+    try {
+      const { showTime } = req.body;
+      if (!showTime) {
+        return res.status(404).json({ error: "Show Time is required" });
+      }
+      const showExists = await Show.findOne()
+    } catch (error) {
+      return res.status(500).json({ error: "Failed to update show" });
+    }
+  }
+
   // getShows: async (req, res) => {
   //   try{
   //     const movieTheaterId = req.movieTheaterId;

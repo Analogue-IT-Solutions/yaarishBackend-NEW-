@@ -75,12 +75,13 @@ module.exports = {
     },
     checkScreenName: async (req, res) => {
         try {
+            const movieTheaterId = req.movieTheaterId;
             const { screenName } = req.body;
             if (!screenName) {
                 return res.status(400).json({ message: "Screen Name is required" });
             }
             const lowerCaseScreenName = screenName.toLowerCase();
-            const screens = await Screen.find();
+            const screens = await Screen.find({ movieTheater: movieTheaterId });
             const matchingScreen = screens.find(
                 (screen) => screen.screenName.toLowerCase() === lowerCaseScreenName
             );
