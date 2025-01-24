@@ -103,36 +103,45 @@ module.exports = {
         longitude: addr.longitude,
         serviceProviderId,
         userId: serviceProviderId,
-      }));  
-      const subscriber = await User.findOne({ user: serviceProviderId });
+      }));
+      const savedAddresses = await Address.insertMany(formattedAddresses);
+  
+      const subscriber = await User.findById(serviceProviderId);
+  
       if (!subscriber) {
-        return res.status(404).json({ message: 'Subscriber not found', suvscription_status: false });
+        return res.status(404).json({ message: 'User not found' });
       }
-      if (subscriber.suvscription_status !== true) {
+  
+      if (!subscriber.suvscription_status) {
+        await User.findByIdAndUpdate(
+          serviceProviderId,
+          { screen_status: 'Subscription' },
+          { new: true }
+        );
         return res.status(422).json({
-          message: 'Access denied. Subscription is not active',
-          suvscription_status: false,
+          message: 'Access denied. Subscription is not active.',
+          subscription_status: false,
         });
       }
-      const savedAddresses = await Address.insertMany(formattedAddresses);
+  
       const updatedUser = await User.findByIdAndUpdate(
         serviceProviderId,
         { screen_status: 'Proof_verification' },
         { new: true }
       );
+  
       return res.status(201).json({
         message: 'Addresses added successfully',
         addresses: savedAddresses,
         screen_status: updatedUser.screen_status,
       });
     } catch (error) {
-      return res.status(500).json({
-        message: 'Error adding addresses',
-        error: error.message,
-        suvscription_status: false,  
-      });
+      console.error(error);
+      return res.status(500).json({ message: 'Internal Server Error' });
     }
-  },
+  }
+  ,
+  
 
   get_all_locations: async (req, res) => {
     try {
