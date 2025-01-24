@@ -36,7 +36,6 @@ module.exports = {
       return res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
   updateMovie: async (req, res) => {
     try {
       const { movieName, movieGenre, duration, censorship, language, status, movieId } = req.body;
@@ -63,7 +62,6 @@ module.exports = {
       return res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
   getMovies: async (req, res) => {
     try {
       const screenId = req.params.id;
@@ -90,10 +88,6 @@ module.exports = {
       return res.status(500).json({ message: 'Internal Server Error' });
     }
   },
-
-
-
-
   getMovieById: async (req, res) => {
     try {
       const movieId = req.params.id;
