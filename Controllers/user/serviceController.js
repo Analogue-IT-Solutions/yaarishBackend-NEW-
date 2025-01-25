@@ -13,9 +13,9 @@ module.exports = {
 
 			return res.status(200).json({ services });
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 	getServicesbyId: async (req, res) => {
@@ -42,9 +42,9 @@ module.exports = {
 			});
 
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 	Select_Services: async (req, res) => {
@@ -53,31 +53,27 @@ module.exports = {
 			if (!Array.isArray(categoryIds) || categoryIds.length === 0) {
 				return res.status(400).json({ message: "Invalid or missing categoryIds" });
 			}
-
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
-			const mongoose = require('mongoose');
+			const userId = req.userId;
 			categoryIds = categoryIds.map(id => new mongoose.Types.ObjectId(id));
 			const categories = await Category.find({ _id: { $in: categoryIds } }).select('name icon status');
-
 			if (!categories.length) {
 				return res.status(404).json({ message: "No services found for the given categoryIds" });
 			}
-			const selectedCategory = new SelectedCategory({
-				userId: userId,
-				categoryIds: categoryIds,
-				categories: categories.map(category => ({
-					name: category.name,
-					icon: category.icon
-				}))
-			});
+			// const selectedCategory = new SelectedCategory({
+			// 	userId: userId,
+			// 	categoryIds: categoryIds,
+			// 	categories: categories.map(category => ({
+			// 		name: category.name,
+			// 		icon: category.icon
+			// 	}))
+			// });
 			//   console.log(selectedCategory.categories); 
-			await selectedCategory.save();
+			// await selectedCategory.save();
 			const updatedUser = await User.findById(userId);
 			if (!updatedUser) {
 				return res.status(404).json({ message: "User not found" });
 			}
+			updatedUser.categories.push
 
 			let adhar_card = false;
 			let driving_license = false;
@@ -85,12 +81,11 @@ module.exports = {
 
 			const verify_user = await User.findById(userId).populate('country_id');
 			const code = verify_user.country_id.code;
-			// console.log(code);
 			for (const category of categories) {
-				const categoryData = await Category.findById(category._id); 
+				const categoryData = await Category.findById(category._id);
 				if (categoryData && categoryData.drivingLicense === true) {
 					driving_license = true;
-					updatedUser.driving_license_status = true; 
+					updatedUser.driving_license_status = true;
 					break;
 				}
 			}
@@ -100,31 +95,30 @@ module.exports = {
 					updatedUser.aadhar_status = true;
 				} else {
 					passport = true;
-					updatedUser.passport_status = true; 
+					updatedUser.passport_status = true;
 				}
 			}
 			updatedUser.adhar_card = adhar_card;
 			updatedUser.driving_license = driving_license;
 			updatedUser.passport = passport;
-
-			updatedUser.screen_status = "Location";
-
+			updatedUser.screen_status = "location";
+			const existingCategories = updatedUser.categories.map(cat => cat.toString());
+			const newCategories = categoryIds.filter(id => !existingCategories.includes(id.toString()));
+			updatedUser.categories.push(...newCategories);
 			await updatedUser.save();
-
-
 			return res.status(200).json({
 				message: "Services updated successfully",
 				// user: updatedUser,
 				services: categories,
-				screen_status:updatedUser.screen_status,
+				screen_status: updatedUser.screen_status,
 				adhar_card,
 				driving_license,
 				passport
 			});
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	}
 
 

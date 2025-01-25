@@ -115,29 +115,32 @@ module.exports = {
 			}
 
 			const { role, name, email, phone, country_id, fcm_token, referralCode } = req.body;
-			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
-			if (userExists) {
-				if (userExists.role !== 'service_provider' && role === 'service_provider') {
-					userExists.role = role;
-					userExists.fcm_token = fcm_token || userExists.fcm_token;
-					await userExists.save();
-					const token = generateToken(userExists._id);
-					return res.status(200).json({
-						message: "Service provider registered successfully",
-						token,
-						userId: userExists._id,
-						country_id: userExists.country_id,
-						fcm_token: userExists.fcm_token,
-						referralCode: userExists.referralCode,
-					});
-				} else {
-					return res.status(400).json({ message: "User already registered" });
-				}
+			const userExistsByEmail = await User.findOne({ email: email });
+			const userExistsByPhone = await User.findOne({ phone: phone });
+			const countryIdExists = await Country.findById(country_id);
+			if (!countryIdExists) {
+				return res.status(400).json({ message: "Invalid country details" });
+			}
+			if (userExistsByEmail) {
+				return res.status(400).json({ message: "Email already existed" });
+				// if (userExists.role !== 'service_provider' && role === 'service_provider') {
+				// userExists.role = role;
+				// userExists.fcm_token = fcm_token || userExists.fcm_token;
+				// await userExists.save();
+				// const token = generateToken(userExists._id);
+				// return res.status(200).json({
+				// 	message: "Service provider registered successfully",
+				// 	token,
+				// 	userId: userExists._id,
+				// 	country_id: userExists.country_id,
+				// 	fcm_token: userExists.fcm_token,
+				// 	referralCode: userExists.referralCode,
+				// });
+				// } else {
+				// }
+			} else if (userExistsByPhone) {
+				return res.status(400).json({ message: "Mobile number already existed" });
 			} else {
-				const countryIdExists = await Country.findById(country_id);
-				if (!countryIdExists) {
-					return res.status(400).json({ message: "Invalid country details" });
-				}
 				const generatedOtp = isGeneratedOtp();
 				console.log(generatedOtp)
 				if (countryIdExists.code !== "+91") {
@@ -157,7 +160,7 @@ module.exports = {
 					otp_status: 'Sent', fcm_token, referralCode
 				});
 				if (role === 'service_provider') {
-					const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
+					const referralCode = `REF-${newUser._id.toString().toUpperCase()}`;
 					newUser.referralCode = referralCode;
 					await newUser.save();
 				}
@@ -543,7 +546,7 @@ module.exports = {
 			}
 			user.otp_status = 'Verified';
 			user.otp_expiry = null;
-			user.screen_status = "Services";
+			user.screen_status = "services";
 			await user.save();
 			return res.status(200).json({
 				message: `OTP Verified Successfully`,
