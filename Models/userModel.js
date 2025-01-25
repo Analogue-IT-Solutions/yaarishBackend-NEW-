@@ -15,13 +15,9 @@ const UserSchema = new mongoose.Schema({
     country_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Country', required: false },
     photo: { type: String, required: false },
     status: { type: String, required: false, default: 'Active' },
-    otp: { type: String },
+    otp: { type: String, required: false },
     otp_status: { type: String, required: false },
-    otp_expiry: {
-        type: Date, 
-        required: false,
-    },
-    
+    otp_expiry: { type: Date, required: false },
     fcm_token: { type: [String], default: [] },
 
     //auth verification
@@ -57,7 +53,7 @@ const UserSchema = new mongoose.Schema({
     is_address: { type: Boolean, required: false, default: false }, // if the value is true re-direct to address screen, if value is false re-direct to dashboard
 
     //user services
-    categories: [{ type: String }],
+    categories: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Category' }],
     services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }],
 
     subscription_end: { type: Date, required: false },
@@ -81,31 +77,9 @@ const UserSchema = new mongoose.Schema({
     timestamps: true
 });
 
-
-//register
-// UserSchema.pre("save", async function (next) {
-//     if (!this.isModified("password")) {
-//         next();
-//     }
-//     const salt = await bcrypt.genSalt(10);
-//     this.password = await bcrypt.hash(this.password, salt);
-// });
-
-//LOGIN
-// In your User model file
 UserSchema.methods.matchPassword = async function (enteredPassword) {
     return await bcrypt.compare(enteredPassword, this.password);
 };
-
-// UserSchema.methods.toggleRole = async function () {
-//     if (this.role === "admin") {
-//         throw new Error("Admin role cannot be toggled.");
-//     }
-//     this.role = this.role === "user" ? "service_provider" : "user";
-//     await this.save();
-//     return this.role;
-// };
-
 
 UserSchema.pre("save", function (next) {
     if (this.isNew) {
@@ -113,12 +87,6 @@ UserSchema.pre("save", function (next) {
     }
     next();
 });
-
-UserSchema.methods.generateOtp = function () {
-    const otp = Math.floor(100000 + Math.random() * 900000).toString(); // Generate a 6-digit OTP
-    this.otp = otp;
-    this.otp_expiry = Date.now() + 10 * 60 * 1000; 
-  };
 
 const User = mongoose.model("User", UserSchema);
 module.exports = User;

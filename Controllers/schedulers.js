@@ -12,7 +12,7 @@ exports.initScheduledJobs = () => {
     });
     scheduledJobFunction.start();
 };
-    
+
 async function deleteNotification() {
     try {
         const now = new Date();
@@ -23,12 +23,12 @@ async function deleteNotification() {
     }
 }
 
-exports. initScheduledOtp = () => {
+exports.initScheduledOtp = () => {
     const scheduledJobFunction = CronJob.schedule("*/10 * * * *", () => {
         deleteUserIfNotVerified();
     });
-    
-    scheduledJobFunction.start(); 
+
+    scheduledJobFunction.start();
 };
 
 async function deleteUserIfNotVerified(currentUserRole) {
@@ -51,12 +51,15 @@ async function deleteUserIfNotVerified(currentUserRole) {
 
         if (usersToDelete.length > 0) {
             await User.deleteMany(filterCriteria);
-            console.log('Unverified users and service providers deleted successfully.');
+            return
+            // console.log('Unverified users and service providers deleted successfully.');
         } else {
-            console.log('No unverified users or service providers to delete.');
+            // console.log('No unverified users or service providers to delete.');
+            return
         }
     } catch (error) {
         console.error('Error deleting users:', error);
+        return
     }
 }
 
@@ -68,7 +71,7 @@ exports.initScheduledSubscriptionUsers = () => {
 
     });
 
-   
+
 }
 
 async function inactiveIfExpired() {
@@ -77,7 +80,7 @@ async function inactiveIfExpired() {
         const expiredSubscriptions = await Subscribers.find({
             status: 'Active',
             subscription_end: { $lt: now }
-        }).populate('user', '_id'); 
+        }).populate('user', '_id');
         const userIds = expiredSubscriptions.map(sub => sub.user._id);
         if (userIds.length > 0) {
             const deleteResult = await Subscribers.deleteMany({

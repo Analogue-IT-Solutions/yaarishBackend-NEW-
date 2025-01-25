@@ -1,6 +1,6 @@
 const Booking = require('../../Models/booking');
 const Settings = require('../../Models/settings');
-const {sendWelcomeNotification} = require('../../middleware/fireBaseMiddleware');
+const { sendWelcomeNotification } = require('../../middleware/fireBaseMiddleware');
 const SelectedCategory = require('../../Models/selectedCategory');
 const jwt = require("jsonwebtoken");
 const BookingDate = require('../../Models/date.Model');
@@ -11,9 +11,8 @@ const User = require('../../Models/userModel');
 const Address = require('../../Models/address');
 const moment = require('moment');
 const crypto = require('crypto');
-const axios = require('axios');
 const payuConfig = require('../../Config/payUConfig');
-
+const mongoose = require('mongoose');
 
 const notification = {
     sendWelcomeNotification: async (token, title, message, data) => {
@@ -23,105 +22,125 @@ const notification = {
     }
 };
 
-const mongoose = require('mongoose');
+// const productinfo = `Booking for  ${booking.services.map(service => service.serviceName).join(', ')}`;
+
+
+// const serviceProviderDetails = await User.findById('678dd7e8f6615bd56c606175').populate("categories");
+// console.log(serviceProviderDetails);
+
+
+// {
+//     "serviceId": ["6794acd7a7b760203fb6dedf", "6794ae65a7b760203fb6dee7", "6794e7b710a56ed3626cbdb5"],
+//     "timeId": "6780ccfabd094e055c84925d",
+//     "addressId" : "6778d206b12022bcee47b885",
+//     "date" : "2025-03-09"
+// }
 
 module.exports = {
-
-
-
     createBooking: async (req, res) => {
         try {
-           const userId = req.userId
-
-            const {
-                serviceId,
-                categoryId,
-                timeId,
-                status,
-                addressId,
-                serviceMenCount,
-                date,
-                TotalAmount
-            } = req.body;
-
+            const userId = req.userId;
             if (!userId) {
                 return res.status(401).json({ message: 'Unauthorized: userId not found in token.' });
             }
-
-            const userdata = await User.findById(userId).select('email phone name');
-            if (!userdata) {
+            const { serviceId, timeId, addressId, date } = req.body;
+            if (!date) {
+                return res.status(400).json({ message: 'Date is required.' });
+            }
+            const userData = await User.findById(userId);
+            if (!userData) {
                 return res.status(404).json({ message: "User not found" });
             }
-
-            const parsedServiceIds = Array.isArray(serviceId) ? serviceId : [serviceId];
-
-            if (!Array.isArray(parsedServiceIds) || parsedServiceIds.length === 0) {
-                return res.status(400).json({ message: 'serviceId must be a non-empty array or a single valid ID.' });
-            }
-
-            const invalidServiceIds = parsedServiceIds.filter(id => !mongoose.Types.ObjectId.isValid(id));
-            if (invalidServiceIds.length > 0) {
-                return res.status(400).json({ message: `Invalid service ID(s): ${invalidServiceIds.join(', ')}` });
-            }
-
-            const services = await Service.find({ '_id': { $in: parsedServiceIds } });
-            const foundServiceIds = services.map(service => service._id.toString());
-            const notFoundServiceIds = parsedServiceIds.filter(id => !foundServiceIds.includes(id));
-            if (notFoundServiceIds.length > 0) {
-                return res.status(404).json({ message: `Service(s) not found for ID(s): ${notFoundServiceIds.join(', ')}` });
-            }
-
-            const bookingCategory = await Category.findById(categoryId);
-            if (!bookingCategory) {
-                return res.status(404).json({ message: 'Category not found' });
-            }
-
             const address = await Address.findById(addressId);
             if (!address) {
                 return res.status(404).json({ message: 'Address not found' });
             }
-
-            if (!date) {
-                return res.status(400).json({ message: 'Date is required.' });
+            const timeExists = await Time.findById(timeId);
+            if (!timeExists) {
+                return res.status(400).json({ message: 'Invalid time slot' });
             }
-
-            const settings = await Settings.findOne();
-            if (!settings || settings.initialAmount === undefined) {
-                return res.status(500).json({ message: 'Initial amount not found in settings.' });
+            if (!Array.isArray(serviceId) || serviceId.length === 0) {
+                return res.status(400).json({ message: 'Service IDs must be a non-empty array.' });
             }
-
-
-            const totalAmount = settings.initialAmount * parsedServiceIds.length;
-
-            let bookingDate = await BookingDate.findOne({ date: date });
-            if (!bookingDate) {
-                const newDate = new BookingDate({ date: date });
-                bookingDate = await newDate.save();
+            const allServices = await Service.find({ _id: { $in: serviceId } });
+            if (allServices.length !== serviceId.length) {
+                return res.status(400).json({ message: 'Some service are invalid.' });
             }
-
-
-            const booking = await Booking.create({
-                userId: new mongoose.Types.ObjectId(userId),
-                serviceId: parsedServiceIds.map(id => new mongoose.Types.ObjectId(id)),
-                categoryId: new mongoose.Types.ObjectId(categoryId),
-                timeId: new mongoose.Types.ObjectId(timeId),
-                addressId: new mongoose.Types.ObjectId(addressId),
-                status: status || 'pending',
-                paymentStatus: 'pending',
-                serviceMenCount,
-                date: bookingDate._id,
-                TotalAmount: totalAmount
+            // const categoryId =allServices[0].category;
+            const categories = allServices.map(service => service.category.toString());
+            const uniqueCategories = [...new Set(categories)];
+            if (uniqueCategories.length > 1) {
+                return res.status(400).json({ message: 'Services should belongs to same category.' });
+            }
+            const allSettings = await Settings.findOne().sort({ createdAt: -1 });
+            const servicesData = allServices.map(service => ({
+                serviceId: service._id.toString(),
+                serviceName: service.name,
+                servicePic: service.icon_path,
+                category: service.category,
+            }));
+            const newBooking = await Booking.create({
+                date: date, time: timeExists.time,
+                services: servicesData,
+                userId: userId, userName: userData.name, userPhone: userData.phone, userEmail: userData.email,
+                address: address.address, latitude: address.latitude, longitude: address.longitude,
+                TotalAmount: parseFloat(allSettings.initialAmount)
             });
-
-            return res.status(201).json({
-                message: 'Booking created successfully.',
-                booking
-            });
+            if (!newBooking) {
+                return res.status(200).json({ message: "Error while creating a booking" });
+            };
+            return res.status(200).json({ message: "Booking created successfully", bookingId: newBooking._id });
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
     },
+
+    // const parsedServiceIds = Array.isArray(serviceId) ? serviceId : [serviceId];
+    // if (!Array.isArray(parsedServiceIds) || parsedServiceIds.length === 0) {
+    //     return res.status(400).json({ message: 'serviceId must be a non-empty array or a single valid ID.' });
+    // }
+    // const invalidServiceIds = parsedServiceIds.filter(id => !mongoose.Types.ObjectId.isValid(id));
+    // if (invalidServiceIds.length > 0) {
+    //     return res.status(400).json({ message: `Invalid service ID(s): ${invalidServiceIds.join(', ')}` });
+    // }
+    // const services = await Service.find({ '_id': { $in: parsedServiceIds } });
+    // const foundServiceIds = services.map(service => service._id.toString());
+    // const notFoundServiceIds = parsedServiceIds.filter(id => !foundServiceIds.includes(id));
+    // if (notFoundServiceIds.length > 0) {
+    //     return res.status(404).json({ message: `Service(s) not found for ID(s): ${notFoundServiceIds.join(', ')}` });
+    // }
+    // const bookingCategory = await Category.findById(categoryId);
+    // if (!bookingCategory) {
+    //     return res.status(404).json({ message: 'Category not found' });
+    // }
+    // const settings = await Settings.findOne();
+    // if (!settings || settings.initialAmount === undefined) {
+    //     return res.status(500).json({ message: 'Initial amount not found in settings.' });
+    // }
+    // const totalAmount = settings.initialAmount * parsedServiceIds.length;
+    // let bookingDate = await BookingDate.findOne({ date: date });
+    // if (!bookingDate) {
+    //     const newDate = new BookingDate({ date: date });
+    //     bookingDate = await newDate.save();
+    // }
+    // const booking = await Booking.create({
+    //     userId: new mongoose.Types.ObjectId(userId),
+    //     serviceId: parsedServiceIds.map(id => new mongoose.Types.ObjectId(id)),
+    //     categoryId: new mongoose.Types.ObjectId(categoryId),
+    //     timeId: new mongoose.Types.ObjectId(timeId),
+    //     addressId: new mongoose.Types.ObjectId(addressId),
+    //     status: status || 'pending',
+    //     paymentStatus: 'pending',
+    //     serviceMenCount,
+    //     date: bookingDate._id,
+    //     TotalAmount: totalAmount
+    // });
+
+    // return res.status(201).json({
+    //     message: 'Booking created successfully.',
+    //     booking
+    // });
 
 
 
@@ -182,61 +201,47 @@ module.exports = {
 
 
 
+
     initiatePayment: async (req, res) => {
         try {
             const baseUrl = `${req.protocol}://${req.get('host')}`;
             const { bookingId } = req.body;
-
-
             const booking = await Booking.findById(bookingId)
-                .populate({
-                    path: 'serviceId',
-                    select: 'name',
-                })
-                .populate('userId', 'email phone name');
-
-
-
+            // console.log(booking)
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
-
             const payuConfig = {
-                merchantKey: '8606337',
-                salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
-                authUrl: 'https://test.payu.in/_payment', // Use sandbox URL for testing
+                merchantKey: process.env.PAYU_MERCHANT_KEY,
+                salt: process.env.PAYU_SALT,
+                authUrl: 'https://test.payu.in/_payment',
             };
+            const allSettings = await Settings.findOne().sort({ createdAt: -1 });
 
+            const productinfo = `Requesting booking services`;
+            const amount = (booking.TotalAmount || allSettings.initialAmount).toString();
+            const email = booking.userEmail;
+            const phone = booking.userPhone.toString();
+            const firstname = booking.userName;
 
-            const bookingIdStr = booking._id ? booking._id.toString() : 'N/A';
-            const totalAmount = booking.TotalAmount || '0';
-            const serviceNames = booking.serviceId.map(service => service.name).join(', ') || 'Unknown Service';
-            const userId = booking.userId?._id?.toString() || 'N/A';
-            const userEmail = booking.userId?.email || 'Unknown Email';
-            const userPhone = booking.userId?.phone || 'Unknown Phone';
-            const userName = booking.userId?.name || 'Unknown Name';
-
-
-            const txnid = `Txn${Date.now()}`;
-
-
-            const hashString = `${payuConfig.merchantKey}|${bookingIdStr}|${totalAmount}|Booking for ${serviceNames}|${userId}|${userEmail}|||||||||||${payuConfig.salt}`;
-            const hash = crypto.createHash('sha512').update(hashString).digest('hex');
+            const txnid = `txn_${Date.now()}`;
+            // console.log(txnid);
+            const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|||||||||||${payuConfig.salt}`;
+            const hash = crypto.createHash("sha512").update(hashString).digest("hex");
 
             const payUData = {
                 key: payuConfig.merchantKey,
                 txnid: txnid,
-                amount: totalAmount,
-                productinfo: `Booking for ${serviceNames}`,
-                firstname: userName,
-                email: userEmail,
-                phone: userPhone.toString(),
+                amount: amount,
+                productinfo: productinfo,
+                firstname: firstname,
+                email: email,
+                phone: phone,
                 surl: `${baseUrl}/payment/success`,
                 furl: `${baseUrl}/payment/failure`,
                 hash: hash,
                 service_provider: "payu_paisa"
             };
-
             return res.status(200).json({
                 message: 'Payment initiation data generated.',
                 paymentURL: payuConfig.authUrl,
@@ -246,8 +251,7 @@ module.exports = {
             console.log(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
-    }
-    ,
+    },
 
 
 
@@ -511,7 +515,8 @@ module.exports = {
             const today = moment().startOf('day').toDate();
             const endOfDay = moment().endOf('day').toDate();
 
-            const bookingDates = await BookingDate.find({serviceProviderId: serviceProviderId,
+            const bookingDates = await BookingDate.find({
+                serviceProviderId: serviceProviderId,
                 date: { $gte: today, $lte: endOfDay }
             });
 
@@ -1465,39 +1470,39 @@ module.exports = {
                     message: 'No booking details found',
                 });
             }
-            if(!bookingDetails.addressId){
+            if (!bookingDetails.addressId) {
                 return res.status(404).json({
                     success: false,
                     message: 'No address found',
                 });
             }
 
-            if(!bookingDetails.timeId){
+            if (!bookingDetails.timeId) {
                 return res.status(404).json({
                     success: false,
                     message: 'No time found',
                 });
             }
 
-            if(!bookingDetails.userId){
+            if (!bookingDetails.userId) {
                 return res.status(404).json({
                     success: false,
                     message: 'No user found',
                 });
             }
 
-            if(!bookingDetails.categoryId){
+            if (!bookingDetails.categoryId) {
                 return res.status(404).json({
                     success: false,
                     message: 'No category found',
                 });
             }
 
-            if(!bookingDetails.serviceId){
+            if (!bookingDetails.serviceId) {
                 return res.status(404).json({
                     success: false,
                     message: 'No service found',
-            });
+                });
 
             }
 
@@ -1505,7 +1510,7 @@ module.exports = {
 
 
             const userData = await User.findById(bookingDetails.userId);
-// console.log(bookingDetails )
+            // console.log(bookingDetails )
             const formattedBooking = {
                 bookingId: bookingDetails._id,
                 categoryName: bookingDetails.categoryId.name,

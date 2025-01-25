@@ -49,21 +49,16 @@ module.exports = {
 
     get_Subservices: async (req, res) => {
 		try {
-			const { categoryId } = req.params;
-	
-			
+			const { categoryId } = req.params;			
 			if (!mongoose.Types.ObjectId.isValid(categoryId)) {
 				return res.status(400).json({ message: "Invalid categoryId" });
 			}
-	
 			const services = await Service.find({ category: categoryId })
 				.select('_id name icon_path preference') 
 				.populate('category', 'name icon status'); 
-	
 			if (services.length === 0) {
 				return res.status(404).json({ message: "No services found for the given category" });
 			}
-	
 			const response = services.map(service => ({
 				service_id: service._id,
 				service_name: service.name,
@@ -71,9 +66,7 @@ module.exports = {
 				preference: service.preference,
 				// full_icon_path: service.full_icon_path 
 			}));
-	
 			return res.status(200).json({services : response});
-	
 		} catch (error) {
             console.log(error);
             return res.status(500).json({ message: 'Internal Server Error' });

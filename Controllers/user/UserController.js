@@ -21,6 +21,7 @@ const AWS = require('aws-sdk');
 
 // var serviceAccount = require('../fcm2.json');
 const bcrypt = require("bcryptjs");
+const { sendGmail } = require('../../middleware/sendMail.js');
 
 AWS.config.update({
 	accessKeyId: process.env.AWS_ACCESS_KEY_ID,
@@ -30,6 +31,8 @@ AWS.config.update({
 const s3 = new AWS.S3();
 
 let otpstore = [];
+
+const isGeneratedOtp = () => Math.floor(100000 + Math.random() * 900000);
 
 module.exports = {
 
@@ -52,7 +55,6 @@ module.exports = {
 
 	register: async (req, res) => {
 		try {
-			// console.log(req.body);
 			await body('name')
 				.notEmpty().withMessage('Name is required')
 				.isLength({ min: 3, max: 20 }).withMessage('Name must be between 3 and 20 characters long')
@@ -112,20 +114,14 @@ module.exports = {
 				return res.status(400).json({ errors: errors.array() });
 			}
 
-			const { role, name, email, phone, password, country_id, fcm_token, icon, referralCode } = req.body;
-			console.log("Extracted fcm_token:", fcm_token);
-			// console.log(req.body);
-
+			const { role, name, email, phone, country_id, fcm_token, referralCode } = req.body;
 			const userExists = await User.findOne({ $or: [{ email }, { phone }] });
-
 			if (userExists) {
 				if (userExists.role !== 'service_provider' && role === 'service_provider') {
 					userExists.role = role;
 					userExists.fcm_token = fcm_token || userExists.fcm_token;
-
 					await userExists.save();
 					const token = generateToken(userExists._id);
-
 					return res.status(200).json({
 						message: "Service provider registered successfully",
 						token,
@@ -138,38 +134,28 @@ module.exports = {
 					return res.status(400).json({ message: "User already registered" });
 				}
 			} else {
-				let hashedPassword = null;
-				if (password) {
-					hashedPassword = await bcrypt.hash(password, saltRounds);
+				const countryIdExists = await Country.findById(country_id);
+				if (!countryIdExists) {
+					return res.status(400).json({ message: "Invalid country details" });
 				}
-				let otp;
-				if (/^[6-9]\d{9}$/.test(phone)) {
-					otp = await sendOTP(phone);
+				const generatedOtp = isGeneratedOtp();
+				console.log(generatedOtp)
+				if (countryIdExists.code !== "+91") {
+					const mailSent = await sendGmail(email, generatedOtp);
+					if (!mailSent) {
+						return res.status(400).json({ success: false, message: "Failed to send OTP" });
+					}
 				} else {
-					const foreignUser = await User.findOne({ phone });
-					if (foreignUser && foreignUser.email) {
-						otp = await sendOTP(null, foreignUser.email);
-					} else {
-						return res.status(400).json({ message: "Foreign number must be associated with an email." });
+					const sendingOtpToMobile = await sendOTP(phone, generatedOtp);
+					if (!sendingOtpToMobile) {
+						return res.status(400).json({ success: false, message: "Failed to send OTP" });
 					}
 				}
-
-
+				const expirationTime = 10 * 60 * 1000;
 				const newUser = await User.create({
-					role,
-					name,
-					email,
-					phone,
-					password: hashedPassword,
-					country_id,
-					icon,
-					otp,
-					status: 'Active',
-					otp_status: 'Sent',
-					fcm_token,
-					referralCode
+					role, name, email, phone, country_id, otp_expiry: new Date(Date.now() + expirationTime), otp: generatedOtp, status: 'Active',
+					otp_status: 'Sent', fcm_token, referralCode
 				});
-				// console.log(newUser);
 				if (role === 'service_provider') {
 					const referralCode = `REF-${newUser._id.toString().slice(-6).toUpperCase()}`;
 					newUser.referralCode = referralCode;
@@ -180,18 +166,13 @@ module.exports = {
 					message: "Registration Successful",
 					token,
 					userId: newUser._id,
-					country_id: newUser.country_id,
-					fcm_token
 				});
 			}
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
-
-
-
 	proof_verification: async (req, res) => {
 		try {
 			const authHeader = req.headers.authorization;
@@ -231,13 +212,10 @@ module.exports = {
 				}
 			});
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
-	}
-	,
-
-
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
+	},
 	getVerificationStatus: async (req, res) => {
 		try {
 			const serviceProviderId = req.userId
@@ -253,9 +231,9 @@ module.exports = {
 			console.log(status);
 			return res.status(200).json({ status });
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -347,9 +325,9 @@ module.exports = {
 				});
 			}
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	}
 
 	,
@@ -400,9 +378,9 @@ module.exports = {
 				sp_authenticated: user.sp_authenticated, // Send updated sp_authenticated status
 			});
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	}
 	,
 
@@ -447,9 +425,9 @@ module.exports = {
 			//console.log("user.password", user.password);
 			return res.status(200).json({ message: 'Password created successfully', token, userName })
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -533,17 +511,12 @@ module.exports = {
 			await body('otp')
 				.notEmpty().withMessage('OTP is required')
 				.run(req);
-
 			const errors = validationResult(req);
 			if (!errors.isEmpty()) {
 				return res.status(400).json({ errors: errors.array() });
 			}
-			if (!req.headers.authorization) {
-				return res.status(401).json({ error: 'Authorization header missing' });
-			}
-			const token = req.headers.authorization.split(' ')[1];
-			const decoded = jwt.verify(token, process.env.JWT_SECRET);
-			const userId = decoded.id;
+			const { fcm_token, otp } = req.body;
+			const userId = req.userId;
 			if (!mongoose.Types.ObjectId.isValid(userId)) {
 				return res.status(400).json({ error: 'Invalid user ID' });
 			}
@@ -551,23 +524,15 @@ module.exports = {
 			if (!user) {
 				return res.status(404).json({ error: 'User not found' });
 			}
-
-			// Validate OTP and expiry
-			const { otp, otp_expiry } = user;
-			if (!otp) {
+			if (!user.otp) {
 				return res.status(400).json({ error: 'OTP not found' });
 			}
-
-			if (Date.now() > new Date(otp_expiry).getTime()) {
+			if (Date.now() > new Date(user.otp_expiry).getTime()) {
 				return res.status(400).json({ error: 'OTP has expired' });
 			}
-
-			if (user.otp !== req.body.otp) {
+			if (user.otp !== otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}
-
-			// Handle FCM token update
-			const { fcm_token } = req.body;
 			if (fcm_token) {
 				if (Array.isArray(fcm_token)) {
 					user.fcm_token = fcm_token;
@@ -576,29 +541,21 @@ module.exports = {
 				}
 				await user.save();
 			}
-
-			// Update user status based on role
-			if (user.role === 'service_provider') {
-				user.sp_authenticated = true;
-			}
-
 			user.otp_status = 'Verified';
+			user.otp_expiry = null;
 			user.screen_status = "Services";
 			await user.save();
-
-			// Response
 			return res.status(200).json({
-				message: `OTP Verified Successfully${user.role === 'service_provider' ? " and Service Provider Authenticated" : ""}`,
+				message: `OTP Verified Successfully`,
 				userName: user.name,
-				sp_authenticated: user.sp_authenticated || false,
+				sp_authenticated: user.sp_authenticated,
+				screen_status: user.screen_status
 			});
-
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
-	}
-	,
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
+	},
 
 	resend_otp: async (req, res) => {
 		try {
@@ -607,52 +564,60 @@ module.exports = {
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
-			const otp = await sendOTP(phone);
-			user.otp = otp;
+			const countryIdExists = await Country.findById(user.country_id);
+			if (!countryIdExists) {
+				return res.status(404).json({ message: "Country not found" });
+			}
+			const generatedOtp = isGeneratedOtp();
+			console.log(generatedOtp);
+			if (countryIdExists.code !== "+91") {
+				const mailSent = await sendGmail(user.email, generatedOtp);
+				if (!mailSent) {
+					return res.status(400).json({ success: false, message: "Failed to send OTP" });
+				}
+			} else {
+				const sendingOtpToMobile = await sendOTP(phone, generatedOtp);
+				if (!sendingOtpToMobile) {
+					return res.status(400).json({ success: false, message: "Failed to send OTP" });
+				}
+			}
+			const expirationTime = 10 * 60 * 1000;
+			user.otp_expiry = new Date(Date.now() + expirationTime);
+			user.otp = generatedOtp;
 			user.otp_status = 'Sent';
 			await user.save();
 			return res.status(200).json({ message: "OTP Sent" });
-
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 	profile: async (req, res) => {
 		try {
-
 			const userId = req.userId
-
-
 			const user = await User.findById(userId)
 				.select('-otp -password -isAdmin')
 				.populate('country_id', 'name');
-
 			if (!user) {
 				return res.status(404).json({ message: 'User not found' });
 			}
 			if (user.country_id) {
-
 				user.country = `${user.country_id.name} (ID: ${user.country_id._id})`;
 			} else {
 				user.country = null;
 			}
-
-
 			return res.status(200).json({
 				user: {
 					...user.toObject(),
 					referralCode: user.referralCode || null,
 				},
 			});
-
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
-
 	update_profile: async (req, res) => {
 		try {
 			const userId = req.userId
@@ -669,10 +634,7 @@ module.exports = {
 				user.name = name;
 			}
 			if (photo) {
-				// console.log("photo", photo);
-				if (user.photo) {
-					await deleteFile(user.photo, "test-bucket-jonnas", "profilePictures");
-				}
+				await deleteFile(user.photo, "test-bucket-jonnas", "profilePictures");
 				const picturePicturePath = await uploadFile(photo, "test-bucket-jonnas", "profilePictures");
 				user.photo = picturePicturePath;
 			}
@@ -683,9 +645,9 @@ module.exports = {
 				// user,
 			});
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -722,9 +684,9 @@ module.exports = {
 				activeRole: user.activeRole
 			});
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -761,9 +723,9 @@ module.exports = {
 				res.status(200).json({ message: "Logged out successfully" });
 			});
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	}
 	,
 
@@ -780,9 +742,9 @@ module.exports = {
 			return res.render('privacyPolicy', { result });
 
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -798,9 +760,9 @@ module.exports = {
 			};
 			return res.render('RefundPolicy', { result });
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -816,9 +778,9 @@ module.exports = {
 			};
 			return res.render('TermsandConditions', { result });
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -834,9 +796,9 @@ module.exports = {
 			};
 			return res.render('AboutApp', { result });
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 	HelpAndSupport: async (req, res) => {
@@ -851,9 +813,9 @@ module.exports = {
 			// };
 			return res.render('helpandsupport');
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 	DeleteAccountPolicy: async (req, res) => {
@@ -868,9 +830,9 @@ module.exports = {
 			// };
 			return res.render('DeleteAccountPolicy');
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 	Profiletoggle: async (req, res) => {
@@ -910,9 +872,9 @@ module.exports = {
 				role: updatedRole,
 			});
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	}
 	,
 
@@ -928,9 +890,9 @@ module.exports = {
 
 			res.status(200).json(settings);
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	},
 
 
@@ -943,9 +905,9 @@ module.exports = {
 			}
 			res.status(200).json({ wallet: user.wallet });
 		} catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
+			console.log(error);
+			return res.status(500).json({ message: 'Internal Server Error' });
+		}
 	}
 
 

@@ -10,44 +10,38 @@ const SettingsSchema = new mongoose.Schema({
     serviceProviderRefundPolicy: { type: String, required: false },
     serviceProviderTermsAndConditions: { type: String, required: false },
     serviceProviderAboutUs: { type: String, required: false },
-
     email: { type: String, required: false },
     phone: { type: String, required: false },
     initialAmount: { type: Number, required: false },
-    referralCode: {
-        type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false
-    },
-    referalAmount: {
-        type: Number, 
-        required: false
-    }
-   
+    referralCode: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: false },
+    referalAmount: { type: Number, required: false }
+
 }, {
     timestamps: true,
 });
 
-SettingsSchema.methods.getPrivacyPolicy = function() {
+SettingsSchema.methods.getPrivacyPolicy = function () {
     return {
         userPrivacyPolicy: this.userPrivacyPolicy,
         serviceProviderPrivacyPolicy: this.serviceProviderPrivacyPolicy
     };
 };
 
-SettingsSchema.methods.getRefundPolicy = function() {
+SettingsSchema.methods.getRefundPolicy = function () {
     return {
         userRefundPolicy: this.userRefundPolicy,
         serviceProviderRefundPolicy: this.serviceProviderRefundPolicy
     };
 };
 
-SettingsSchema.methods.getTermsAndConditions = function() {
+SettingsSchema.methods.getTermsAndConditions = function () {
     return {
         userTermsAndConditions: this.userTermsAndConditions,
         serviceProviderTermsAndConditions: this.serviceProviderTermsAndConditions
     };
 };
 
-SettingsSchema.methods.getAboutUs = function() {
+SettingsSchema.methods.getAboutUs = function () {
     return {
         userAboutUs: this.userAboutUs,
         serviceProviderAboutUs: this.serviceProviderAboutUs

@@ -21,7 +21,6 @@ const ServiceSchema = new Schema({
         ref: 'Category',
         required: true
     },
-    
     // preference: {
     //     type: Boolean,
     //     default: false 

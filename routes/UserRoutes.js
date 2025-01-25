@@ -56,7 +56,7 @@ router.post('/get-providers', SubServiceController.getServiceProviders);
 //services
 router.get('/get-Services', auth, ServiceController.getServices);
 router.get('/get-Services/:id', ServiceController.getServicesbyId);
-router.post('/select-Services', auth, ServiceController.Select_Services)
+router.post('/select-Services', auth, ServiceController.Select_Services);
 
 //booking
 router.post('/book-service', auth, BookingController.createBooking);
