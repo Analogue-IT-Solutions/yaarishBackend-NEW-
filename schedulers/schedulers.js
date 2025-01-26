@@ -4,8 +4,6 @@ const Notification = require('../Models/NotificationModel');
 const User = require('../Models/userModel');
 const Subscribers = require('../Models/subscriber');
 
-
-
 exports.initScheduledJobs = () => {
     const scheduledJobFunction = CronJob.schedule("0 0 1 * *", () => {
         deleteNotification();
@@ -34,22 +32,13 @@ exports.initScheduledOtp = () => {
 
 async function deleteUserIfNotVerified() {
     try {
-        // if (currentUserRole === 'admin') {
-        //     console.log('Admin role detected. Deletion will not proceed.');
-        //     return;
-        // }
-
         const now = new Date();
-        const tenMinutesAgo = new Date(now.getTime() - 10 * 60 * 1000);
-
         const filterCriteria = {
             otp_expiry: { $lt: now },
             otp_status: { $ne: 'Sent' },
             role: { $in: ['user', 'service_provider'] }
         };
-
         const usersToDelete = await User.find(filterCriteria);
-
         if (usersToDelete.length > 0) {
             console.log('Unverified users and service providers deleted successfully.');
             await User.deleteMany(filterCriteria);
@@ -63,8 +52,6 @@ async function deleteUserIfNotVerified() {
         return
     }
 }
-
-
 
 exports.initScheduledSubscriptionUsers = () => {
     const scheduledJobFunction = CronJob.schedule("*/10 * * * *", () => {
@@ -101,4 +88,3 @@ async function inactiveIfExpired() {
         console.error('Error deleting expired subscriptions or updating payment status:', error);
     }
 }
-
