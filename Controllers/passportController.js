@@ -114,8 +114,9 @@ module.exports = {
                                     return res.status(404).json({ error: "Service provider not found." });
                                 }
                                 user.passportDetails = userPassportDetails;
-                                await user.save();
                                 user.screen_status = "dashboard";
+                                user.sp_authenticated = true;
+                                await user.save();
                                 return res.status(200).json({
                                     message: "Passport verified successfully",
                                     // details: userPassportDetails,

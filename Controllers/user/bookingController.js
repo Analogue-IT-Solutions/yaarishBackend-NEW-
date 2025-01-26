@@ -217,15 +217,13 @@ module.exports = {
                 authUrl: 'https://test.payu.in/_payment',
             };
             const allSettings = await Settings.findOne().sort({ createdAt: -1 });
-
-            const productinfo = `Requesting booking services`;
+            const productinfo = `Requesting for booking services`;
             const amount = (booking.TotalAmount || allSettings.initialAmount).toString();
             const email = booking.userEmail;
             const phone = booking.userPhone.toString();
             const firstname = booking.userName;
 
             const txnid = `txn_${Date.now()}`;
-            // console.log(txnid);
             const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|||||||||||${payuConfig.salt}`;
             const hash = crypto.createHash("sha512").update(hashString).digest("hex");
 

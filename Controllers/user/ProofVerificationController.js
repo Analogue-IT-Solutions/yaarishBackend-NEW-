@@ -249,6 +249,7 @@ module.exports = {
                         if (user) {
                             user.drivers_license_no = drivingLicense;
                             user.screen_status = "dashboard";
+                            user.sp_authenticated = true;
                             await user.save();
                             return res.status(200).json({ message: 'Driving license data verified and saved',
                                 screen_status: "dashboard"

@@ -3,6 +3,7 @@ const mongoose = require('mongoose');
 const SelectedCategory = require('../../Models/selectedCategory');
 const jwt = require("jsonwebtoken");
 const BookingDate = require('../../Models/date.Model');
+const Booking = require("../../Models/booking.js");
 const Time = require('../../Models/timeModel');
 const Service = require('../../Models/Service');
 const Category = require('../../Models/categoriesModel');
@@ -19,131 +20,153 @@ module.exports = {
 
     addServiceToWishlist: async (req, res) => {
         try {
-            const userId = req.userId
-    
-            const {
-                serviceId, // Now expected to be an array
-                categoryId,
-                timeId,
-                status,
-                addressId,
-                date,
-                serviceMenCount,
-                TotalAmount
-            } = req.body;
-    
+            const userId = req.userId;
             if (!userId) {
                 return res.status(401).json({ message: 'Unauthorized: userId not found in token.' });
             }
-    
-            if (!serviceId || !Array.isArray(serviceId) || serviceId.length === 0) {
-                return res.status(400).json({ message: 'serviceId must be a non-empty array.' });
+            const { serviceId, timeId, addressId, date } = req.body;
+            if (!date) {
+                return res.status(400).json({ message: 'Date is required.' });
             }
-            console.log(serviceId);
-    
-            const validStatuses = ['pending', 'accepted', 'declined'];
-            if (status && !validStatuses.includes(status)) {
-                return res.status(400).json({ message: 'Invalid status value.' });
+            const userData = await User.findById(userId);
+            if (!userData) {
+                return res.status(404).json({ message: "User not found" });
             }
-    
-            const validServiceIds = [];
-            for (const id of serviceId) {
-                if (!mongoose.Types.ObjectId.isValid(id)) {
-                    return res.status(400).json({ message: `Invalid service ID: ${id}` });
-                }
-                const service = await Service.findById(id);
-                if (!service) {
-                    return res.status(404).json({ message: `Service not found for ID: ${id}` });
-                }
-                validServiceIds.push(id);
-            }
-    
-            const wishlistCategory = await Category.findById(categoryId);
-            if (!wishlistCategory) {
-                return res.status(404).json({ message: 'Category not found' });
-            }
-    
             const address = await Address.findById(addressId);
             if (!address) {
                 return res.status(404).json({ message: 'Address not found' });
             }
-    
-            if (!date) {
-                return res.status(400).json({ message: 'Date is required.' });
+            const timeExists = await Time.findById(timeId);
+            if (!timeExists) {
+                return res.status(400).json({ message: 'Invalid time slot' });
             }
-    
-            const settings = await Settings.findOne();
-            if (!settings || settings.initialAmount === undefined) {
-                return res.status(400).json({ message: 'Initial amount not found in settings.' });
+            if (!Array.isArray(serviceId) || serviceId.length === 0) {
+                return res.status(400).json({ message: 'Service IDs must be a non-empty array.' });
             }
-    
-            const calculatedTotalAmount = settings.initialAmount * serviceMenCount;
-            const finalTotalAmount = TotalAmount || calculatedTotalAmount;
-    
-            const user = await User.findById(userId);
-            if (!user) {
-                return res.status(404).json({ message: 'User not found' });
+            const allServices = await Service.find({ _id: { $in: serviceId } });
+            if (allServices.length !== serviceId.length) {
+                return res.status(400).json({ message: 'Some service are invalid.' });
             }
-    
-            const wishlistCount = await Wishlist.countDocuments({ userId: userId });
-            if (wishlistCount + validServiceIds.length > 5) {
-                return res.status(400).json({ message: 'You can only add up to 5 services to the wishlist.' });
-            }
-    
-            if (user.wishlistAddCount + validServiceIds.length <= 5) {
-                user.wishlistAddCount += validServiceIds.length;
-                await user.save();
-            }
-    
-            let wishlistDate = await BookingDate.findOne({ date: date });
-            if (!wishlistDate) {
-                const newDate = new BookingDate({ date: date });
-                wishlistDate = await newDate.save();
-            }
-    
-            const wishlistEntries = [];
-            for (const id of validServiceIds) {
-                const wishlist = await Wishlist.create({
-                    userId: new mongoose.Types.ObjectId(userId),
-                    serviceId: new mongoose.Types.ObjectId(id),
-                    categoryId: new mongoose.Types.ObjectId(categoryId),
-                    timeId: new mongoose.Types.ObjectId(timeId),
-                    addressId: new mongoose.Types.ObjectId(addressId),
-                    status: status || 'pending',
-                    paymentStatus: 'pending',
-                    serviceMenCount,
-                    date: wishlistDate._id,
-                    TotalAmount: finalTotalAmount
-                });
-    
-                const populatedWishlist = await Wishlist.findById(wishlist._id)
-                    .populate({ path: 'serviceId', select: 'name icon' })
-                    .populate({ path: 'categoryId', select: 'name' })
-                    .populate({ path: 'timeId', select: 'time' })
-                    .populate({ path: 'addressId', select: 'street city state zip' })
-                    .populate({ path: 'date', select: 'date' });
-    
-                let formattedDate = null;
-                if (populatedWishlist.date) {
-                    formattedDate = populatedWishlist.date.date.toISOString().split('T')[0];
-                }
-    
-                wishlistEntries.push({
-                    userId: userId,
-                    details: {
-                        ...populatedWishlist.toObject(),
-                        date: formattedDate,
-                        serviceMenCount,
-                        TotalAmount: finalTotalAmount
-                    }
-                });
-            }
-    
-            return res.status(201).json({
-                message: 'Sub-Services added to wishlist successfully',
-                wishlist: wishlistEntries
+            const servicesData = allServices.map(service => ({
+                serviceId: service._id.toString(),
+                serviceName: service.name,
+                servicePic: service.icon_path,
+                category: service.category,
+            }));
+            const allSettings = await Settings.findOne().sort({ createdAt: -1 });
+            const uniqueCategories = new Set(allServices.map(service => service.category.toString()));
+            const categoryCount = uniqueCategories.size; //no of categories
+            const TotalAmount = parseFloat(categoryCount * allSettings.initialAmount)
+            const newBooking = await Booking.create({
+                date: date, time: timeExists.time,
+                services: servicesData,
+                userId: userId, userName: userData.name, userPhone: userData.phone, userEmail: userData.email,
+                address: address.address, latitude: address.latitude, longitude: address.longitude,
+                TotalAmount: TotalAmount
             });
-    
+            if (!newBooking) {
+                return res.status(200).json({ message: "Error while creating a booking" });
+            };
+            return res.status(200).json({ message: "Booking created successfully", bookingId: newBooking._id });
+            // if (!serviceId || !Array.isArray(serviceId) || serviceId.length === 0) {
+            //     return res.status(400).json({ message: 'serviceId must be a non-empty array.' });
+            // }
+            // console.log(serviceId);
+
+            // const validStatuses = ['pending', 'accepted', 'declined'];
+            // if (status && !validStatuses.includes(status)) {
+            //     return res.status(400).json({ message: 'Invalid status value.' });
+            // }
+
+            // const validServiceIds = [];
+            // for (const id of serviceId) {
+            //     if (!mongoose.Types.ObjectId.isValid(id)) {
+            //         return res.status(400).json({ message: `Invalid service ID: ${id}` });
+            //     }
+            //     const service = await Service.findById(id);
+            //     if (!service) {
+            //         return res.status(404).json({ message: `Service not found for ID: ${id}` });
+            //     }
+            //     validServiceIds.push(id);
+            // }
+
+            // const wishlistCategory = await Category.findById(categoryId);
+            // if (!wishlistCategory) {
+            //     return res.status(404).json({ message: 'Category not found' });
+            // }
+
+            // const settings = await Settings.findOne();
+            // if (!settings || settings.initialAmount === undefined) {
+            //     return res.status(400).json({ message: 'Initial amount not found in settings.' });
+            // }
+
+            // const calculatedTotalAmount = settings.initialAmount * serviceMenCount;
+            // const finalTotalAmount = TotalAmount || calculatedTotalAmount;
+
+            // const user = await User.findById(userId);
+            // if (!user) {
+            //     return res.status(404).json({ message: 'User not found' });
+            // }
+
+            // const wishlistCount = await Wishlist.countDocuments({ userId: userId });
+            // if (wishlistCount + validServiceIds.length > 5) {
+            //     return res.status(400).json({ message: 'You can only add up to 5 services to the wishlist.' });
+            // }
+
+            // if (user.wishlistAddCount + validServiceIds.length <= 5) {
+            //     user.wishlistAddCount += validServiceIds.length;
+            //     await user.save();
+            // }
+
+            // let wishlistDate = await BookingDate.findOne({ date: date });
+            // if (!wishlistDate) {
+            //     const newDate = new BookingDate({ date: date });
+            //     wishlistDate = await newDate.save();
+            // }
+
+            // const wishlistEntries = [];
+            // for (const id of validServiceIds) {
+            //     const wishlist = await Wishlist.create({
+            //         userId: new mongoose.Types.ObjectId(userId),
+            //         serviceId: new mongoose.Types.ObjectId(id),
+            //         categoryId: new mongoose.Types.ObjectId(categoryId),
+            //         timeId: new mongoose.Types.ObjectId(timeId),
+            //         addressId: new mongoose.Types.ObjectId(addressId),
+            //         status: status || 'pending',
+            //         paymentStatus: 'pending',
+            //         serviceMenCount,
+            //         date: wishlistDate._id,
+            //         TotalAmount: finalTotalAmount
+            //     });
+
+            //     const populatedWishlist = await Wishlist.findById(wishlist._id)
+            //         .populate({ path: 'serviceId', select: 'name icon' })
+            //         .populate({ path: 'categoryId', select: 'name' })
+            //         .populate({ path: 'timeId', select: 'time' })
+            //         .populate({ path: 'addressId', select: 'street city state zip' })
+            //         .populate({ path: 'date', select: 'date' });
+
+            //     let formattedDate = null;
+            //     if (populatedWishlist.date) {
+            //         formattedDate = populatedWishlist.date.date.toISOString().split('T')[0];
+            //     }
+
+            //     wishlistEntries.push({
+            //         userId: userId,
+            //         details: {
+            //             ...populatedWishlist.toObject(),
+            //             date: formattedDate,
+            //             serviceMenCount,
+            //             TotalAmount: finalTotalAmount
+            //         }
+            //     });
+            // }
+
+            // return res.status(201).json({
+            //     message: 'Sub-Services added to wishlist successfully',
+            //     wishlist: wishlistEntries
+            // });
+
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: 'Internal Server Error' });
@@ -157,12 +180,12 @@ module.exports = {
             // Check for authorization header
             const userId = req.userId
             const { wishlistId } = req.params;
-    
+
             // Validate wishlistId
             if (!wishlistId || !mongoose.Types.ObjectId.isValid(wishlistId)) {
                 return res.status(400).json({ message: 'Invalid wishlist ID' });
             }
-    
+
             // Find and delete the wishlist
             const wishlist = await Wishlist.findByIdAndDelete({ _id: wishlistId, userId }); // Ensure user ownership
             if (wishlist) {
@@ -242,90 +265,95 @@ module.exports = {
     initiatePayment: async (req, res) => {
         try {
             const baseUrl = `${req.protocol}://${req.get('host')}`;
-            const { wishlistIds } = req.body;
-    
-            if (!Array.isArray(wishlistIds) || wishlistIds.length === 0) {
-                return res.status(400).json({ success: false, message: 'Wishlist IDs must be an array and cannot be empty' });
+            const { bookingId } = req.body;
+            const booking = await Booking.findById(bookingId);
+            if (!booking) {
+                return res.status(404).json({ message: 'Booking not found' });
             }
-            
             const payuConfig = {
-                merchantKey: '8606337',
-                salt: 'BuoA4HAo4GIZ5AvMYRPVyFX80sDSrWxg',
-                authUrl: 'https://test.payu.in/_payment', 
+                merchantKey: process.env.PAYU_MERCHANT_KEY,
+                salt: process.env.PAYU_SALT,
+                authUrl: 'https://test.payu.in/_payment',
             };
-    
-            const txnId = `Txn${new Date().getTime()}`;  
-            const orderId = `Order${new Date().getTime()}`; // Generate a single orderId once
-            let totalAmount = 0;
-            let combinedServiceNames = [];
-            let paymentGatewayData = null;
-            let userDetails = null;
-    
+
+            const txnid = `txn_${Date.now()}`;
+
+            // const orderId = `Order${new Date().getTime()}`; // Generate a single orderId once
+            // let totalAmount = 0;
+            // let combinedServiceNames = [];
+            // let paymentGatewayData = null;
+            // let userDetails = null;
+
             // Loop through each wishlistId
-            for (const wishlistId of wishlistIds) {
-                const wishlist = await Wishlist.findById(wishlistId)
-                    .populate('serviceId', 'name')
-                    .populate('userId', 'email phone name');
-    
-                if (!wishlist) {
-                    continue; // Skip invalid wishlist IDs
-                }
-    
-                // Aggregate total amount
-                totalAmount += parseFloat(wishlist.TotalAmount || '0');
-    
-                // Collect all service names
-                const serviceNames = wishlist.serviceId
-                    ? wishlist.serviceId.map(service => service.name).join(', ')
-                    : 'Unknown Service';
-                combinedServiceNames.push(serviceNames);
-    
-                // Save user details (from first valid wishlist)
-                if (!userDetails) {
-                    userDetails = {
-                        userId: wishlist.userId?._id?.toString() || 'N/A',
-                        userEmail: wishlist.userId?.email || 'Unknown Email',
-                        userPhone: wishlist.userId?.phone ? String(wishlist.userId.phone) : 'Unknown Phone', 
-                        userName: wishlist.userId?.name || 'Unknown Name',
-                    };
-                }
-            }
-    
-            if (!userDetails || combinedServiceNames.length === 0) {
-                return res.status(400).json({ success: false, message: 'No valid wishlist IDs found' });
-            }
-    
+            // for (const wishlistId of wishlistIds) {
+            //     const wishlist = await Wishlist.findById(wishlistId)
+            //         .populate('serviceId', 'name')
+            //         .populate('userId', 'email phone name');
+
+            //     if (!wishlist) {
+            //         continue; // Skip invalid wishlist IDs
+            //     }
+
+            //     // Aggregate total amount
+            //     totalAmount += parseFloat(wishlist.TotalAmount || '0');
+
+            //     // Collect all service names
+            //     const serviceNames = wishlist.serviceId
+            //         ? wishlist.serviceId.map(service => service.name).join(', ')
+            //         : 'Unknown Service';
+            //     combinedServiceNames.push(serviceNames);
+
+            //     // Save user details (from first valid wishlist)
+            //     if (!userDetails) {
+            //         userDetails = {
+            //             userId: wishlist.userId?._id?.toString() || 'N/A',
+            //             userEmail: wishlist.userId?.email || 'Unknown Email',
+            //             userPhone: wishlist.userId?.phone ? String(wishlist.userId.phone) : 'Unknown Phone',
+            //             userName: wishlist.userId?.name || 'Unknown Name',
+            //         };
+            //     }
+            // }
+
+            // if (!userDetails || combinedServiceNames.length === 0) {
+            //     return res.status(400).json({ success: false, message: 'No valid wishlist IDs found' });
+            // }
+
             // Create hash for PayU
-            const uniqueServiceNames = [...new Set(combinedServiceNames)].join(', '); // Remove duplicates and combine
-            const hashString = `${payuConfig.merchantKey}|${txnId}|${totalAmount}|Booking for ${uniqueServiceNames}|${userDetails.userId}|${userDetails.userEmail}|||||||||||${payuConfig.salt}`;
-            const hash = crypto.createHash('sha512').update(hashString).digest('hex');
-    
-            paymentGatewayData = {
-                Key: payuConfig.merchantKey,
-                txnid: txnId,
-                amount: totalAmount.toFixed(2), // Ensure consistent format
-                productinfo: `Booking for ${uniqueServiceNames}`,
-                firstname: userDetails.userName,
-                email: userDetails.userEmail,
-                phone: userDetails.userPhone,
+            // const uniqueServiceNames = [...new Set(combinedServiceNames)].join(', '); // Remove duplicates and combine
+
+            const productinfo = `Requesting for booking services`;
+            const amount = (booking.TotalAmount).toString();
+            const email = booking.userEmail;
+            const phone = booking.userPhone.toString();
+            const firstname = booking.userName;
+            const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|${productinfo}|${firstname}|${email}|||||||||||${payuConfig.salt}`;
+            const hash = crypto.createHash("sha512").update(hashString).digest("hex");
+
+            const payUData = {
+                key: payuConfig.merchantKey,
+                txnid: txnid,
+                amount: amount,
+                productinfo: productinfo,
+                firstname: firstname,
+                email: email,
+                phone: phone,
                 surl: `${baseUrl}/payment/success`,
                 furl: `${baseUrl}/payment/failure`,
                 hash: hash,
                 service_provider: "payu_paisa"
             };
-    
+
             return res.status(200).json({
-                success: true,
                 message: 'Order created and payment initiated',
-                orderId: orderId,
-                paymentGatewayData: paymentGatewayData
+                paymentURL: payuConfig.authUrl,
+                payUData
             });
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
-    
+
     ,
 
     handlePaymentSuccess: async (req, res) => {
@@ -338,7 +366,7 @@ module.exports = {
             }
 
 
-            
+
             const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${wishlist.serviceId?.map(service => service.name).join(', ')}|${wishlist.userId}|||||||||||${payuConfig.salt}`;
             const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
 
@@ -410,7 +438,7 @@ module.exports = {
                 .populate('categoryId', 'name icon')
                 .populate('timeId', 'time')
                 .populate('date', 'date');
-    
+
             if (!wishlists.length) {
                 return res.status(404).json({
                     success: false,
@@ -427,7 +455,7 @@ module.exports = {
                     const originalDate = new Date(transformedWishlist.date.date);
                     transformedWishlist.date.date = originalDate.toISOString().split('T')[0];
                 }
-    
+
                 return transformedWishlist;
             });
             return res.status(200).json({
@@ -440,8 +468,8 @@ module.exports = {
             return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
-    
-    
+
+
 
 
 };
