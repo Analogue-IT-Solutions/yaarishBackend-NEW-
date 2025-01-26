@@ -154,6 +154,7 @@ module.exports = {
                                     const aadhaarNo = decryptedAadhaarData.aadhar_no;
                                     user.aadhar_no = aadhaarNo;
                                     user.aadhaarData = decryptedAadhaarData;
+                                    user.sp_authenticated = true;
                                     user.screen_status = "dashboard";
                                     await user.save();
 
