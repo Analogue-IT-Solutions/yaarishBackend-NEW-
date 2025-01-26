@@ -51,7 +51,9 @@ const serviceProviderAuthorization = async (req, res, next) => {
         if (!userExists) {
             return res.status(401).json({ message: "User not found" });
         }
-        // const subscriberExists = await Subscription.findOne({  })
+        if (!userExists.subscription_status) {
+            return res.status(407).json({ message: "Please purchase subscription" }); //407 -> redirect to subscription screens
+        }
         req.userId = decodedId;
         req.role = role;
         next();

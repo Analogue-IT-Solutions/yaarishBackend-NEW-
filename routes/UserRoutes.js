@@ -8,7 +8,7 @@ const AddressController = require('../Controllers/user/addressController');
 const WishlistController = require('../Controllers/user/WishlistController');
 const SubServiceController = require('../Controllers/user/subServiceController');
 const ServiceController = require('../Controllers/user/serviceController');
-const {auth} = require('../middleware/authMiddlewares');
+const { auth, serviceProviderAuthorization } = require('../middleware/authMiddlewares');
 const SubscriptionController = require('../Controllers/user/subscriptioncontroller');
 const CurrencyController = require('../Controllers/user/currencyController');
 const BannerController = require('../Controllers/user/bannerController');
@@ -23,10 +23,10 @@ router.get('/get-country', UserControllers.get_country);
 router.post('/login', UserControllers.login);
 
 router.get('/verification-status', auth, UserControllers.getVerificationStatus);
-router.post('/verify-Aadhaar',auth, ProofVerificationController.aadhaarVerifyingOTP);
+router.post('/verify-Aadhaar', auth, ProofVerificationController.aadhaarVerifyingOTP);
 router.post('/aadhar-otp', auth, ProofVerificationController.aadhaarSendingOTP);
-router.post('/verify-driving-license', auth,ProofVerificationController. verifyDrivingLicense);
-router.post('/verify-passport',auth, PassportVerificationController.verifyPassport);
+router.post('/verify-driving-license', auth, ProofVerificationController.verifyDrivingLicense);
+router.post('/verify-passport', auth, PassportVerificationController.verifyPassport);
 
 router.post('/verify-login', UserControllers.verify_login_otp);
 // router.post('/create-password', UserControllers.create_password);
@@ -103,12 +103,12 @@ router.get('/get-address/:addressId', auth, AddressController.getAddress);
 router.get('/get-All-address', AddressController.getAllAddresses);
 // router.patch('/update/:addressId',auth, AddressController.updateAddress)/;
 router.delete('/delete/:addressId', auth, AddressController.deleteAddress);
-router.get('/update-status/:addressId',auth, AddressController.defaultAddress);
+router.get('/update-status/:addressId', auth, AddressController.defaultAddress);
 
 //wishlist
 router.post('/wishlist-add', auth, WishlistController.addServiceToWishlist);
-router.post('/payment/failure',auth, WishlistController.handlePaymentFailure);
-router.delete('/delete-wishlist/:wishlistId',auth, WishlistController.deleteWishList);
+router.post('/payment/failure', auth, WishlistController.handlePaymentFailure);
+router.delete('/delete-wishlist/:wishlistId', auth, WishlistController.deleteWishList);
 router.post('/checkout', auth, WishlistController.checkoutWishlist);
 router.post('/payment/initiate/wishlist', auth, WishlistController.initiatePayment);
 router.post('/payment/success/wishlist', WishlistController.handlePaymentSuccess);
@@ -129,7 +129,7 @@ router.get('/get-banner', auth, BannerController.getBanners);
 //subscription
 router.get('/get-plans', auth, SubscriptionController.get_plans);
 router.get('/get-subscription/:id', auth, SubscriptionController.getSubscriptionById);
-router.get('/wallet',auth, SubscriptionController.viewWallet);
+router.get('/wallet', auth, SubscriptionController.viewWallet);
 
 // payu
 router.post('/payu/initiate', auth, SubscriptionController.initiatePayment);
@@ -139,7 +139,7 @@ router.post('/payu/success', auth, SubscriptionController.paymentSuccess);
 router.get('/settings', auth, UserControllers.getSettings);
 
 //notification
-router.get('/notifications',auth, NotificationController.getNotifications);
+router.get('/notifications', auth, NotificationController.getNotifications);
 // //referral
 // router.post("/use-referral", auth,RefferalController.useReferralCode);
 
