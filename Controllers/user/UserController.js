@@ -842,18 +842,10 @@ module.exports = {
 
 	Profiletoggle: async (req, res) => {
 		try {
-			const userId = req.userId
+			const userId = req.userId;
 			const user = await User.findById(userId);
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
-			}
-			if (
-				user.role === "user" &&
-				(!user.selectServices || !user.selectLocation || !user.selectSubscription || !user.proofVerification)
-			) {
-				return res.status(427).json({
-					message: "Complete all onboarding steps before switching roles",
-				});
 			}
 			const { confirmSwitch } = req.body;
 			if (confirmSwitch === undefined) {
@@ -861,26 +853,46 @@ module.exports = {
 					message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
 				});
 			}
-
 			if (!confirmSwitch) {
 				return res.status(200).json({
 					message: "Role switch canceled by user.",
 					role: user.role,
+					screen_status: user.screen_status,
 				});
 			}
-			const updatedRole = user.role === "user" ? "service_provider" : "user";
-			user.role = updatedRole;
-			await user.save();
-
-			res.status(200).json({
-				message: `Role successfully updated to ${updatedRole}`,
-				role: updatedRole,
-			});
+			if (user.role === "user") {
+				if (user.sp_authenticated) {
+					user.role = "service_provider";
+					await user.save();
+					return res.status(200).json({
+						message: "Role successfully updated to service_provider.",
+						role: "service_provider",
+						screen_status: user.screen_status,
+					});
+				} else {
+					return res.status(427).json({
+						message: "Complete all onboarding steps before switching roles.",
+					});
+				}
+			}
+			if (user.role === "service_provider") {
+				user.role = "user";
+				await user.save();
+				return res.status(200).json({
+					message: "Role successfully updated to user.",
+					role: "user",
+					screen_status: user.screen_status,
+				});
+			}
+	
+			return res.status(400).json({ message: "Invalid role for switching." });
+			
 		} catch (error) {
 			console.log(error);
 			return res.status(500).json({ message: 'Internal Server Error' });
 		}
 	}
+	
 	,
 
 
