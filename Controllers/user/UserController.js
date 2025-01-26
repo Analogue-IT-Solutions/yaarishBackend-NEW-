@@ -532,9 +532,9 @@ module.exports = {
 			if (!user.otp) {
 				return res.status(400).json({ error: 'OTP not found' });
 			}
-			if (Date.now() > new Date(user.otp_expiry).getTime()) {
-				return res.status(400).json({ error: 'OTP has expired' });
-			}
+			// if (Date.now() > new Date(user.otp_expiry).getTime()) {
+			// 	return res.status(400).json({ error: 'OTP has expired' });
+			// }
 			if (user.otp !== otp) {
 				return res.status(400).json({ error: 'Invalid OTP' });
 			}

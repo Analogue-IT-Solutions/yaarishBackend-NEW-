@@ -23,10 +23,10 @@ router.get('/get-country', UserControllers.get_country);
 router.post('/login', UserControllers.login);
 
 router.get('/verification-status', auth, UserControllers.getVerificationStatus);
-router.post('/verify-Aadhaar', auth, ProofVerificationController.aadhaarVerifyingOTP);
-router.post('/aadhar-otp', auth, ProofVerificationController.aadhaarSendingOTP);
-router.post('/verify-driving-license', auth, ProofVerificationController.verifyDrivingLicense);
-router.post('/verify-passport', auth, PassportVerificationController.verifyPassport);
+router.post('/verify-Aadhaar', serviceProviderAuthorization, ProofVerificationController.aadhaarVerifyingOTP);
+router.post('/aadhar-otp', serviceProviderAuthorization, ProofVerificationController.aadhaarSendingOTP);
+router.post('/verify-driving-license', serviceProviderAuthorization, ProofVerificationController.verifyDrivingLicense);
+router.post('/verify-passport', serviceProviderAuthorization, PassportVerificationController.verifyPassport);
 
 router.post('/verify-login', UserControllers.verify_login_otp);
 // router.post('/create-password', UserControllers.create_password);
@@ -70,20 +70,20 @@ router.get('/get-booking/:bookingId', auth, BookingController.getBookingById);
 
 // router.get('/get-serviceProvider-Bookings/:bookingId',auth, BookingController.getBookingofServiceProviderById);
 router.patch('/bookings-cancel/:bookingId', auth, BookingController.cancelBooking);
-router.get('/getCanceled-bookings', auth, BookingController.getdeclinedBookings);
-router.post('/complete-booking/:bookingId/', auth, BookingController.completeBooking);
-router.get('/get-completed-bookings', auth, BookingController.getAllCompletedBookings);
+router.get('/getCanceled-bookings', serviceProviderAuthorization, BookingController.getdeclinedBookings);
+router.post('/complete-booking/:bookingId/', serviceProviderAuthorization, BookingController.completeBooking);
+router.get('/get-completed-bookings', serviceProviderAuthorization, BookingController.getAllCompletedBookings);
 router.get('/get-History', auth, BookingController.getBookingHistory);    //history
-router.get('/today-booking', auth, BookingController.getTodaysBookings);  // todays booking
+router.get('/today-booking', serviceProviderAuthorization, BookingController.getTodaysBookings);  // todays booking
 router.get('/upcoming-bookings', auth, BookingController.getUpcomingBookings);  //upcoming bookings
-router.patch('/accept-booking/:bookingId', auth, BookingController.acceptBooking); // accept booking
+router.patch('/accept-booking/:bookingId', serviceProviderAuthorization, BookingController.acceptBooking); // accept booking
 router.get('/get-accepted-bookings', auth, BookingController.getAcceptedBookings);
 // router.get('/details/:bookingId', auth, BookingController.getServiceProviderDetails);
-router.patch('/bookings/:bookingId/decline', auth, BookingController.declineBooking); // decline booking
+router.patch('/bookings/:bookingId/decline', serviceProviderAuthorization, BookingController.declineBooking); // decline booking
 router.get('/service-provider/bookings', auth, BookingController.getServiceProviderBookings); // get bookings from service provider side
-router.get('/getbooking-count', auth, BookingController.getBookingCounts);
-router.get('/getUpcoming', auth, BookingController.getUpcomingBookingsForServiceProvider);
-router.get('/get-booking-details/:bookingId', auth, BookingController.getBookingDetails);
+router.get('/getbooking-count', serviceProviderAuthorization, BookingController.getBookingCounts);
+router.get('/getUpcoming', serviceProviderAuthorization, BookingController.getUpcomingBookingsForServiceProvider);
+router.get('/get-booking-details/:bookingId', serviceProviderAuthorization, BookingController.getBookingDetails);
 
 //Date&Time
 router.post('/add-time', TimeController.createTimeEntry);

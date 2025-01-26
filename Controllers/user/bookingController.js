@@ -570,66 +570,54 @@ module.exports = {
 
     acceptBooking: async (req, res) => {
         try {
-            const loggedInUserId = req.userId
-
-            const { bookingId } = req.params;
+            const loggedInUserId = req.userId; 
+            const { bookingId } = req.params; 
             const { status } = req.body;
-
             const validStatuses = ['accepted', 'declined'];
             if (!validStatuses.includes(status)) {
                 return res.status(400).json({ message: 'Invalid status value. Allowed values: accepted, declined.' });
             }
-
             const booking = await Booking.findById(bookingId);
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found.' });
             }
-
-            // if (booking.serviceProviderId && booking.serviceProviderId.toString() !== loggedInUserId) {
-            //     return res.status(403).json({ message: 'Unauthorized to modify this booking.' });
-            // }
-
             const serviceProvider = await User.findById(loggedInUserId);
             if (!serviceProvider) {
                 return res.status(404).json({ message: 'Service provider not found.' });
             }
-
-            booking.status = status;
-
+            booking.bookingStatus = status;
+    
             if (status === 'accepted') {
                 booking.serviceProviderId = serviceProvider._id;
+                booking.serviceProviderName = serviceProvider.name;
                 booking.serviceProviderPhone = serviceProvider.phone;
-                serviceProvider.status = 'accepted';
-                await serviceProvider.save();
+                booking.serviceProviderEmail = serviceProvider.email;
             }
-
             const user = await User.findById(booking.userId);
-            if (user && user.fcm_token.length > 0) {
-                const notificationMessage = `Your Booking for ${booking.servicename} on ${booking.date} at ${booking.time}.`;
-                const additionalData = { name: serviceProvider.name };
-
+            if (user && user.fcm_token && user.fcm_token.length > 0) {
+                const notificationMessage = `Your booking for ${booking.services.map(s => s.serviceName).join(', ')} on ${booking.date} at ${booking.time} has been ${status}.`;
+                const additionalData = { providerName: serviceProvider.name };
+    
                 for (const token of user.fcm_token) {
                     await notification.sendWelcomeNotification(
                         token,
-                        `Service Accepted from ${serviceProvider.name}`,
+                        `Booking ${status}`,
                         notificationMessage,
                         additionalData
                     );
                 }
             }
-
-
             await booking.save();
-
+    
             return res.status(200).json({
                 message: `Booking ${status} successfully by the service provider.`,
-                booking
             });
         } catch (error) {
-            console.log(error);
+            console.error(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
-    },
+    }
+    ,
 
     getAcceptedBookings: async (req, res) => {
         try {
