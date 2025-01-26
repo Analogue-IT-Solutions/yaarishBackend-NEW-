@@ -17,7 +17,7 @@ const adminAuthRouter = require("./routes/adminRoutes/adminAuthRouter.js");
 const adminRouter = require("./routes/adminRoutes/adminRouter.js");
 const MovieTicketsRoutes = require('./routes/MovieTicketsRoutes/movieTicketRoutes.js');
 
-const { initScheduledJobs, initScheduledOtp } = require('./Controllers/schedulers.js');
+const { initScheduledJobs, initScheduledOtp } = require('./schedulers/schedulers.js');
 
 const { isAdmin } = require("./middleware/authMiddleware.js");
 
