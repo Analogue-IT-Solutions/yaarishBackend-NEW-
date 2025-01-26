@@ -292,214 +292,99 @@ module.exports = {
         }
     },
 
-    // handlePaymentFailure: async (req, res) => {
-    //     try {
-    //         const { status, txnid, amount, hash } = req.body;
-
-
-    //         const booking = await Booking.findById(txnid);
-    //         if (!booking) {
-    //             return res.status(404).json({ message: 'Booking not found' });
-    //         }
-
-
-    //         const hashString = `${payuConfig.merchantKey}|${txnid}|${amount}|Booking for ${booking.serviceId}|${booking.userId}|||||||||||${payuConfig.salt}`;
-    //         const generatedHash = crypto.createHash('sha512').update(hashString).digest('hex');
-    //         if (generatedHash !== hash) {
-    //             return res.status(400).json({ message: 'Hash mismatch' });
-    //         }
-
-
-    //         if (status === 'failure') {
-    //             booking.paymentStatus = 'failed';
-    //             booking.status = 'declined';
-    //             await booking.save();
-
-    //             return res.status(200).json({
-    //                 message: 'Payment failed',
-    //                 booking,
-    //             });
-    //         } else {
-    //             return res.status(400).json({ message: 'Invalid payment status' });
-    //         }
-    //     } catch (error) {
-    //         console.error('Error in handlePaymentFailure:', error);
-    //         return res.status(500).json({ message: 'Internal server error', error });
-    //     }
-    // },
-
-
-
-
-
-
-
-
-    // getBookings: async (req, res) => {
-    //     try {
-    //         const bookings = await Booking.find()
-    //             .populate({ path: 'serviceId', select: 'name description price' })
-    //             .populate({ path: 'serviceProviderId', select: 'name contact status' })
-    //             .populate({ path: '_id', select: 'date' })
-    //             .populate({ path: '_id', select: 'time' });
-
-
-    //         if (!bookings || bookings.length === 0) {
-    //             return res.status(404).json({ message: 'No bookings found' });
-    //         }
-
-
-    //         return res.status(200).json(bookings);
-    //     } catch (error) {
-    //         console.error('Error fetching bookings:', error);
-    //         res.status(500).json({ message: 'Error fetching bookings', error: error.message });
-    //     }
-    // },
-
-    cancelBooking: async (req, res) => {
+   cancelBooking : async (req, res) => {
         try {
             const { bookingId } = req.params;
-
-
-            const booking = await Booking.findById(bookingId).populate('timeId').populate('date');
+            const booking = await Booking.findById(bookingId);
             if (!booking) {
                 return res.status(404).json({ message: 'Booking not found' });
             }
-
-
-            if (booking.status === 'canceled') {
+            if (booking.bookingStatus === 'canceled') {
                 return res.status(400).json({ message: 'Booking is already canceled' });
             }
-
-            // Validate timeId and date fields
-            if (!booking.timeId || !booking.timeId.time) {
+            if (!booking.time) {
                 return res.status(400).json({
                     message: 'Booking time is not defined, cannot proceed with cancellation checks.',
                 });
             }
-
             if (!booking.date) {
                 return res.status(400).json({
                     message: 'Booking date is not defined, cannot proceed with cancellation checks.',
                 });
             }
-
-
             const currentTime = new Date();
-
-
-            const bookingDateTime = new Date(booking.date.date);
-            const [hour, minute] = booking.timeId.time.split(':').map(Number);
+            const bookingDateTime = new Date(booking.date);
+            const [hour, minute] = booking.time.split(':').map(Number);
             bookingDateTime.setHours(hour);
             bookingDateTime.setMinutes(minute);
-
-
-            const cancelThreshold = new Date(bookingDateTime.getTime() - 2 * 60 * 60 * 1000);
-
-
+            const cancelThreshold = new Date(bookingDateTime.getTime() - 2 * 60 * 60 * 1000)
             if (currentTime > cancelThreshold && currentTime <= bookingDateTime) {
                 return res.status(400).json({
                     message: 'Booking cannot be canceled within 2 hours of the scheduled time.',
                 });
             }
-
-
-            booking.status = 'canceled';
-
-            if (serviceProvider && serviceProvider.fcm_token && user.fcm_token.length > 0) {
-                const notificationMessage = `You are invited to ${booking.status} on ${booking.date} at ${booking.time}.`;
-                const additionalData = { name: serviceProvider ? serviceProvider.name : 'serviceProvider' };
-
-                for (const token of user.fcm_token) {
-                    await notification.sendWelcomeNotification(
-                        token,
-                        `Service Accepted from ${serviceProvider ? serviceProvider.name : 'Service Provider'}`,
-                        notificationMessage,
-                        additionalData
-                    );
-                }
-            }
+            booking.bookingStatus = 'canceled';
             await booking.save();
-
             return res.status(200).json({
                 message: 'Booking has been canceled successfully.',
-                booking,
             });
         } catch (error) {
             console.log(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
-    }
-    ,
+    },
 
 
     getdeclinedBookings: async (req, res) => {
         try {
-            const serviceProviderId = req.userId
-
-            const declinedBookings = await Booking.find({ serviceProviderId: serviceProviderId, status: 'declined' })
-                .populate({
-                    path: 'timeId',
-                    select: 'time'
-                })
-                .populate({
-                    path: 'serviceId',
-                    select: 'name icon'
-                })
-                .populate({
-                    path: 'serviceProviderId',
-                    select: 'name status'
-                })
-                .populate("date")
-                .populate("categoryId")
-                .populate({
-                    path: 'addressId',
-                    select: 'address latitude longitude'
-                })
-                .populate('userId')
-                .exec();
-
-            if (declinedBookings.length === 0) {
+            const serviceProviderId = req.userId;
+            const declinedBookings = await Booking.find({
+                serviceProviderId: serviceProviderId,
+                bookingStatus: 'declined'
+            });
+            if (!declinedBookings || declinedBookings.length === 0) {
                 return res.status(404).json({
                     success: false,
                     message: 'No declined bookings found',
                 });
             }
-
-            const formattedBookings = await Promise.all(
-                declinedBookings.map(async (booking) => {
-                    const userData = booking.userId ? await User.findById(booking.userId._id) : null;
-                    const address = booking.addressId ? booking.addressId : { address: null, latitude: null, longitude: null };
-                    const time = booking.timeId ? booking.timeId.time : null;
-
-                    return {
-                        bookingId: booking._id,
-                        time: time || undefined,
-                        userId: booking.userId ? booking.userId._id : undefined,
-                        userName: userData ? userData.name : undefined,
-                        userPhone: userData ? userData.phone : undefined,
-                        userEmail: userData ? userData.email : undefined,
-                        categoryName: booking.categoryId ? booking.categoryId.name : undefined,
-                        categoryIcon: booking.categoryId ? booking.categoryId.icon : undefined,
-                        services: booking.serviceId,
-                        address: address.address,  // Will be null if no address is found
-                        latitude: address.latitude,  // Will be null if no latitude is found
-                        longitude: address.longitude,  // Will be null if no longitude is found
-                        date: moment(booking.date.date).format('YYYY-MM-DD'),
-                        status: booking.status,
-                    };
-                })
-            );
-
+            const formattedBookings = declinedBookings.map((booking) => {
+                return {
+                    bookingId: booking._id,
+                    date: booking.date ? booking.date.toISOString().split('T')[0] : null, 
+                    time: booking.time || null,
+                    services: booking.services.map((service) => ({
+                        category: service.category || null,
+                        serviceId: service.serviceId || null,
+                        serviceName: service.serviceName || null,
+                        servicePic: service.servicePic || null,
+                    })),
+                    userId: booking.userId || null,
+                    userName: booking.userName || null,
+                    userPhone: booking.userPhone || null,
+                    userEmail: booking.userEmail || null,
+                    address: booking.address || null,
+                    latitude: booking.latitude || null,
+                    longitude: booking.longitude || null,
+                    serviceProviderId: booking.serviceProviderId || null,
+                    serviceProviderName: booking.serviceProviderName || null,
+                    serviceProviderPhone: booking.serviceProviderPhone || null,
+                    serviceProviderEmail: booking.serviceProviderEmail || null,
+                    totalAmount: booking.TotalAmount || null,
+                    paymentStatus: booking.paymentStatus || null,
+                    bookingStatus: booking.bookingStatus || null,
+                };
+            });
+    
             const response = {
                 success: true,
                 totalDeclinedBookings: formattedBookings.length,
                 bookings: formattedBookings,
             };
-
+    
             return res.status(200).json(response);
         } catch (error) {
-            console.log(error);
+            console.error(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
     }
