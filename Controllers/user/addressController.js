@@ -1,5 +1,5 @@
 const Address = require('../../Models/address');
-const {isSubscriberActive} = require('../../middleware/authMiddleware');
+const { isSubscriberActive } = require('../../middleware/authMiddleware');
 const User = require('../../Models/userModel');
 const jwt = require("jsonwebtoken");
 
@@ -44,24 +44,24 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   defaultAddress: async (req, res) => {
     try {
       const { addressId } = req.params;
       const userId = req.userId
-  
+
       await Address.updateMany({ userId }, { $set: { status: false } });
-  
+
       const updatedAddress = await Address.findOneAndUpdate(
         { _id: addressId, userId },
         { $set: { status: true } },
         { new: true }
       );
-  
+
       if (!updatedAddress) return res.status(404).json({ status: false });
-  
+
       return res.status(200).json({
         message: 'Default address updated successfully.',
         // status: true,
@@ -69,7 +69,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   }
   ,
 
@@ -97,20 +97,21 @@ module.exports = {
         { screen_status: 'proof_verification' },
         { new: true }
       );
-  
-      return res.status(201).json({
+      return res.status(200).json({
         message: 'Addresses added successfully',
-        sp_authenticated: user.sp_authenticated,
-				screen_status: user.screen_status,
+        sp_authenticated: updatedUser.sp_authenticated,
         screen_status: updatedUser.screen_status,
+        passport_status: updatedUser.passport_status,
+        aadhar_status: updatedUser.aadhar_status,
+        driving_license_status: updatedUser.driving_license_status,
       });
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   }
   ,
-  
+
 
   get_all_locations: async (req, res) => {
     try {
@@ -129,11 +130,11 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   getAddress: async (req, res) => {
-    
+
     try {
       const { addressId } = req.params;
       const userId = req.userId
@@ -149,7 +150,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
   //     updateAddress: async (req, res) => {
   //       const { addressId } = req.params;
@@ -182,7 +183,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   },
 
   deleteAddress: async (req, res) => {
@@ -198,7 +199,7 @@ module.exports = {
     } catch (error) {
       console.log(error);
       return res.status(500).json({ message: 'Internal Server Error' });
-  }
+    }
   }
 
 

@@ -1,7 +1,7 @@
 const express = require("express");
 const router = express.Router();
 const userMovieController = require('../../Controllers/MovieTickets/userMovieController');
-const auth = require('../../middleware/authMiddlewares');
+const {auth} = require('../../middleware/authMiddlewares');
 
 
 router.get('/cities',auth, userMovieController.getCities);
