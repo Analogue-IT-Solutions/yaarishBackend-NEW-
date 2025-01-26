@@ -57,7 +57,7 @@ const UserSchema = new mongoose.Schema({
     services: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Service' }],
 
     subscription_end: { type: Date, required: false },
-    suvscription_status: { type: Boolean, required: false, default: false },
+    subscription_status: { type: Boolean, required: false, default: false },
     sp_authenticated: { type: Boolean, default: false },
     can_access: { type: Boolean, default: false },
     // requiredVerification: { type: String, default: false }, //aadhaar, passport, driving
@@ -67,12 +67,7 @@ const UserSchema = new mongoose.Schema({
     // proofVerification: { type: Boolean },
 
     //Verification screen status for verification screens for service provider after vderify otp screen
-    screen_status: {
-        type: String,
-        default: "Select_services",
-        required: false
-
-    },
+    screen_status: { type: String, default: "services", required: false },
 }, {
     timestamps: true
 });

@@ -75,13 +75,15 @@ module.exports = {
 
   select_location: async (req, res) => {
     try {
-      const serviceProviderId = req.userId
-  
+      const serviceProviderId = req.userId;
+      const subscriber = await User.findById(serviceProviderId);
+      if (!subscriber) {
+        return res.status(404).json({ message: 'User not found' });
+      }
       const addresses = req.body;
       if (!Array.isArray(addresses) || addresses.length === 0) {
         return res.status(400).json({ message: 'Invalid input. Provide an array of addresses.' });
       }
-  
       const formattedAddresses = addresses.map(addr => ({
         address: addr.address,
         latitude: addr.latitude,
@@ -89,35 +91,17 @@ module.exports = {
         serviceProviderId,
         userId: serviceProviderId,
       }));
-      const savedAddresses = await Address.insertMany(formattedAddresses);
-  
-      const subscriber = await User.findById(serviceProviderId);
-  
-      if (!subscriber) {
-        return res.status(404).json({ message: 'User not found' });
-      }
-  
-      if (!subscriber.suvscription_status) {
-        await User.findByIdAndUpdate(
-          serviceProviderId,
-          { screen_status: 'Subscription' },
-          { new: true }
-        );
-        return res.status(422).json({
-          message: 'Access denied. Subscription is not active.',
-          subscription_status: false,
-        });
-      }
-  
+      await Address.insertMany(formattedAddresses);
       const updatedUser = await User.findByIdAndUpdate(
         serviceProviderId,
-        { screen_status: 'Proof_verification' },
+        { screen_status: 'proof_verification' },
         { new: true }
       );
   
       return res.status(201).json({
         message: 'Addresses added successfully',
-        addresses: savedAddresses,
+        sp_authenticated: user.sp_authenticated,
+				screen_status: user.screen_status,
         screen_status: updatedUser.screen_status,
       });
     } catch (error) {

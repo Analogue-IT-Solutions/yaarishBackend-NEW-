@@ -230,8 +230,10 @@ module.exports = {
 				passport_status: user.passport_status,
 				aadhar_status: user.aadhar_status,
 				driving_license_status: user.driving_license_status,
+				sp_authenticated: user.sp_authenticated,
+				screen_status: user.screen_status
 			};
-			console.log(status);
+			// console.log(status);
 			return res.status(200).json({ status });
 		} catch (error) {
 			console.log(error);

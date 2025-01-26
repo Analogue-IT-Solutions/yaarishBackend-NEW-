@@ -109,7 +109,7 @@ module.exports = {
 			return res.status(200).json({
 				message: "Services updated successfully",
 				// user: updatedUser,
-				services: categories,
+				// services: categories,
 				screen_status: updatedUser.screen_status,
 				adhar_card,
 				driving_license,
