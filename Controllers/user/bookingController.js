@@ -909,63 +909,63 @@ module.exports = {
     },
 
 
-    getBookingofServiceProviderById: async (req, res) => {
-        try {
+    // getBookingofServiceProviderById: async (req, res) => {
+    //     try {
 
-            const userId = req.userId
-            const { bookingId } = req.params;
+    //         const userId = req.userId
+    //         const { bookingId } = req.params;
 
 
-            if (!mongoose.Types.ObjectId.isValid(bookingId)) {
-                return res.status(400).json({ message: 'Invalid booking ID.' });
-            }
+    //         if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+    //             return res.status(400).json({ message: 'Invalid booking ID.' });
+    //         }
 
-            const booking = await Booking.findOne({
-                _id: bookingId,
-                userId: userId
-            })
-                .populate({
-                    path: 'serviceId',
-                    select: 'name icon'
-                })
-                .populate({
-                    path: 'categoryId',
-                    select: 'name'
-                })
-                .populate({
-                    path: 'timeId',
-                    select: 'time'
-                })
-                .populate({
-                    path: 'addressId',
-                    select: 'street city state zip'
-                })
-                .populate({
-                    path: 'date',
-                    select: 'date'
-                });
+    //         const booking = await Booking.findOne({
+    //             _id: bookingId,
+    //             userId: userId
+    //         })
+    //             .populate({
+    //                 path: 'serviceId',
+    //                 select: 'name icon'
+    //             })
+    //             .populate({
+    //                 path: 'categoryId',
+    //                 select: 'name'
+    //             })
+    //             .populate({
+    //                 path: 'timeId',
+    //                 select: 'time'
+    //             })
+    //             .populate({
+    //                 path: 'addressId',
+    //                 select: 'street city state zip'
+    //             })
+    //             .populate({
+    //                 path: 'date',
+    //                 select: 'date'
+    //             });
 
-            // if (!booking) {
-            //     return res.status(404).json({ message: 'Booking not found or not accessible by this service provider.' });
-            // }
+    //         // if (!booking) {
+    //         //     return res.status(404).json({ message: 'Booking not found or not accessible by this service provider.' });
+    //         // }
 
-            let formattedDate = null;
-            if (booking.date) {
-                formattedDate = booking.date.date.toISOString().split('T')[0];
-            }
+    //         let formattedDate = null;
+    //         if (booking.date) {
+    //             formattedDate = booking.date.date.toISOString().split('T')[0];
+    //         }
 
-            return res.status(200).json({
-                message: 'Booking retrieved successfully',
-                booking: {
-                    ...booking.toObject(),
-                    date: formattedDate
-                }
-            });
-        } catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
-    },
+    //         return res.status(200).json({
+    //             message: 'Booking retrieved successfully',
+    //             booking: {
+    //                 ...booking.toObject(),
+    //                 date: formattedDate
+    //             }
+    //         });
+    //     } catch (error) {
+    //         console.log(error);
+    //         return res.status(500).json({ message: 'Internal Server Error' });
+    //     }
+    // },
 
 
     getBookings: async (req, res) => {
@@ -1217,18 +1217,13 @@ module.exports = {
     getBookingDetails: async (req, res) => {
         try {
             const { bookingId } = req.params;
-    
-            // Retrieve the booking directly without populating
             const bookingDetails = await Booking.findById(bookingId);
-    
             if (!bookingDetails) {
                 return res.status(404).json({
                     success: false,
                     message: "No booking details found",
                 });
             }
-    
-            // Format the response data
             const formattedBooking = {
                 bookingId: bookingDetails._id,
                 date: bookingDetails.date ? moment(bookingDetails.date).format("YYYY-MM-DD") : null,
