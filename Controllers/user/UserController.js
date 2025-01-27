@@ -312,7 +312,6 @@ module.exports = {
 					message: "OTP sent to email successfully",
 					userName: userExists.name,
 					userId: userExists._id,
-					fcm_token: userExists.fcm_token,
 					address: address.status
 				});
 			} else {
@@ -325,7 +324,6 @@ module.exports = {
 					message: "OTP sent successfully",
 					userName: userExists.name,
 					userId: userExists._id,
-					fcm_token: userExists.fcm_token,
 					address: address.status
 				});
 			}
