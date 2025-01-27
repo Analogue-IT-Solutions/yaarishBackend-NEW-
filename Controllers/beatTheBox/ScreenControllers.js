@@ -41,9 +41,9 @@ module.exports = {
                     screenName: screenName,
                     movieTheater: movieTheaterId
                 });
-                if (existingScreen) {
-                    return res.status(400).json({ message: 'Screen Name already exists' });
-                }
+                // if (existingScreen) {
+                //     return res.status(400).json({ message: 'Screen Name already exists' });
+                // }
             }
             screenExists.screenName = screenName || screenExists.screenName;
             screenExists.status = status || screenExists.status;

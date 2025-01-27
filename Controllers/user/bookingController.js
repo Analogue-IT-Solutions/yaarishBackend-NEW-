@@ -385,10 +385,60 @@ module.exports = {
             console.error(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
-    }
+    },
 
 
-    ,
+    getPendingBookings: async (req, res) => {
+        try{
+            const userId = req.userId;
+            const pendingBookings = await Booking.find({
+                userId: userId,
+                bookingStatus: 'pending'
+            });
+            if (!pendingBookings || pendingBookings.length === 0) {
+                return res.status(404).json({
+                    success: false,
+                    message: 'No pending bookings found',
+                });
+            }
+            const formattedBookings = pendingBookings.map((booking) => {
+                return {
+                    bookingId: booking._id,
+                    date: booking.date ? booking.date.toISOString().split('T')[0] : null,
+                    time: booking.time || null,
+                    services: booking.services.map((service) => ({
+                        category: service.category || null,
+                        serviceId: service.serviceId || null,
+                        serviceName: service.serviceName || null,
+                        servicePic: service.servicePic || null,
+                    })),
+                    userId: booking.userId || null,
+                    userName: booking.userName || null,
+                    userPhone: booking.userPhone || null,
+                    userEmail: booking.userEmail || null,
+                    address: booking.address || null,
+                    latitude: booking.latitude || null,
+                    longitude: booking.longitude || null,
+                    // serviceProviderId: booking.serviceProviderId || null,
+                    // serviceProviderName: booking.serviceProviderName || null,
+                    // serviceProviderPhone: booking.serviceProviderPhone || null,
+                    // serviceProviderEmail: booking.serviceProviderEmail || null,
+                    totalAmount: booking.TotalAmount || null,
+                    paymentStatus: booking.paymentStatus || null,
+                    bookingStatus: booking.bookingStatus || null,
+                };
+            });
+            const response = {
+                success: true,
+                totalPendingBookings: formattedBookings.length,
+                bookings: formattedBookings,
+            };
+            return res.status(200).json(response);
+       } catch (error) {
+            console.error(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
+    },
 
 
 

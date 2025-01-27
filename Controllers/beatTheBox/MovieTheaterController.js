@@ -296,6 +296,19 @@ module.exports = {
             console.log(error);
             return res.status(500).json({ message: 'Internal Server Error' });
         }
+    },
+
+    getMovieDetails: async (req, res) => {
+        try{
+            const movieDetails = await MovieTheater.find({status: 'Active'}).sort({createdAt: -1});
+            if(!movieDetails){
+                return res.status(404).json({message: 'No movie details found'});
+            }
+
+         } catch (error) {
+            console.log(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
     }
     
 

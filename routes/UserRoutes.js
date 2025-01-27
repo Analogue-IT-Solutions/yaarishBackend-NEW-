@@ -32,7 +32,7 @@ router.post('/verify-login', UserControllers.verify_login_otp);
 // router.post('/create-password', UserControllers.create_password);
 // router.post('/forget-password', UserControllers.forget_password);
 // router.post('/reset-password', UserControllers.reset_password);
-router.patch('/toggle-role', UserControllers.Profiletoggle);
+router.patch('/toggle-role',auth, UserControllers.Profiletoggle);
 router.post('/logout', UserControllers.logout);
 
 router.put('/verify-otp', auth, UserControllers.verify_otp);
@@ -84,6 +84,7 @@ router.get('/service-provider/bookings', auth, BookingController.getServiceProvi
 router.get('/getbooking-count', serviceProviderAuthorization, BookingController.getBookingCounts);
 router.get('/getUpcoming', serviceProviderAuthorization, BookingController.getUpcomingBookingsForServiceProvider);
 router.get('/get-booking-details/:bookingId', serviceProviderAuthorization, BookingController.getBookingDetails);
+router.get('/get-pending',serviceProviderAuthorization, BookingController.getPendingBookings); 
 
 //Date&Time
 router.post('/add-time', TimeController.createTimeEntry);

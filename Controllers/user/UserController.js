@@ -842,17 +842,21 @@ module.exports = {
 
 	Profiletoggle: async (req, res) => {
 		try {
-			const userId = req.userId;
+			const userId = req.userId; // Retrieved from the token in the middleware
 			const user = await User.findById(userId);
+	
 			if (!user) {
 				return res.status(404).json({ message: "User not found" });
 			}
+	
 			const { confirmSwitch } = req.body;
+	
 			if (confirmSwitch === undefined) {
 				return res.status(400).json({
 					message: "Confirmation parameter 'confirmSwitch' is required to proceed with role switch.",
 				});
 			}
+	
 			if (!confirmSwitch) {
 				return res.status(200).json({
 					message: "Role switch canceled by user.",
@@ -860,21 +864,32 @@ module.exports = {
 					screen_status: user.screen_status,
 				});
 			}
+	
 			if (user.role === "user") {
 				if (user.sp_authenticated) {
-					user.role = "service_provider";
-					await user.save();
-					return res.status(200).json({
-						message: "Role successfully updated to service_provider.",
-						role: "service_provider",
-						screen_status: user.screen_status,
-					});
+					if (user.screen_status === "dashboard") {
+						user.role = "service_provider";
+						await user.save();
+						return res.status(200).json({
+							message: "Role successfully updated to service_provider.",
+							role: "service_provider",
+							screen_status: user.screen_status,
+						});
+					} else {
+						return res.status(400).json({
+							message: "Cannot switch role to service_provider. Screen status must be 'dashboard'.",
+							role: user.role,
+							screen_status: user.screen_status,
+						});
+					}
 				} else {
 					return res.status(427).json({
 						message: "Complete all onboarding steps before switching roles.",
+						screen_status: user.screen_status,
 					});
 				}
 			}
+	
 			if (user.role === "service_provider") {
 				user.role = "user";
 				await user.save();
@@ -886,12 +901,13 @@ module.exports = {
 			}
 	
 			return res.status(400).json({ message: "Invalid role for switching." });
-			
 		} catch (error) {
-			console.log(error);
-			return res.status(500).json({ message: 'Internal Server Error' });
+			console.error(error);
+			return res.status(500).json({ message: "Internal Server Error" });
 		}
 	}
+	
+	
 	
 	,
 
