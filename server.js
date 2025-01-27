@@ -82,7 +82,7 @@ app.use("/auth", adminAuthRouter);
 app.use("/admin", isAdmin, adminRouter);
 
 //user routes
-app.use('/api', UserRoutes);
+app.use('/api/v2', UserRoutes);
 
 //Movie routes
 app.use('/api/movie', MovieRoutes);

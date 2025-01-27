@@ -57,8 +57,6 @@ module.exports = {
             if (uniqueCategories.length > 1) {
                 return res.status(400).json({ message: 'Services should belong to the same category.' });
             }
-    
-            // Check if the user already has 5 wishlists
             const userWishlistCount = await Wishlist.countDocuments({ userId });
             if (userWishlistCount >= 5) {
                 return res.status(400).json({ message: 'You can only add up to 5 wishlists.' });

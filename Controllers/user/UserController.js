@@ -14,7 +14,7 @@ const { v4: uuidv4 } = require('uuid');
 const { uploadFile, deleteFile } = require("../../middleware/awsMiddleware.js");
 const SelectedCategory = require('../../Models/selectedCategory.js');
 const { sendOTP } = require('../../middleware/smsotp.js');
-
+const generateOTP = () => Math.floor(100000 + Math.random() * 900000);
 // const { body } = require('express-validator');
 const mongoose = require('mongoose');
 const AWS = require('aws-sdk');
@@ -296,18 +296,20 @@ module.exports = {
 				if (!userExists.email) {
 					return res.status(400).json({ message: "No email associated with this phone number" });
 				}
-
+			
+				// Generate the OTP
 				const otp = generateOTP();
+				console.log("Generated OTP:", otp);
 				const emailSent = await sendEmailOTP(userExists.email, otp);
-
+			
 				if (!emailSent) {
 					return res.status(500).json({ message: "Failed to send OTP to email" });
 				}
-
+			
 				userExists.otp = otp;
 				userExists.otp_status = 'Pending';
 				await userExists.save();
-
+			
 				return res.status(200).json({
 					message: "OTP sent to email successfully",
 					userName: userExists.name,
@@ -315,11 +317,20 @@ module.exports = {
 					address: address.status
 				});
 			} else {
-				const otp = await sendOTP(phone);
+				// Generate the OTP
+				const otp = generateOTP();
+				console.log("Generated OTP:", otp);
+			
+				const otpSent = await sendOTP(phone, otp);
+			
+				if (!otpSent) {
+					return res.status(500).json({ message: "Failed to send OTP to phone number" });
+				}
+			
 				userExists.otp = otp;
 				userExists.otp_status = 'Pending';
 				await userExists.save();
-
+			
 				return res.status(200).json({
 					message: "OTP sent successfully",
 					userName: userExists.name,
@@ -327,6 +338,7 @@ module.exports = {
 					address: address.status
 				});
 			}
+			
 		} catch (error) {
 			console.log(error);
 			return res.status(500).json({ message: 'Internal Server Error' });
@@ -840,7 +852,7 @@ module.exports = {
 
 	Profiletoggle: async (req, res) => {
 		try {
-			const userId = req.userId; // Retrieved from the token in the middleware
+			const userId = req.userId; 
 			const user = await User.findById(userId);
 	
 			if (!user) {
@@ -894,7 +906,6 @@ module.exports = {
 				return res.status(200).json({
 					message: "Role successfully updated to user.",
 					role: "user",
-					screen_status: user.screen_status,
 				});
 			}
 	
