@@ -16,6 +16,82 @@ const payuConfig = require('../../Config/payUConfig');
 
 module.exports = {
 
+    addWishlist: async (req, res) => {
+        try {
+            const userId = req.userId;
+            if (!userId) {
+                return res.status(401).json({ message: 'Unauthorized: userId not found in token.' });
+            }
+    
+            const { serviceId, timeId, addressId, date } = req.body;
+            if (!date) {
+                return res.status(400).json({ message: 'Date is required.' });
+            }
+            
+            const userData = await User.findById(userId);
+            if (!userData) {
+                return res.status(404).json({ message: 'User not found' });
+            }
+    
+            const address = await Address.findById(addressId);
+            if (!address) {
+                return res.status(404).json({ message: 'Address not found' });
+            }
+    
+            const timeExists = await Time.findById(timeId);
+            if (!timeExists) {
+                return res.status(400).json({ message: 'Invalid time slot.' });
+            }
+    
+            if (!Array.isArray(serviceId) || serviceId.length === 0) {
+                return res.status(400).json({ message: 'Service IDs must be a non-empty array.' });
+            }
+    
+            const allServices = await Service.find({ _id: { $in: serviceId } });
+            if (allServices.length !== serviceId.length) {
+                return res.status(400).json({ message: 'Some services are invalid.' });
+            }
+    
+            const categories = allServices.map(service => service.category.toString());
+            const uniqueCategories = [...new Set(categories)];
+            if (uniqueCategories.length > 1) {
+                return res.status(400).json({ message: 'Services should belong to the same category.' });
+            }
+    
+            // Check if the user already has 5 wishlists
+            const userWishlistCount = await Wishlist.countDocuments({ userId });
+            if (userWishlistCount >= 5) {
+                return res.status(400).json({ message: 'You can only add up to 5 wishlists.' });
+            }
+    
+            const servicesData = allServices.map(service => ({
+                serviceId: service._id.toString(),
+                serviceName: service.name,
+                servicePic: service.icon_path,
+                category: service.category,
+            }));
+    
+            const newWishlist = new Wishlist({
+                userId, 
+                date,
+                time: timeExists.timeSlot,
+                address: address.address,
+                latitude: address.latitude,
+                longitude: address.longitude,
+                services: servicesData,
+            });
+    
+            await newWishlist.save();
+            return res.status(201).json({
+                message: 'Wishlist added successfully.',
+            });
+        } catch (error) {
+            console.error(error);
+            return res.status(500).json({ message: 'Internal Server Error' });
+        }
+    }
+    ,
+
 
 
     addServiceToWishlist: async (req, res) => {

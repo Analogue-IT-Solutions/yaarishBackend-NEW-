@@ -745,40 +745,40 @@ module.exports = {
         }
     },
 
-    getServiceProviderBookings: async (req, res) => {
-        try {
-            const serviceProviderId = req.userId
+    // getServiceProviderBookings: async (req, res) => {
+    //     try {
+    //         const serviceProviderId = req.userId
 
-            const bookings = await Booking.find({ serviceProviderId })
-                .populate({ path: 'serviceId', select: 'name description price' })
-                .populate({
-                    path: 'serviceProviderId',
-                    select: 'name contact status',
-                    model: 'User'
-                })
-                .populate({
-                    path: 'addressId',
-                    select: 'street city state postalCode country'
-                })
-                .populate({
-                    path: 'timeId',
-                    select: 'time'
-                })
-                .select('date timeId status icon addressId');
+    //         const bookings = await Booking.find({ serviceProviderId })
+    //             .populate({ path: 'serviceId', select: 'name description price' })
+    //             .populate({
+    //                 path: 'serviceProviderId',
+    //                 select: 'name contact status',
+    //                 model: 'User'
+    //             })
+    //             .populate({
+    //                 path: 'addressId',
+    //                 select: 'street city state postalCode country'
+    //             })
+    //             .populate({
+    //                 path: 'timeId',
+    //                 select: 'time'
+    //             })
+    //             .select('date timeId status icon addressId');
 
-            const filteredBookings = bookings.filter(booking => booking.addressId !== null);
+    //         const filteredBookings = bookings.filter(booking => booking.addressId !== null);
 
-            // if (!filteredBookings || filteredBookings.length === 0) {
-            //     return res.status(404).json({ message: 'No bookings found for this service provider with valid addresses.' });
-            // }
+    //         // if (!filteredBookings || filteredBookings.length === 0) {
+    //         //     return res.status(404).json({ message: 'No bookings found for this service provider with valid addresses.' });
+    //         // }
 
-            return res.status(200).json({ booking: filteredBookings });
+    //         return res.status(200).json({ booking: filteredBookings });
 
-        } catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
-    },
+    //     } catch (error) {
+    //         console.log(error);
+    //         return res.status(500).json({ message: 'Internal Server Error' });
+    //     }
+    // },
     getBookingHistory: async (req, res) => {
         try {
             const userId = req.userId;
@@ -836,75 +836,75 @@ module.exports = {
     },
 
 
-    getBookingById: async (req, res) => {
-        try {
-            const { bookingId } = req.params;
+    // getBookingById: async (req, res) => {
+    //     try {
+    //         const { bookingId } = req.params;
 
 
-            if (!mongoose.Types.ObjectId.isValid(bookingId)) {
-                return res.status(400).json({ message: 'Invalid booking ID.' });
-            }
+    //         if (!mongoose.Types.ObjectId.isValid(bookingId)) {
+    //             return res.status(400).json({ message: 'Invalid booking ID.' });
+    //         }
 
 
-            const booking = await Booking.findById(bookingId)
-                .populate({
-                    path: 'serviceId',
-                    select: 'name icon_path'
-                })
-                .populate({
-                    path: 'categoryId',
-                    select: 'name'
-                })
-                .populate({
-                    path: 'timeId',
-                    select: 'time'
-                })
-                .populate({
-                    path: 'addressId',
-                    select: 'address latitude longitude'
-                })
-                .populate({
-                    path: 'date',
-                    select: 'date'
-                })
-                .populate({
-                    path: 'serviceProviderId',
-                    select: 'name email phone photo'
-                });
+    //         const booking = await Booking.findById(bookingId)
+    //             .populate({
+    //                 path: 'serviceId',
+    //                 select: 'name icon_path'
+    //             })
+    //             .populate({
+    //                 path: 'categoryId',
+    //                 select: 'name'
+    //             })
+    //             .populate({
+    //                 path: 'timeId',
+    //                 select: 'time'
+    //             })
+    //             .populate({
+    //                 path: 'addressId',
+    //                 select: 'address latitude longitude'
+    //             })
+    //             .populate({
+    //                 path: 'date',
+    //                 select: 'date'
+    //             })
+    //             .populate({
+    //                 path: 'serviceProviderId',
+    //                 select: 'name email phone photo'
+    //             });
 
-            if (!booking) {
-                return res.status(404).json({ message: 'Booking not found.' });
-            }
-
-
-            let formattedDate = null;
-            if (booking.date) {
-                formattedDate = booking.date.date.toISOString().split('T')[0];
-            }
+    //         if (!booking) {
+    //             return res.status(404).json({ message: 'Booking not found.' });
+    //         }
 
 
-            let serviceProvider = [];
-            if (booking.serviceProviderId) {
-                serviceProvider = [{
-                    ...booking.serviceProviderId.toObject(),
-                    phone: booking.serviceProviderId.phone.toString()
-                }];
-            }
+    //         let formattedDate = null;
+    //         if (booking.date) {
+    //             formattedDate = booking.date.date.toISOString().split('T')[0];
+    //         }
 
-            return res.status(200).json({
-                message: 'Booking retrieved successfully',
-                booking: {
-                    ...booking.toObject(),
-                    date: formattedDate,
-                    serviceProviderId: serviceProvider
-                }
-            });
 
-        } catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
-    },
+    //         let serviceProvider = [];
+    //         if (booking.serviceProviderId) {
+    //             serviceProvider = [{
+    //                 ...booking.serviceProviderId.toObject(),
+    //                 phone: booking.serviceProviderId.phone.toString()
+    //             }];
+    //         }
+
+    //         return res.status(200).json({
+    //             message: 'Booking retrieved successfully',
+    //             booking: {
+    //                 ...booking.toObject(),
+    //                 date: formattedDate,
+    //                 serviceProviderId: serviceProvider
+    //             }
+    //         });
+
+    //     } catch (error) {
+    //         console.log(error);
+    //         return res.status(500).json({ message: 'Internal Server Error' });
+    //     }
+    // },
 
 
     // getBookingofServiceProviderById: async (req, res) => {
@@ -966,31 +966,31 @@ module.exports = {
     // },
 
 
-    getBookings: async (req, res) => {
-        try {
-            const bookings = await Booking.find({})
-                .populate('userId')
-                .populate('serviceId', 'name icon')
-                .populate('categoryId', 'name')
-                .populate('addressId', 'address latitude longitude')
-                .populate('serviceProviderId', 'name')
-                .populate('timeId', 'time')
-                .populate('date')
-                .sort({ createdAt: -1 });
+    // getBookings: async (req, res) => {
+    //     try {
+    //         const bookings = await Booking.find({})
+    //             .populate('userId')
+    //             .populate('serviceId', 'name icon')
+    //             .populate('categoryId', 'name')
+    //             .populate('addressId', 'address latitude longitude')
+    //             .populate('serviceProviderId', 'name')
+    //             .populate('timeId', 'time')
+    //             .populate('date')
+    //             .sort({ createdAt: -1 });
 
-            if (!bookings || bookings.length === 0) {
-                return res.status(404).json({ message: 'No bookings found' });
-            }
+    //         if (!bookings || bookings.length === 0) {
+    //             return res.status(404).json({ message: 'No bookings found' });
+    //         }
 
-            return res.status(200).json({
-                message: 'Bookings fetched successfully',
-                bookings
-            });
-        } catch (error) {
-            console.log(error);
-            return res.status(500).json({ message: 'Internal Server Error' });
-        }
-    },
+    //         return res.status(200).json({
+    //             message: 'Bookings fetched successfully',
+    //             bookings
+    //         });
+    //     } catch (error) {
+    //         console.log(error);
+    //         return res.status(500).json({ message: 'Internal Server Error' });
+    //     }
+    // },
 
     completeBooking: async (req, res) => {
         try {
